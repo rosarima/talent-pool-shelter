@@ -20,9 +20,9 @@ const {
 } = require('./server/qualifications');
 const { extractTextFromBuffer } = require('./server/pdfExtractor');
 const { syncEmailsFromGmail, formatDateIndo } = require('./server/emailService');
-const session = require('express-session');
 const crypto = require('crypto');
 const fs = require('fs');
+const { createServerlessSession } = require('./server/sessionMiddleware');
 const { router: authRouter, requireAuthPage, requireAuthApi, requireDirectAccessPage, requireDirectAccessApi } = require('./server/auth');
 const assetsRouter = require('./server/assets');
 const vehiclesRouter = require('./server/vehicles');
@@ -35,25 +35,15 @@ const { ALLOWED_FOLDERS, readUploadedFileBuffer, getMimeTypeFromFilename } = req
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.set('trust proxy', 1);
+
 // Middleware
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // =================== SESSION & AUTH ===================
-if (!process.env.SESSION_SECRET) {
-  console.warn('⚠️  SESSION_SECRET belum diisi di .env — memakai secret acak (semua user logout tiap server restart).');
-}
-app.use(session({
-  secret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    httpOnly: true,
-    sameSite: 'lax',
-    maxAge: 8 * 60 * 60 * 1000 // 8 jam
-  }
-}));
+app.use(createServerlessSession({ maxAge: 8 * 60 * 60 * 1000 }));
 
 app.use('/api/auth', authRouter);
 
@@ -82,9 +72,12 @@ app.get('/uploads/:folder/:filename', requireAuthApi, async (req, res, next) => 
     if (!ALLOWED_FOLDERS.has(folder) || !filename || filename !== req.params.filename) {
       return res.status(404).end();
     }
-    // File template HTML lokal (preview.html) & logo dilayani langsung dari disk jika ada
-    if (filename.endsWith('.html') || filename === 'logo.jpg' || filename === 'logo.png') {
-      return next();
+    // File template HTML lokal (preview.html) & logo dilayani dari server/templates/cv jika belum ada di disk lokal
+    if (folder === 'cvs' && (filename === 'preview.html' || filename === 'logo.jpg' || filename === 'logo.png')) {
+      const localUpload = path.join(__dirname, 'uploads', 'cvs', filename);
+      if (fs.existsSync(localUpload)) return res.sendFile(localUpload);
+      const bundledTemplate = path.join(__dirname, 'server', 'templates', 'cv', filename);
+      if (fs.existsSync(bundledTemplate)) return res.sendFile(bundledTemplate);
     }
     if (isSupabaseEnabled()) {
       const buf = await readUploadedFileBuffer(folder, filename);
@@ -671,7 +664,11 @@ async function startServer() {
   });
 }
 
-startServer().catch(err => {
-  console.error('❌ Gagal menjalankan server:', err);
-  process.exit(1);
-});
+if (require.main === module) {
+  startServer().catch(err => {
+    console.error('❌ Gagal menjalankan server:', err);
+    process.exit(1);
+  });
+}
+
+module.exports = app;

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curriculum Vitae Preview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-100 min-h-screen py-8 px-4 font-sans text-slate-800">
+  <div class="max-w-3xl mx-auto bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
+    <!-- Header CV -->
+    <div class="bg-gradient-to-r from-[#041E63] via-[#0058BD] to-[#009DF0] text-white p-8">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 id="cvName" class="text-3xl font-bold tracking-tight">Nama Pelamar</h1>
+          <p id="cvPosition" class="text-sky-100 text-lg mt-1 font-medium">Posisi Pekerjaan</p>
+        </div>
+        <div class="px-3 py-1.5 bg-white rounded-lg shadow-sm flex items-center justify-center">
+          <img src="logo.jpg" alt="SHELTER INDONESIA GEMILANG" class="h-8 w-auto object-contain">
+        </div>
+      </div>
+      <div class="mt-4 flex flex-wrap gap-4 text-sm text-sky-100">
+        <div><i class="fa-solid fa-envelope mr-1.5"></i> <span id="cvEmail">email@example.com</span></div>
+        <div><i class="fa-solid fa-location-dot mr-1.5"></i> Indonesia</div>
+        <div><i class="fa-solid fa-building mr-1.5"></i> Pelamar Shelter Indonesia Gemilang</div>
+      </div>
+    </div>
+
+    <!-- Body CV -->
+    <div class="p-8 space-y-6">
+      <div>
+        <h2 class="text-base font-bold text-slate-900 uppercase tracking-wider border-b pb-2 flex items-center gap-2">
+          <i class="fa-solid fa-bullseye text-[#0066CC]"></i> Subject Lamaran & Ringkasan
+        </h2>
+        <div class="mt-3 bg-sky-50 border border-sky-200 p-4 rounded-lg">
+          <p class="text-xs text-[#041E63] font-semibold">SUBJECT EMAIL:</p>
+          <p id="cvSubject" class="text-slate-800 font-medium mt-0.5">Subject Lamaran</p>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-base font-bold text-slate-900 uppercase tracking-wider border-b pb-2 flex items-center gap-2">
+          <i class="fa-solid fa-briefcase text-[#0066CC]"></i> Pengalaman Kerja & Kualifikasi
+        </h2>
+        <div class="mt-3 space-y-3">
+          <div class="border-l-2 border-[#009DF0] pl-4 py-1">
+            <h3 class="font-semibold text-slate-900">Praktisi & Tenaga Profesional</h3>
+            <p class="text-xs text-slate-500">2023 - Sekarang</p>
+            <p class="text-sm text-slate-700 mt-1">
+              Berpengalaman menjalankan tugas dan tanggung jawab sesuai kompetensi yang dilamar. Terbiasa bekerja secara mandiri maupun dalam tim dengan komunikasi yang baik dan orientasi target.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-base font-bold text-slate-900 uppercase tracking-wider border-b pb-2 flex items-center gap-2">
+          <i class="fa-solid fa-graduation-cap text-[#0066CC]"></i> Riwayat Pendidikan
+        </h2>
+        <div class="mt-3 space-y-2 text-sm text-slate-700">
+          <p><span class="font-semibold">Sarjana (S1)</span> - Lulusan Terakreditasi Baik (IPK: 3.80/4.00)</p>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t flex justify-end gap-3 print:hidden">
+        <button onclick="window.print()" class="px-4 py-2 bg-slate-800 text-white rounded-lg text-sm font-semibold hover:bg-slate-700">
+          <i class="fa-solid fa-print mr-2"></i> Cetak / Simpan PDF
+        </button>
+        <button onclick="window.close()" class="px-4 py-2 bg-slate-200 text-slate-800 rounded-lg text-sm font-semibold hover:bg-slate-300">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    document.getElementById('cvName').textContent = params.get('name') || 'Pelamar';
+    document.getElementById('cvEmail').textContent = params.get('email') || '-';
+    document.getElementById('cvSubject').textContent = params.get('subject') || '-';
+    document.getElementById('cvPosition').textContent = params.get('subject') ? params.get('subject').replace(/lamaran\s*kerja\s*[:-]?/i, '') : 'Talent Pool Candidate';
+  </script>
+</body>
+</html>

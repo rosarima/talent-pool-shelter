@@ -1,4 +1,5 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { PNG } = require('pngjs');
 const {
@@ -1005,8 +1006,19 @@ function preprocessPngBuffer(pngBuf, mode = 'contrast') {
 
 async function createOcrWorker() {
   const { createWorker } = require('tesseract.js');
-  const cacheDir = path.join(__dirname, '..', 'data', 'ocr-cache');
-  fs.mkdirSync(cacheDir, { recursive: true });
+  const bundledDir = path.join(__dirname, '..', 'data', 'ocr-cache');
+  const cacheDir = process.env.VERCEL ? path.join(os.tmpdir(), 'ocr-cache') : bundledDir;
+  try {
+    fs.mkdirSync(cacheDir, { recursive: true });
+  } catch {}
+  if (process.env.VERCEL && fs.existsSync(bundledDir)) {
+    try {
+      for (const f of fs.readdirSync(bundledDir)) {
+        const dst = path.join(cacheDir, f);
+        if (!fs.existsSync(dst)) fs.copyFileSync(path.join(bundledDir, f), dst);
+      }
+    } catch {}
+  }
   try {
     return await createWorker('ind+eng', 1, { cachePath: cacheDir });
   } catch {
