@@ -63,7 +63,10 @@ app.use('/vendor/pdfjs/cmaps', express.static(path.join(__dirname, 'node_modules
 app.use('/vendor/pdfjs/standard_fonts', express.static(path.join(__dirname, 'node_modules', 'pdfjs-dist', 'standard_fonts')));
 
 // Semua API lain & file upload (CV, foto aset, dokumen karyawan direct) wajib login
-app.use('/api', requireAuthApi);
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  next();
+}, requireAuthApi);
 app.use('/uploads/direct-docs', requireDirectAccessApi);
 app.get('/uploads/:folder/:filename', requireAuthApi, async (req, res, next) => {
   try {

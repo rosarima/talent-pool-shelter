@@ -184,14 +184,28 @@ function countUp(el, to) {
   })(t0);
 }
 
-fetch('/api/auth/me').then(r => r.ok ? r.json() : Promise.reject())
+function fetchJsonNoStore(url, retries = 1) {
+  return fetch(url, { cache: 'no-store', credentials: 'same-origin' })
+    .then(async (r) => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .catch((err) => {
+      if (retries > 0) {
+        return new Promise(res => setTimeout(res, 350)).then(() => fetchJsonNoStore(url, retries - 1));
+      }
+      throw err;
+    });
+}
+
+fetchJsonNoStore('/api/auth/me', 0)
   .then(j => {
     $('who').textContent = j.user.username;
     $('who2').textContent = j.user.fullName || j.user.username;
     const role = String((j.user && j.user.role) || '').toLowerCase();
     const canDirect = j.canAccessDirect !== undefined ? !!j.canAccessDirect : (role === 'operasional' || role === 'admin');
     if (canDirect) {
-      fetch('/api/direct-employees').then(r => r.ok ? r.json() : Promise.reject()).then(d => {
+      fetchJsonNoStore('/api/direct-employees').then(d => {
         countUp($('nDir'), (d.data || []).length);
       }).catch(() => { $('nDir').textContent = '0'; });
     } else {
@@ -200,22 +214,22 @@ fetch('/api/auth/me').then(r => r.ok ? r.json() : Promise.reject())
       $('nDir').innerHTML = '<i class="bi bi-lock-fill fs-3 text-danger"></i>';
       $('dirGo').innerHTML = '<i class="bi bi-lock"></i>';
     }
+
+    fetchJsonNoStore('/api/admins').then(adm => {
+      countUp($('nAdm'), (adm.data || []).length);
+    }).catch(() => { $('nAdm').textContent = '0'; });
+
+    fetchJsonNoStore('/api/assets').then(ast => {
+      countUp($('nAst'), (ast.data || []).length);
+    }).catch(() => { $('nAst').textContent = '0'; });
+
+    fetchJsonNoStore('/api/applicants').then(appData => {
+      countUp($('nApp'), appData.stats && typeof appData.stats.total === 'number' ? appData.stats.total : (appData.data || []).length);
+    }).catch(() => { $('nApp').textContent = '0'; });
   })
   .catch(() => location.href = '/login');
 
-fetch('/api/admins').then(r => r.json()).then(j => {
-  countUp($('nAdm'), (j.data || []).length);
-}).catch(() => { $('nAdm').textContent = '0'; });
-
 window.addEventListener('hsi:langchange', updateClockAndGreeting);
-
-fetch('/api/assets').then(r => r.json()).then(j => {
-  countUp($('nAst'), (j.data || []).length);
-}).catch(() => { $('nAst').textContent = '0'; });
-
-fetch('/api/applicants').then(r => r.json()).then(j => {
-  countUp($('nApp'), j.stats.total);
-}).catch(() => { $('nApp').textContent = '0'; });
 
 </script>
 <script src="/team-members.js"></script>
