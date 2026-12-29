@@ -1,16 +1,1234 @@
 [
   {
-    "code": "AST-MEJ-2027-0001",
-    "name": "meja",
-    "category": "Meja",
+    "code": "AST-PRN-2027-0001",
+    "name": "PRINTER",
+    "category": "PRINTER",
     "quantity": 1,
     "kondisi": "Baik",
-    "lokasi": "lt 3",
-    "photoPath": "/uploads/assets/2ed1016dc52ce26a77714edb.jpg",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/dc244b90bf90b0511b5a964d.jpg",
     "photos": [
-      "/uploads/assets/2ed1016dc52ce26a77714edb.jpg"
+      "/uploads/assets/dc244b90bf90b0511b5a964d.jpg"
     ],
-    "createdAt": "2026-12-09T02:32:35.528Z",
-    "createdBy": "Habibi"
+    "createdAt": "2026-12-16T03:53:23.860Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-PRN-2027-0002",
+    "name": "PRINTER",
+    "category": "PRINTER",
+    "quantity": 1,
+    "kondisi": "Service",
+    "lokasi": "Front Office",
+    "photoPath": "/uploads/assets/8be384910572267a6b4b48eb.jpg",
+    "photos": [
+      "/uploads/assets/8be384910572267a6b4b48eb.jpg"
+    ],
+    "createdAt": "2026-12-16T03:54:20.216Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-AC-2027-0001",
+    "name": "AC",
+    "category": "AC",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Ruang Meeting",
+    "photoPath": "/uploads/assets/6b3ef2251832a93ec9b02323.jpg",
+    "photos": [
+      "/uploads/assets/6b3ef2251832a93ec9b02323.jpg"
+    ],
+    "createdAt": "2026-12-16T03:55:59.174Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-AC-2027-0002",
+    "name": "AC",
+    "category": "AC",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Front Office",
+    "photoPath": "/uploads/assets/796e1f2a39f78b642b46d61b.jpg",
+    "photos": [
+      "/uploads/assets/796e1f2a39f78b642b46d61b.jpg"
+    ],
+    "createdAt": "2026-12-16T03:56:22.583Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-AC-2027-0003",
+    "name": "AC",
+    "category": "AC",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/8a10462263d131fb8dd9ad71.jpg",
+    "photos": [
+      "/uploads/assets/8a10462263d131fb8dd9ad71.jpg"
+    ],
+    "createdAt": "2026-12-16T03:56:40.919Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-AC-2027-0004",
+    "name": "AC",
+    "category": "AC",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Ruang Manager",
+    "photoPath": "/uploads/assets/189134a9e35c54f33974e5ef.jpg",
+    "photos": [
+      "/uploads/assets/189134a9e35c54f33974e5ef.jpg"
+    ],
+    "createdAt": "2026-12-16T03:56:56.293Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-AC-2027-0005",
+    "name": "AC",
+    "category": "AC",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/25f02106be69c56045d3f55d.jpg",
+    "photos": [
+      "/uploads/assets/25f02106be69c56045d3f55d.jpg"
+    ],
+    "createdAt": "2026-12-16T03:57:18.265Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-ST-2027-0001",
+    "name": "SMART TV",
+    "category": "SMART TV",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Ruang Meeting",
+    "photoPath": "/uploads/assets/6747b03bd3a5c7f81d062e03.jpg",
+    "photos": [
+      "/uploads/assets/6747b03bd3a5c7f81d062e03.jpg"
+    ],
+    "createdAt": "2026-12-16T03:58:37.533Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-VLB-2027-0001",
+    "name": "VELBED",
+    "category": "VELBED",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/ec9c6ee20d2bfd47e6911071.jpg",
+    "photos": [
+      "/uploads/assets/ec9c6ee20d2bfd47e6911071.jpg"
+    ],
+    "createdAt": "2026-12-16T03:59:29.308Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-PT-2027-0001",
+    "name": "PAPAN TULIS",
+    "category": "PAPAN TULIS",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/4e5c1a7a18d4176d3a482d64.jpg",
+    "photos": [
+      "/uploads/assets/4e5c1a7a18d4176d3a482d64.jpg"
+    ],
+    "createdAt": "2026-12-16T04:00:16.859Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-PT-2027-0002",
+    "name": "PAPAN TULIS",
+    "category": "PAPAN TULIS",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/1b076b1e6b8e6d3b3f88fa87.jpg",
+    "photos": [
+      "/uploads/assets/1b076b1e6b8e6d3b3f88fa87.jpg"
+    ],
+    "createdAt": "2026-12-16T04:00:32.828Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-MEJ-2027-0001",
+    "name": "MEJA FO",
+    "category": "MEJA",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Front Office",
+    "photoPath": "/uploads/assets/2ccd73252f1560a078061af0.jpg",
+    "photos": [
+      "/uploads/assets/2ccd73252f1560a078061af0.jpg"
+    ],
+    "createdAt": "2026-12-16T04:01:24.165Z",
+    "createdBy": "bagas",
+    "updatedAt": "2026-12-17T07:34:48.392Z",
+    "updatedBy": "bagas"
+  },
+  {
+    "code": "AST-CCT-2027-0001",
+    "name": "CCTV",
+    "category": "CCTV",
+    "quantity": 1,
+    "kondisi": "Tidak Terpakai",
+    "lokasi": "Front Office",
+    "photoPath": "/uploads/assets/3145aa77feca73e851d2d315.jpg",
+    "photos": [
+      "/uploads/assets/3145aa77feca73e851d2d315.jpg"
+    ],
+    "createdAt": "2026-12-16T04:06:39.651Z",
+    "createdBy": "bagas",
+    "updatedAt": "2026-12-16T04:07:36.431Z",
+    "updatedBy": "bagas"
+  },
+  {
+    "code": "AST-CCT-2027-0002",
+    "name": "CCTV",
+    "category": "CCTV",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Front Office",
+    "photoPath": "/uploads/assets/97e70389eb3ced28ca164385.jpg",
+    "photos": [
+      "/uploads/assets/97e70389eb3ced28ca164385.jpg"
+    ],
+    "createdAt": "2026-12-16T04:06:59.088Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-CCT-2027-0003",
+    "name": "CCTV",
+    "category": "CCTV",
+    "quantity": 1,
+    "kondisi": "Tidak Terpakai",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/9767b25d6aecf87f0a374d29.jpg",
+    "photos": [
+      "/uploads/assets/9767b25d6aecf87f0a374d29.jpg"
+    ],
+    "createdAt": "2026-12-16T04:07:22.302Z",
+    "createdBy": "bagas",
+    "updatedAt": "2026-12-16T04:07:46.802Z",
+    "updatedBy": "bagas"
+  },
+  {
+    "code": "AST-APR-2027-0001",
+    "name": "APAR",
+    "category": "APAR",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 1",
+    "photoPath": "/uploads/assets/4f347e22697486d01b928802.jpg",
+    "photos": [
+      "/uploads/assets/4f347e22697486d01b928802.jpg"
+    ],
+    "createdAt": "2026-12-16T04:08:26.610Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-APR-2027-0002",
+    "name": "APAR",
+    "category": "APAR",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/f1ef9d71ea8d745d99f31ab8.jpg",
+    "photos": [
+      "/uploads/assets/f1ef9d71ea8d745d99f31ab8.jpg"
+    ],
+    "createdAt": "2026-12-16T04:08:41.667Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-APR-2027-0003",
+    "name": "APAR",
+    "category": "APAR",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/a599282de6d238ade188a954.jpg",
+    "photos": [
+      "/uploads/assets/a599282de6d238ade188a954.jpg"
+    ],
+    "createdAt": "2026-12-16T04:08:55.903Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-LMR-2027-0001",
+    "name": "LEMARI BESI ARSIP",
+    "category": "LEMARI",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/498808bb41fd0ea65471d148.jpg",
+    "photos": [
+      "/uploads/assets/498808bb41fd0ea65471d148.jpg"
+    ],
+    "createdAt": "2026-12-16T04:10:57.763Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-LMR-2027-0002",
+    "name": "LEMARI BESI ARSIP",
+    "category": "LEMARI",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/26c8ae67b47157fd04518793.jpg",
+    "photos": [
+      "/uploads/assets/26c8ae67b47157fd04518793.jpg"
+    ],
+    "createdAt": "2026-12-16T04:11:17.056Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-DSP-2027-0001",
+    "name": "DISPENSER",
+    "category": "DISPENSER",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/f53a367c08dcc25707089870.jpg",
+    "photos": [
+      "/uploads/assets/f53a367c08dcc25707089870.jpg"
+    ],
+    "createdAt": "2026-12-16T04:12:06.706Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-MEJ-2027-0002",
+    "name": "MEJA BUNDAR",
+    "category": "MEJA",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Front Office",
+    "photoPath": "/uploads/assets/6e73435cdf0f12c7fdae6e0f.jpg",
+    "photos": [
+      "/uploads/assets/6e73435cdf0f12c7fdae6e0f.jpg"
+    ],
+    "createdAt": "2026-12-16T04:12:46.377Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-TLP-2027-0001",
+    "name": "TELEPON KANTOR",
+    "category": "TELEPON",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Front Office",
+    "photoPath": "/uploads/assets/9659381ad1bf2d9b9b0787e5.jpg",
+    "photos": [
+      "/uploads/assets/9659381ad1bf2d9b9b0787e5.jpg"
+    ],
+    "createdAt": "2026-12-16T04:13:24.443Z",
+    "createdBy": "bagas",
+    "updatedAt": "2026-12-16T04:14:18.658Z",
+    "updatedBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0001",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/23f879b3d4587a0fc7fe6cc9.jpg",
+    "photos": [
+      "/uploads/assets/23f879b3d4587a0fc7fe6cc9.jpg"
+    ],
+    "createdAt": "2026-12-16T04:24:08.498Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0002",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/41e97b13d55227ba3904b2d3.jpg",
+    "photos": [
+      "/uploads/assets/41e97b13d55227ba3904b2d3.jpg"
+    ],
+    "createdAt": "2026-12-16T04:24:27.893Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0003",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/b25e4aff68df77470370160a.jpg",
+    "photos": [
+      "/uploads/assets/b25e4aff68df77470370160a.jpg"
+    ],
+    "createdAt": "2026-12-16T04:24:51.628Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0004",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/d4f3e73163a715272f3865b4.jpg",
+    "photos": [
+      "/uploads/assets/d4f3e73163a715272f3865b4.jpg"
+    ],
+    "createdAt": "2026-12-16T04:25:06.150Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0005",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/8e5eb4f8b91528dcb3a5ee36.jpg",
+    "photos": [
+      "/uploads/assets/8e5eb4f8b91528dcb3a5ee36.jpg"
+    ],
+    "createdAt": "2026-12-16T04:25:26.399Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0006",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/b425b69a8a11f577066ff174.jpg",
+    "photos": [
+      "/uploads/assets/b425b69a8a11f577066ff174.jpg"
+    ],
+    "createdAt": "2026-12-16T04:25:42.195Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0007",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/00ac4ae32794369cc64b4d54.jpg",
+    "photos": [
+      "/uploads/assets/00ac4ae32794369cc64b4d54.jpg"
+    ],
+    "createdAt": "2026-12-16T04:25:56.833Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0008",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/55333279c96386b2cc57bcaf.jpg",
+    "photos": [
+      "/uploads/assets/55333279c96386b2cc57bcaf.jpg"
+    ],
+    "createdAt": "2026-12-16T04:26:12.836Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0009",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/71f1cc85226c0c0ee8137b18.jpg",
+    "photos": [
+      "/uploads/assets/71f1cc85226c0c0ee8137b18.jpg"
+    ],
+    "createdAt": "2026-12-16T04:26:31.490Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0010",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/ca0f50f21675a07139b25e56.jpg",
+    "photos": [
+      "/uploads/assets/ca0f50f21675a07139b25e56.jpg"
+    ],
+    "createdAt": "2026-12-16T04:26:48.277Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0011",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/f230173601c40ce208f365a6.jpg",
+    "photos": [
+      "/uploads/assets/f230173601c40ce208f365a6.jpg"
+    ],
+    "createdAt": "2026-12-16T04:27:08.280Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0012",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/2152c7ecfe537d523ddfabf2.jpg",
+    "photos": [
+      "/uploads/assets/2152c7ecfe537d523ddfabf2.jpg"
+    ],
+    "createdAt": "2026-12-16T04:27:23.592Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0013",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/65f9d83f5aeefd4a3275b1b7.jpg",
+    "photos": [
+      "/uploads/assets/65f9d83f5aeefd4a3275b1b7.jpg"
+    ],
+    "createdAt": "2026-12-16T04:27:40.390Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0014",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/a5f54ea5e501af53d6cba19f.jpg",
+    "photos": [
+      "/uploads/assets/a5f54ea5e501af53d6cba19f.jpg"
+    ],
+    "createdAt": "2026-12-16T04:27:56.964Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0015",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/9c55f258d5673dd1c73327d3.jpg",
+    "photos": [
+      "/uploads/assets/9c55f258d5673dd1c73327d3.jpg"
+    ],
+    "createdAt": "2026-12-16T04:28:15.859Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0016",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/7a9bdaa8d83ff3b8ccbd842a.jpg",
+    "photos": [
+      "/uploads/assets/7a9bdaa8d83ff3b8ccbd842a.jpg"
+    ],
+    "createdAt": "2026-12-16T04:28:32.903Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0017",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/ea670db7eb878633e314bdf3.jpg",
+    "photos": [
+      "/uploads/assets/ea670db7eb878633e314bdf3.jpg"
+    ],
+    "createdAt": "2026-12-16T04:28:52.456Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0018",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/332e65937bed44e52845f216.jpg",
+    "photos": [
+      "/uploads/assets/332e65937bed44e52845f216.jpg"
+    ],
+    "createdAt": "2026-12-16T04:29:11.471Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0019",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/647ac3d7afc7c9c246b692cf.jpg",
+    "photos": [
+      "/uploads/assets/647ac3d7afc7c9c246b692cf.jpg"
+    ],
+    "createdAt": "2026-12-16T04:29:24.760Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0020",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/687b254723c920f6155e8b55.jpg",
+    "photos": [
+      "/uploads/assets/687b254723c920f6155e8b55.jpg"
+    ],
+    "createdAt": "2026-12-16T04:29:38.137Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-TMP-2027-0001",
+    "name": "Temperature",
+    "category": "TEMPERATURE",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Ruang Meeting",
+    "photoPath": "/uploads/assets/6e02bf5114c061de700c7ec9.jpg",
+    "photos": [
+      "/uploads/assets/6e02bf5114c061de700c7ec9.jpg"
+    ],
+    "createdAt": "2026-12-16T04:30:46.892Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-TMP-2027-0002",
+    "name": "Temperature",
+    "category": "TEMPERATURE",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/aaa6c1bc5702453a8abc3f61.jpg",
+    "photos": [
+      "/uploads/assets/aaa6c1bc5702453a8abc3f61.jpg"
+    ],
+    "createdAt": "2026-12-16T04:31:02.036Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-TMP-2027-0003",
+    "name": "Temperature",
+    "category": "TEMPERATURE",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/1fb81a18e1178d1660e38e45.jpg",
+    "photos": [
+      "/uploads/assets/1fb81a18e1178d1660e38e45.jpg"
+    ],
+    "createdAt": "2026-12-16T04:31:14.996Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-MEJ-2027-0003",
+    "name": "MEJA MANAGER",
+    "category": "MEJA",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Ruang Manager",
+    "photoPath": "/uploads/assets/0fd319e46c4ade0252988cfe.jpg",
+    "photos": [
+      "/uploads/assets/0fd319e46c4ade0252988cfe.jpg"
+    ],
+    "createdAt": "2026-12-16T04:33:25.098Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KM-2027-0001",
+    "name": "KURSI MANAGER",
+    "category": "KURSI MANAGER",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Ruang Manager",
+    "photoPath": "/uploads/assets/dd782ef460e76f5036b6ffef.jpg",
+    "photos": [
+      "/uploads/assets/dd782ef460e76f5036b6ffef.jpg"
+    ],
+    "createdAt": "2026-12-16T04:34:17.074Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KFO-2027-0001",
+    "name": "KURSI FRONT OFFICE",
+    "category": "KURSI FRONT OFFICE",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Front Office",
+    "photoPath": "/uploads/assets/ae3ed81ea2ae8f5bc39f2b43.jpg",
+    "photos": [
+      "/uploads/assets/ae3ed81ea2ae8f5bc39f2b43.jpg"
+    ],
+    "createdAt": "2026-12-16T04:35:09.775Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KFO-2027-0002",
+    "name": "KURSI FRONT OFFICE",
+    "category": "KURSI FRONT OFFICE",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Front Office",
+    "photoPath": "/uploads/assets/70172423a247ba2945205e93.jpg",
+    "photos": [
+      "/uploads/assets/70172423a247ba2945205e93.jpg"
+    ],
+    "createdAt": "2026-12-16T04:35:35.673Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KFO-2027-0003",
+    "name": "KURSI FRONT OFFICE",
+    "category": "KURSI FRONT OFFICE",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Front Office",
+    "photoPath": "/uploads/assets/20ddd5f99a51b343da8c937e.jpg",
+    "photos": [
+      "/uploads/assets/20ddd5f99a51b343da8c937e.jpg"
+    ],
+    "createdAt": "2026-12-16T04:35:55.005Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KFO-2027-0004",
+    "name": "KURSI FRONT OFFICE",
+    "category": "KURSI FRONT OFFICE",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Front Office",
+    "photoPath": "/uploads/assets/2e5318d1e980baac1b8931e3.jpg",
+    "photos": [
+      "/uploads/assets/2e5318d1e980baac1b8931e3.jpg"
+    ],
+    "createdAt": "2026-12-16T04:36:16.612Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KFO-2027-0005",
+    "name": "KURSI FRONT OFFICE",
+    "category": "KURSI FRONT OFFICE",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Front Office",
+    "photoPath": "/uploads/assets/79101f13ebd74f0add3d307b.jpg",
+    "photos": [
+      "/uploads/assets/79101f13ebd74f0add3d307b.jpg"
+    ],
+    "createdAt": "2026-12-16T04:36:32.817Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-MEJ-2027-0004",
+    "name": "MEJA PRINT",
+    "category": "MEJA",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/b357bebe4bc20071ab612c03.jpg",
+    "photos": [
+      "/uploads/assets/b357bebe4bc20071ab612c03.jpg"
+    ],
+    "createdAt": "2026-12-17T07:38:36.436Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-MEJ-2027-0005",
+    "name": "MEJA MEETING",
+    "category": "MEJA",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Ruang Meeting",
+    "photoPath": "/uploads/assets/a3cd4b7c9e738965d68a52ff.jpg",
+    "photos": [
+      "/uploads/assets/a3cd4b7c9e738965d68a52ff.jpg"
+    ],
+    "createdAt": "2026-12-17T07:39:22.055Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-MEJ-2027-0006",
+    "name": "MEJA KERJA",
+    "category": "MEJA",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/504fe9952afa7427a56bcf3c.jpg",
+    "photos": [
+      "/uploads/assets/504fe9952afa7427a56bcf3c.jpg"
+    ],
+    "createdAt": "2026-12-17T07:40:12.754Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-MEJ-2027-0007",
+    "name": "MEJA KERJA",
+    "category": "MEJA",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/8a77627406a45202016cbcb5.jpg",
+    "photos": [
+      "/uploads/assets/8a77627406a45202016cbcb5.jpg"
+    ],
+    "createdAt": "2026-12-17T07:40:36.504Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-MEJ-2027-0008",
+    "name": "MEJA KERJA",
+    "category": "MEJA",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/37c1478c0b57efaccca95d94.jpg",
+    "photos": [
+      "/uploads/assets/37c1478c0b57efaccca95d94.jpg"
+    ],
+    "createdAt": "2026-12-17T07:41:05.640Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-MEJ-2027-0009",
+    "name": "MEJA KERJA",
+    "category": "MEJA",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/b714f9a23b835dd75daafb29.jpg",
+    "photos": [
+      "/uploads/assets/b714f9a23b835dd75daafb29.jpg"
+    ],
+    "createdAt": "2026-12-17T07:41:35.155Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-MEJ-2027-0010",
+    "name": "MEJA KERJA",
+    "category": "MEJA",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/1eef510ddcef16e174a2946a.jpg",
+    "photos": [
+      "/uploads/assets/1eef510ddcef16e174a2946a.jpg"
+    ],
+    "createdAt": "2026-12-17T07:41:57.580Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-MEJ-2027-0011",
+    "name": "MEJA KERJA",
+    "category": "MEJA",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/91c316675e4a22b45c043afa.jpg",
+    "photos": [
+      "/uploads/assets/91c316675e4a22b45c043afa.jpg"
+    ],
+    "createdAt": "2026-12-17T07:42:14.042Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-MEJ-2027-0012",
+    "name": "MEJA KERJA",
+    "category": "MEJA",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "",
+    "photoPath": "/uploads/assets/ddc647219e131a40365c9453.jpg",
+    "photos": [
+      "/uploads/assets/ddc647219e131a40365c9453.jpg"
+    ],
+    "createdAt": "2026-12-17T07:42:29.266Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-MEJ-2027-0013",
+    "name": "MEJA KERJA",
+    "category": "MEJA",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/479a9a785e485833ca93d393.jpg",
+    "photos": [
+      "/uploads/assets/479a9a785e485833ca93d393.jpg"
+    ],
+    "createdAt": "2026-12-17T07:42:45.749Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-MEJ-2027-0014",
+    "name": "MEJA KERJA",
+    "category": "MEJA",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/06a2fa88fa7814898580522f.jpg",
+    "photos": [
+      "/uploads/assets/06a2fa88fa7814898580522f.jpg"
+    ],
+    "createdAt": "2026-12-17T07:44:00.133Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KM-2027-0003",
+    "name": "KURSI MEETING",
+    "category": "KURSI MEETING",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Ruang Meeting",
+    "photoPath": "/uploads/assets/d5db3fe11d8ea34e9e7ce45f.jpg",
+    "photos": [
+      "/uploads/assets/d5db3fe11d8ea34e9e7ce45f.jpg"
+    ],
+    "createdAt": "2026-12-17T07:56:00.335Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KM-2027-0004",
+    "name": "KURSI MEETING",
+    "category": "KURSI MEETING",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Ruang Meeting",
+    "photoPath": "/uploads/assets/aa3f35efc882aa47a9e39b78.jpg",
+    "photos": [
+      "/uploads/assets/aa3f35efc882aa47a9e39b78.jpg"
+    ],
+    "createdAt": "2026-12-17T07:56:16.301Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KM-2027-0005",
+    "name": "KURSI MEETING",
+    "category": "KURSI MEETING",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Ruang Meeting",
+    "photoPath": "/uploads/assets/a428ac0da85e63fb88b0b588.jpg",
+    "photos": [
+      "/uploads/assets/a428ac0da85e63fb88b0b588.jpg"
+    ],
+    "createdAt": "2026-12-17T07:56:31.198Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KM-2027-0006",
+    "name": "KURSI MEETING",
+    "category": "KURSI MEETING",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Ruang Meeting",
+    "photoPath": "/uploads/assets/dce27d607b50b4b3b51672a5.jpg",
+    "photos": [
+      "/uploads/assets/dce27d607b50b4b3b51672a5.jpg"
+    ],
+    "createdAt": "2026-12-17T07:56:45.602Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KM-2027-0007",
+    "name": "KURSI MEETING",
+    "category": "KURSI MEETING",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Ruang Meeting",
+    "photoPath": "/uploads/assets/0c3aac1f095796cdc1e68bdb.jpg",
+    "photos": [
+      "/uploads/assets/0c3aac1f095796cdc1e68bdb.jpg"
+    ],
+    "createdAt": "2026-12-17T07:57:00.414Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KM-2027-0008",
+    "name": "KURSI MEETING",
+    "category": "KURSI MEETING",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Ruang Meeting",
+    "photoPath": "/uploads/assets/4fce6acf2759260adbddc82f.jpg",
+    "photos": [
+      "/uploads/assets/4fce6acf2759260adbddc82f.jpg"
+    ],
+    "createdAt": "2026-12-17T07:57:36.713Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KM-2027-0009",
+    "name": "KURSI MEETING",
+    "category": "KURSI MEETING",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Ruang Meeting",
+    "photoPath": "/uploads/assets/eb3ed6efef1aa987b28995c1.jpg",
+    "photos": [
+      "/uploads/assets/eb3ed6efef1aa987b28995c1.jpg"
+    ],
+    "createdAt": "2026-12-17T07:57:57.823Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KK-2027-0030",
+    "name": "KURSI KULIAH",
+    "category": "KURSI KULIAH",
+    "quantity": 1,
+    "kondisi": "Tidak Baik",
+    "lokasi": "Lantai 1",
+    "photoPath": "/uploads/assets/0c65f4b31ab17cad1ff2519d.jpg",
+    "photos": [
+      "/uploads/assets/0c65f4b31ab17cad1ff2519d.jpg"
+    ],
+    "createdAt": "2026-12-18T02:37:56.094Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KS-2027-0001",
+    "name": "KURSI STAFF",
+    "category": "KURSI STAFF",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/f3e94e080a43f439ca3ecca2.jpg",
+    "photos": [
+      "/uploads/assets/f3e94e080a43f439ca3ecca2.jpg"
+    ],
+    "createdAt": "2026-12-18T02:39:49.412Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KS-2027-0002",
+    "name": "KURSI STAFF",
+    "category": "KURSI STAFF",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/cfefa7e1059c9d1eeb22c38f.jpg",
+    "photos": [
+      "/uploads/assets/cfefa7e1059c9d1eeb22c38f.jpg"
+    ],
+    "createdAt": "2026-12-18T02:40:12.155Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KS-2027-0003",
+    "name": "KURSI STAFF",
+    "category": "KURSI STAFF",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/e61acf1f7267125a75b5f42b.jpg",
+    "photos": [
+      "/uploads/assets/e61acf1f7267125a75b5f42b.jpg"
+    ],
+    "createdAt": "2026-12-18T02:40:27.862Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KS-2027-0004",
+    "name": "KURSI STAFF",
+    "category": "KURSI STAFF",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/15311f83b8410edde459e172.jpg",
+    "photos": [
+      "/uploads/assets/15311f83b8410edde459e172.jpg"
+    ],
+    "createdAt": "2026-12-18T02:40:47.636Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KS-2027-0005",
+    "name": "KURSI STAFF",
+    "category": "KURSI STAFF",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/fe2afc8e7ec69e818d66f81c.jpg",
+    "photos": [
+      "/uploads/assets/fe2afc8e7ec69e818d66f81c.jpg"
+    ],
+    "createdAt": "2026-12-18T02:41:41.433Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KS-2027-0006",
+    "name": "KURSI STAFF",
+    "category": "KURSI STAFF",
+    "quantity": 1,
+    "kondisi": "Service",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/05f732b5dfdef08f1d34ce06.jpg",
+    "photos": [
+      "/uploads/assets/05f732b5dfdef08f1d34ce06.jpg"
+    ],
+    "createdAt": "2026-12-18T02:42:13.032Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KS-2027-0007",
+    "name": "KURSI STAFF",
+    "category": "KURSI STAFF",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/3769d43ea7d017349156678b.jpg",
+    "photos": [
+      "/uploads/assets/3769d43ea7d017349156678b.jpg"
+    ],
+    "createdAt": "2026-12-18T02:42:32.360Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-KS-2027-0008",
+    "name": "KURSI STAFF",
+    "category": "KURSI STAFF",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 2",
+    "photoPath": "/uploads/assets/204bf6727f1f08b2517faef7.jpg",
+    "photos": [
+      "/uploads/assets/204bf6727f1f08b2517faef7.jpg"
+    ],
+    "createdAt": "2026-12-18T02:42:53.332Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-HK-2027-0001",
+    "name": "Helm k3",
+    "category": "Helm K3",
+    "quantity": 3,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 3",
+    "photoPath": "/uploads/assets/26bbf2d11936debfd4e478bf.jpg",
+    "photos": [
+      "/uploads/assets/26bbf2d11936debfd4e478bf.jpg"
+    ],
+    "createdAt": "2026-12-28T04:12:03.767Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-LK-2027-0001",
+    "name": "Laptop Kantor",
+    "category": "Laptop Kantor",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Shelter West 2",
+    "photoPath": "/uploads/assets/5b17cd685ebf393538ba9da3.jpg",
+    "photos": [
+      "/uploads/assets/5b17cd685ebf393538ba9da3.jpg"
+    ],
+    "createdAt": "2026-12-28T04:16:23.093Z",
+    "createdBy": "bagas",
+    "updatedAt": "2026-12-28T04:17:49.780Z",
+    "updatedBy": "bagas"
+  },
+  {
+    "code": "AST-LK-2027-0002",
+    "name": "Laptop Kantor",
+    "category": "Laptop Kantor",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Shelter West 2",
+    "photoPath": "/uploads/assets/5c26e621e626a9596f20a197.jpg",
+    "photos": [
+      "/uploads/assets/5c26e621e626a9596f20a197.jpg"
+    ],
+    "createdAt": "2026-12-28T04:20:07.928Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-LK-2027-0003",
+    "name": "Laptop Kantor",
+    "category": "Laptop Kantor",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Shelter West 2",
+    "photoPath": "/uploads/assets/d625d0352b2578083e1a9045.jpg",
+    "photos": [
+      "/uploads/assets/d625d0352b2578083e1a9045.jpg"
+    ],
+    "createdAt": "2026-12-28T04:21:52.926Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-LK-2027-0004",
+    "name": "Laptop Kantor",
+    "category": "Laptop Kantor",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Shelter West 2",
+    "photoPath": "/uploads/assets/5ca12eecd9650413e4c336c8.jpg",
+    "photos": [
+      "/uploads/assets/5ca12eecd9650413e4c336c8.jpg"
+    ],
+    "createdAt": "2026-12-28T04:22:22.853Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-P3K-2027-0001",
+    "name": "P3K",
+    "category": "P3K",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Lantai 1",
+    "photoPath": "/uploads/assets/fdee2e3339ab119df4efb714.jpg",
+    "photos": [
+      "/uploads/assets/fdee2e3339ab119df4efb714.jpg"
+    ],
+    "createdAt": "2026-12-28T04:26:22.928Z",
+    "createdBy": "bagas"
+  },
+  {
+    "code": "AST-SDMT-2027-0001",
+    "name": "Sofa dan Meja Tamu",
+    "category": "Sofa Dan Meja Tamu",
+    "quantity": 1,
+    "kondisi": "Baik",
+    "lokasi": "Ruang Manager",
+    "photoPath": "/uploads/assets/a553efa5327747ae763c7ce5.jpg",
+    "photos": [
+      "/uploads/assets/a553efa5327747ae763c7ce5.jpg",
+      "/uploads/assets/2a444388efd349ea9368db67.jpg",
+      "/uploads/assets/83708ab1b4a2e3de093d7a8f.jpg"
+    ],
+    "createdAt": "2026-12-28T04:48:14.060Z",
+    "createdBy": "bagas",
+    "updatedAt": "2026-12-28T04:48:57.622Z",
+    "updatedBy": "bagas"
   }
 ]

@@ -11,6 +11,7 @@
 const {
   EDUCATION_RANKS,
   HRD_QUALIFICATIONS,
+  getAllQualifications,
   getQualificationByPosition
 } = require('./qualifications');
 
@@ -60,26 +61,49 @@ const POSITION_PATTERNS = [
   [/\bkitchen\b|cook\s*helper/i, 'Kitchen']
 ];
 
-function matchPositionPattern(text = '') {
+function matchPositionPattern(text = '', allQuals = HRD_QUALIFICATIONS) {
+  const lower = String(text || '').toLowerCase();
+  if (!lower) return null;
+
+  // 1. Prioritaskan kecocokan persis nama posisi (terpanjang lebih dulu, termasuk posisi custom)
+  const byLongestPos = [...allQuals].sort((a, b) => String(b.position || '').length - String(a.position || '').length);
+  for (const q of byLongestPos) {
+    const pos = String(q.position || '');
+    if (pos && lower.includes(pos.toLowerCase())) return pos;
+  }
+
+  // 2. Regex standar 42 posisi
   const matched = POSITION_PATTERNS.find(([regex]) => regex.test(text));
-  return matched ? matched[1] : null;
+  if (matched) return matched[1];
+
+  // 3. Alias (posisi terbaru/custom di belakang dicek lebih dulu)
+  for (let i = allQuals.length - 1; i >= 0; i--) {
+    const q = allQuals[i];
+    if (Array.isArray(q.aliases)) {
+      for (const alias of q.aliases) {
+        const a = String(alias || '').trim().toLowerCase();
+        if (a.length >= 3 && lower.includes(a)) return q.position;
+      }
+    }
+  }
+  return null;
 }
 
-function extractPosition(subjectClean = '', bodyText = '', cvText = '') {
-  const fromSubject = matchPositionPattern(subjectClean);
+function extractPosition(subjectClean = '', bodyText = '', cvText = '', allQuals = HRD_QUALIFICATIONS) {
+  const fromSubject = matchPositionPattern(subjectClean, allQuals);
   if (fromSubject) return fromSubject;
 
   // Cek kalimat niat melamar di body email sebelum fallback ke subject
   const bodyFocus = String(bodyText || '').match(/(?:melamar|posisi|lamaran|lowongan|jabatan|apply(?:ing)?\s+for)\s*[:-]?\s*([^\n.,;]{3,60})/i);
   if (bodyFocus) {
-    const fromFocus = matchPositionPattern(bodyFocus[1]);
+    const fromFocus = matchPositionPattern(bodyFocus[1], allQuals);
     if (fromFocus) return fromFocus;
   }
 
-  const fromBody = matchPositionPattern(bodyText);
+  const fromBody = matchPositionPattern(bodyText, allQuals);
   if (fromBody) return fromBody;
 
-  const fromCv = matchPositionPattern(String(cvText || '').slice(0, 600));
+  const fromCv = matchPositionPattern(String(cvText || '').slice(0, 600), allQuals);
   if (fromCv) return fromCv;
 
   const cleaned = String(subjectClean || '')
@@ -339,8 +363,8 @@ function evaluatePositionFit(profile, qual, rawText) {
 /**
  * Cari posisi HRD yang paling cocok dari seluruh 42 kualifikasi HRD.
  */
-function findTopRecommendedPositions(profile, rawText, excludePosition = null, limit = 3) {
-  const ranked = HRD_QUALIFICATIONS
+function findTopRecommendedPositions(profile, rawText, excludePosition = null, limit = 3, allQuals = HRD_QUALIFICATIONS) {
+  const ranked = allQuals
     .filter(q => !excludePosition || q.position.toLowerCase() !== excludePosition.toLowerCase())
     .map(q => evaluatePositionFit(profile, q, rawText))
     .filter(r => r.matchedCriteria.length >= 2 && r.mismatchedCriteria.length === 0 && r.score >= 55)
@@ -371,13 +395,25 @@ function extractFallbackSkills(rawText) {
   return found;
 }
 
+function findQualificationInList(allQuals, positionName) {
+  if (!positionName) return null;
+  const key = String(positionName).trim().toLowerCase();
+  const exact = allQuals.find(q => q.position.toLowerCase() === key);
+  if (exact) return exact;
+  return allQuals.find(q =>
+    Array.isArray(q.aliases) && q.aliases.some(alias => alias.toLowerCase() === key)
+  ) || null;
+}
+
 /**
  * Analisis lengkap kualifikasi pelamar terhadap kebutuhan HRD.
  * @param {Object} newEmail - { from, subject, bodyText, cvText }
  * @param {Array} existingApplicants - Daftar pelamar tersimpan
- * @returns {Object} Hasil filter & pencocokan kualifikasi HRD
+ * @param {Array|null} preloadedQuals - Daftar kualifikasi (opsional untuk batch)
+ * @returns {Promise<Object>} Hasil filter & pencocokan kualifikasi HRD
  */
-function processApplicantWithAI(newEmail, existingApplicants = []) {
+async function processApplicantWithAI(newEmail, existingApplicants = [], preloadedQuals = null) {
+  const allQuals = Array.isArray(preloadedQuals) ? preloadedQuals : await getAllQualifications();
   const senderEmail = (newEmail.from || '').toLowerCase().trim();
   const normalizedSubj = normalizeSubject(newEmail.subject || '');
 
@@ -410,8 +446,8 @@ function processApplicantWithAI(newEmail, existingApplicants = []) {
   const cvText = newEmail.cvText || '';
   const combinedText = [subject, bodyText, cvText].filter(Boolean).join('\n');
 
-  const position = extractPosition(subject, bodyText, cvText);
-  const officialQual = getQualificationByPosition(position);
+  const position = extractPosition(subject, bodyText, cvText, allQuals);
+  const officialQual = findQualificationInList(allQuals, position);
   const profile = extractApplicantProfile(combinedText);
 
   let matchScore = 60;
@@ -421,7 +457,7 @@ function processApplicantWithAI(newEmail, existingApplicants = []) {
 
   if (officialQual) {
     const evalResult = evaluatePositionFit(profile, officialQual, combinedText);
-    const recommendations = findTopRecommendedPositions(profile, combinedText, officialQual.position, 3);
+    const recommendations = findTopRecommendedPositions(profile, combinedText, officialQual.position, 3, allQuals);
 
     matchScore = isDuplicate ? Math.min(35, evalResult.score) : evalResult.score;
     detectedSkills = evalResult.matchedTags.length > 0
@@ -471,7 +507,7 @@ function processApplicantWithAI(newEmail, existingApplicants = []) {
     }
   } else {
     const fallbackSkills = extractFallbackSkills(combinedText);
-    const recommendations = findTopRecommendedPositions(profile, combinedText, null, 3);
+    const recommendations = findTopRecommendedPositions(profile, combinedText, null, 3, allQuals);
     const baseScore = isDuplicate ? 35 : 58;
     matchScore = isDuplicate ? 35 : Math.min(92, baseScore + fallbackSkills.length * 6);
     detectedSkills = fallbackSkills.length > 0 ? fallbackSkills.slice(0, 6) : ['GENERAL CV'];

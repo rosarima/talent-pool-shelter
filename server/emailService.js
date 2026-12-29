@@ -1,18 +1,9 @@
 const { ImapFlow } = require('imapflow');
 const { simpleParser } = require('mailparser');
-const fs = require('fs');
-const path = require('path');
 const storage = require('./storage');
 const { processApplicantWithAI } = require('./aiFilter');
 const { extractTextFromBuffer } = require('./pdfExtractor');
-
-const UPLOADS_DIR = path.join(__dirname, '..', 'uploads', 'cvs');
-
-function ensureUploadsDir() {
-  if (!fs.existsSync(UPLOADS_DIR)) {
-    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-  }
-}
+const { saveUploadedFile } = require('./fileStorage');
 
 function formatDateIndo(dateObj) {
   try {
@@ -36,8 +27,6 @@ function formatDateIndo(dateObj) {
  * Sync email dari inbox Gmail habibishelterindonesia@gmail.com
  */
 async function syncEmailsFromGmail(customConfig = null) {
-  ensureUploadsDir();
-
   const user = customConfig?.user || process.env.GMAIL_USER || 'habibishelterindonesia@gmail.com';
   const pass = customConfig?.pass || process.env.GMAIL_APP_PASSWORD || process.env.GMAIL_PASSWORD;
 
@@ -69,7 +58,7 @@ async function syncEmailsFromGmail(customConfig = null) {
 
     try {
       // Ambil 30 email terbaru
-      const existingApplicants = storage.getApplicants();
+      const existingApplicants = await storage.getApplicants();
       const existingSubjectsAndSenders = new Set(
         existingApplicants.map(a => `${(a.senderEmail || '').toLowerCase()}:::${a.receivedDate}`)
       );
@@ -116,10 +105,8 @@ async function syncEmailsFromGmail(customConfig = null) {
 
             if (cvAttachment) {
               const safeName = `${Date.now()}_${cvAttachment.filename.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-              const diskPath = path.join(UPLOADS_DIR, safeName);
-              fs.writeFileSync(diskPath, cvAttachment.content);
+              cvFilePath = await saveUploadedFile('cvs', safeName, cvAttachment.content, cvAttachment.contentType);
               cvFileName = cvAttachment.filename;
-              cvFilePath = `/uploads/cvs/${safeName}`;
               cvText = extractTextFromBuffer(cvAttachment.content, cvAttachment.filename);
             }
           }
@@ -127,11 +114,11 @@ async function syncEmailsFromGmail(customConfig = null) {
           // Jika pelamar tidak melampirkan file fisik, berikan referensi preview default
           if (!cvFileName) {
             cvFileName = `CV_${senderName.replace(/\s+/g, '_')}.pdf`;
-            cvFilePath = `/uploads/cvs/sample_cv.html?name=${encodeURIComponent(senderName)}&email=${encodeURIComponent(senderEmail)}&subject=${encodeURIComponent(subject)}`;
+            cvFilePath = `/uploads/cvs/preview.html?name=${encodeURIComponent(senderName)}&email=${encodeURIComponent(senderEmail)}&subject=${encodeURIComponent(subject)}`;
           }
 
           // Proses dengan AI Filter + pencocokan kualifikasi HRD
-          const aiResult = processApplicantWithAI({
+          const aiResult = await processApplicantWithAI({
             from: senderEmail,
             subject: subject,
             bodyText: bodyText,
@@ -169,7 +156,7 @@ async function syncEmailsFromGmail(customConfig = null) {
       }
 
       if (newApplicants.length > 0) {
-        storage.saveApplicants(existingApplicants);
+        await storage.saveApplicants(newApplicants);
       }
 
     } finally {

@@ -1169,21 +1169,284 @@ const HRD_QUALIFICATIONS = [
   }
 ];
 
-const QUALIFICATION_MAP = new Map(
-  HRD_QUALIFICATIONS.map(q => [q.position.toLowerCase(), q])
-);
+const fs = require('fs');
+const path = require('path');
+const { isSupabaseEnabled, getSupabase, throwIfError } = require('./supabaseClient');
 
-function getQualificationByPosition(positionName) {
+const CUSTOM_QUAL_FILE = path.join(__dirname, '..', 'data', 'custom-qualifications.json');
+
+function customQualToRow(q) {
+  return {
+    position: String(q.position || '').trim(),
+    aliases: Array.isArray(q.aliases) ? q.aliases : [],
+    education: q.education || null,
+    gender: q.gender || 'any',
+    age: q.age || null,
+    experience: q.experience || null,
+    criteria: Array.isArray(q.criteria) ? q.criteria : [],
+    raw_requirements: Array.isArray(q.rawRequirements) ? q.rawRequirements : [],
+    updated_at: new Date().toISOString()
+  };
+}
+
+function rowToCustomQual(r) {
+  return {
+    position: r.position,
+    aliases: Array.isArray(r.aliases) ? r.aliases : [],
+    education: r.education || null,
+    gender: r.gender || 'any',
+    age: r.age || null,
+    experience: r.experience || null,
+    criteria: Array.isArray(r.criteria) ? r.criteria : [],
+    rawRequirements: Array.isArray(r.raw_requirements) ? r.raw_requirements : []
+  };
+}
+
+async function readCustomQualifications() {
+  if (!isSupabaseEnabled()) {
+    try {
+      const raw = JSON.parse(fs.readFileSync(CUSTOM_QUAL_FILE, 'utf8'));
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
+    }
+  }
+  const supabase = getSupabase();
+  const { data, error } = await supabase.from('custom_qualifications').select('*');
+  throwIfError(error, 'Gagal mengambil data kualifikasi custom');
+  return (data || []).map(rowToCustomQual);
+}
+
+async function writeCustomQualifications(list) {
+  if (!isSupabaseEnabled()) {
+    fs.mkdirSync(path.dirname(CUSTOM_QUAL_FILE), { recursive: true });
+    fs.writeFileSync(CUSTOM_QUAL_FILE, JSON.stringify(list, null, 2), 'utf8');
+    return;
+  }
+  const supabase = getSupabase();
+  const { data: existing, error: fetchErr } = await supabase.from('custom_qualifications').select('position');
+  throwIfError(fetchErr, 'Gagal membaca kualifikasi custom');
+  const nextKeys = new Set(list.map(q => q.position));
+  const toDelete = (existing || []).map(r => r.position).filter(p => !nextKeys.has(p));
+  if (toDelete.length > 0) {
+    const { error: delErr } = await supabase.from('custom_qualifications').delete().in('position', toDelete);
+    throwIfError(delErr, 'Gagal menghapus kualifikasi custom');
+  }
+  if (list.length > 0) {
+    const { error: upErr } = await supabase
+      .from('custom_qualifications')
+      .upsert(list.map(customQualToRow), { onConflict: 'position' });
+    throwIfError(upErr, 'Gagal menyimpan kualifikasi custom');
+  }
+}
+
+function extractKeywordsFromLine(line) {
+  const stopWords = new Set([
+    'yang', 'dan', 'atau', 'dengan', 'untuk', 'dalam', 'pada', 'dari', 'minimal',
+    'maksimal', 'memiliki', 'mampu', 'bisa', 'dapat', 'wajib', 'diutamakan', 'bersedia',
+    'pengalaman', 'bidang', 'kerja', 'bekerja', 'secara', 'baik', 'tahun', 'usia', 'umur'
+  ]);
+  const tokens = String(line || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9/\s-]+/g, ' ')
+    .split(/\s+/)
+    .filter(w => w.length >= 3 && !stopWords.has(w));
+  return [...new Set(tokens)].slice(0, 8);
+}
+
+function buildQualificationEntry(positionName, input = {}, existing = null) {
+  const pos = String(positionName || (existing && existing.position) || '').trim();
+  const q = input && typeof input === 'object' ? input : {};
+
+  // Aliases
+  let aliases = [];
+  if (Array.isArray(q.aliases)) {
+    aliases = q.aliases.map(a => String(a || '').trim().toLowerCase()).filter(Boolean);
+  } else if (typeof q.aliases === 'string') {
+    aliases = q.aliases.split(',').map(a => a.trim().toLowerCase()).filter(Boolean);
+  } else if (existing && Array.isArray(existing.aliases)) {
+    aliases = [...existing.aliases];
+  }
+  if (!aliases.includes(pos.toLowerCase())) aliases.unshift(pos.toLowerCase());
+  aliases = [...new Set(aliases)];
+
+  // Education
+  const eduMin = q.educationMin !== undefined
+    ? String(q.educationMin || '').trim().toUpperCase()
+    : (existing && existing.education ? existing.education.minLevel : '');
+  const education = eduMin && EDUCATION_RANKS[eduMin]
+    ? { minLevel: eduMin, minRank: EDUCATION_RANKS[eduMin], label: `Minimal ${eduMin === 'SMA' ? 'SMA/SMK' : eduMin} sederajat`, preferredMajors: [] }
+    : null;
+
+  // Gender
+  const gRaw = q.gender !== undefined ? String(q.gender || 'any').trim() : (existing ? existing.gender : 'any');
+  const gender = ['L', 'P', 'any'].includes(gRaw) ? gRaw : 'any';
+
+  // Age
+  const aMin = q.ageMin !== undefined ? (parseInt(q.ageMin, 10) || null) : (existing && existing.age ? existing.age.min : null);
+  const aMax = q.ageMax !== undefined ? (parseInt(q.ageMax, 10) || null) : (existing && existing.age ? existing.age.max : null);
+  const age = (aMin || aMax) ? { min: aMin, max: aMax } : null;
+
+  // Experience
+  const expMode = q.experienceMode !== undefined ? String(q.experienceMode) : null;
+  const minYears = q.minExpYears !== undefined
+    ? Math.max(0, parseInt(q.minExpYears, 10) || 0)
+    : (existing && existing.experience ? (existing.experience.minYears || 0) : 0);
+  const expRequired = expMode
+    ? expMode === 'required'
+    : (q.expRequired !== undefined ? !!q.expRequired : (existing && existing.experience ? !!existing.experience.required : false));
+  const freshGrad = expMode
+    ? expMode === 'fresh'
+    : (q.freshGraduateAllowed !== undefined ? !!q.freshGraduateAllowed : (existing && existing.experience ? !!existing.experience.freshGraduateAllowed : true));
+  const experience = {
+    minYears,
+    required: expRequired,
+    freshGraduateAllowed: freshGrad,
+    keywords: [...new Set([pos.toLowerCase(), ...aliases])]
+  };
+
+  // Raw Requirements
+  let rawRequirements = [];
+  if (Array.isArray(q.requirements)) {
+    rawRequirements = q.requirements.map(r => String(r || '').trim()).filter(Boolean);
+  } else if (typeof q.requirements === 'string') {
+    rawRequirements = q.requirements.split(/\r?\n/).map(r => r.replace(/^\d+[\.)]\s*/, '').trim()).filter(Boolean);
+  } else if (existing && Array.isArray(existing.rawRequirements)) {
+    rawRequirements = [...existing.rawRequirements];
+  }
+  if (rawRequirements.length === 0) {
+    if (education) rawRequirements.push(education.label + '.');
+    if (gender === 'L') rawRequirements.push('Laki-laki.');
+    else if (gender === 'P') rawRequirements.push('Perempuan.');
+    if (age) rawRequirements.push(age.min && age.max ? `Usia ${age.min}–${age.max} tahun.` : age.max ? `Usia maksimal ${age.max} tahun.` : `Usia minimal ${age.min} tahun.`);
+    if (expRequired) rawRequirements.push(`Pengalaman di bidang ${pos}${minYears ? ` minimal ${minYears} tahun` : ''}.`);
+  }
+
+  // Criteria (for AI scoring)
+  const criteria = rawRequirements.slice(0, 10).map((reqLine, idx) => {
+    const kws = extractKeywordsFromLine(reqLine);
+    return crit(
+      `custom_${pos.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${idx + 1}`,
+      reqLine,
+      idx < 2 ? 'mandatory' : 'skill',
+      14,
+      kws.length ? kws : [pos.toLowerCase()]
+    );
+  });
+
+  return {
+    position: pos,
+    aliases,
+    education,
+    gender,
+    age,
+    experience,
+    criteria: criteria.length ? criteria : (existing && existing.criteria ? existing.criteria : []),
+    rawRequirements
+  };
+}
+
+async function getAllQualifications() {
+  const custom = await readCustomQualifications();
+  const map = new Map();
+  for (const q of HRD_QUALIFICATIONS) {
+    map.set(q.position.toLowerCase(), q);
+  }
+  for (const cq of custom) {
+    if (!cq || !cq.position) continue;
+    const key = String(cq.position).trim().toLowerCase();
+    const base = map.get(key) || null;
+    map.set(key, {
+      ...cq,
+      criteria: Array.isArray(cq.criteria) && cq.criteria.length
+        ? cq.criteria
+        : buildQualificationEntry(cq.position, cq, base).criteria
+    });
+  }
+  return [...map.values()];
+}
+
+function findQualificationInList(all, positionName) {
   if (!positionName) return null;
   const key = String(positionName).trim().toLowerCase();
-  if (QUALIFICATION_MAP.has(key)) return QUALIFICATION_MAP.get(key);
-  return HRD_QUALIFICATIONS.find(q =>
-    q.aliases.some(alias => alias.toLowerCase() === key)
+  const exact = all.find(q => q.position.toLowerCase() === key);
+  if (exact) return exact;
+  return all.find(q =>
+    Array.isArray(q.aliases) && q.aliases.some(alias => alias.toLowerCase() === key)
   ) || null;
+}
+
+async function getQualificationByPosition(positionName) {
+  if (!positionName) return null;
+  const all = await getAllQualifications();
+  return findQualificationInList(all, positionName);
+}
+
+async function upsertCustomQualification(positionName, qInput) {
+  const pos = String(positionName || '').trim();
+  if (!pos) return null;
+  const existing = await getQualificationByPosition(pos);
+  const entry = buildQualificationEntry(pos, qInput, existing);
+  const custom = await readCustomQualifications();
+  const idx = custom.findIndex(c => String(c.position || '').toLowerCase() === pos.toLowerCase());
+  if (idx !== -1) custom[idx] = entry;
+  else custom.push(entry);
+  await writeCustomQualifications(custom);
+  return entry;
+}
+
+async function renameCustomQualification(oldName, newName, qInput) {
+  const oldKey = String(oldName || '').trim().toLowerCase();
+  const newPos = String(newName || '').trim();
+  const existing = await getQualificationByPosition(oldName);
+  const entry = buildQualificationEntry(newPos, qInput, existing);
+  const custom = (await readCustomQualifications()).filter(c => {
+    const k = String(c.position || '').toLowerCase();
+    return k !== oldKey && k !== newPos.toLowerCase();
+  });
+  custom.push(entry);
+  await writeCustomQualifications(custom);
+  return entry;
+}
+
+async function deleteCustomQualification(positionName) {
+  const key = String(positionName || '').trim().toLowerCase();
+  const custom = await readCustomQualifications();
+  const next = custom.filter(c => String(c.position || '').toLowerCase() !== key);
+  if (next.length !== custom.length) {
+    await writeCustomQualifications(next);
+  }
+}
+
+function formatQualificationSummary(q) {
+  return {
+    position: q.position,
+    aliases: Array.isArray(q.aliases) ? q.aliases : [],
+    education: q.education ? q.education.label : 'Tidak dibatasi',
+    educationMin: q.education ? q.education.minLevel : '',
+    gender: q.gender === 'L' ? 'Laki-laki' : q.gender === 'P' ? 'Perempuan' : 'Laki-laki atau perempuan',
+    genderCode: q.gender || 'any',
+    age: q.age
+      ? (q.age.min && q.age.max ? `${q.age.min}–${q.age.max} tahun` : q.age.max ? `Maksimal ${q.age.max} tahun` : `Minimal ${q.age.min} tahun`)
+      : 'Tidak dibatasi',
+    ageMin: q.age && q.age.min ? q.age.min : '',
+    ageMax: q.age && q.age.max ? q.age.max : '',
+    experience: q.experience?.required
+      ? `Wajib${q.experience.minYears ? ` minimal ${q.experience.minYears} tahun` : ''}`
+      : (q.experience?.freshGraduateAllowed ? 'Diutamakan / Fresh graduate dipersilakan' : 'Diutamakan berpengalaman'),
+    experienceMode: q.experience?.required ? 'required' : (q.experience?.freshGraduateAllowed ? 'fresh' : 'preferred'),
+    minExpYears: q.experience?.minYears || 0,
+    requirements: Array.isArray(q.rawRequirements) ? q.rawRequirements : []
+  };
 }
 
 module.exports = {
   EDUCATION_RANKS,
   HRD_QUALIFICATIONS,
-  getQualificationByPosition
+  getAllQualifications,
+  getQualificationByPosition,
+  upsertCustomQualification,
+  renameCustomQualification,
+  deleteCustomQualification,
+  formatQualificationSummary
 };

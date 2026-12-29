@@ -89,6 +89,11 @@
     padding:.3rem .8rem;font-size:.86rem;font-weight:600;color:#0F1E36;
   }
   .hist-item{border-left:3px solid var(--brand);padding:.4rem 0 .4rem .85rem;margin-bottom:.75rem}
+  @media (max-width:575.98px){
+    .dir-head{padding:.8rem .95rem}
+    .dir-resume{margin:.75rem .95rem 0;padding:.75rem .9rem}
+    .dir-table-wrap{padding:.75rem .95rem 1rem}
+  }
   [data-theme="dark"] .dir-shell{background:#0C1B38;border-color:var(--line)}
   [data-theme="dark"] .dir-head{background:#0F2245;border-color:var(--line)}
   [data-theme="dark"] .dir-resume{background:rgba(245,158,11,.16);border-color:rgba(251,191,36,.4);color:#FDE68A}
@@ -112,11 +117,11 @@
 </head>
 <body data-i18n-title="dir.pageTitle">
 <nav class="navbar app-nav px-3 px-sm-4">
-  <span class="navbar-brand d-flex align-items-center gap-2 fw-bold m-0" style="font-size:1rem">
+  <span class="navbar-brand d-flex align-items-center gap-2 fw-bold m-0">
     <img src="/logo.jpeg" alt="PT SHELTER INDONESIA" class="nav-logo-pill">
     <span>PT SHELTER INDONESIA</span>
   </span>
-  <div class="d-flex align-items-center gap-2">
+  <div class="app-nav-tools">
     <div data-hsi-theme-mount></div>
     <div data-hsi-lang-mount></div>
     <span class="user-pill"><i class="bi bi-person-circle text-primary"></i><span id="who">-</span></span>
@@ -141,6 +146,9 @@
       <div class="d-flex flex-wrap align-items-center gap-2">
         <button type="button" class="btn btn-primary btn-sm" id="btnAddEmp">
           <i class="bi bi-person-plus-fill me-1"></i><span data-i18n="dir.addBtn">Tambah Karyawan</span>
+        </button>
+        <button type="button" class="btn btn-info btn-sm text-white fw-semibold" id="btnScanPkwt">
+          <i class="bi bi-camera me-1"></i><span>Scan Foto PKWT</span>
         </button>
         <a href="/daftar-kontrak-habis" class="btn btn-warning btn-sm" id="btnContractList">
           <i class="bi bi-calendar-x me-1"></i><span data-i18n="dir.expiredListBtn">Daftar Kontrak Habis</span>
@@ -204,7 +212,6 @@
               <th class="sortable" data-sort="fullName">Nama Lengkap <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
               <th class="sortable" data-sort="bisnisUnit">Bisnis Unit <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
               <th class="sortable" data-sort="siteBisnis">Site Bisnis <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
-              <th class="sortable" data-sort="jabatan">Jabatan <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
               <th class="sortable" data-sort="departemen">Departemen <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
               <th class="sortable" data-sort="completeness">Kelengkapan Dokumen <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
               <th class="sortable" data-sort="statusKontrak">Status Kontrak <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
@@ -217,7 +224,6 @@
               <th><input class="form-control form-control-sm col-search" data-col="fullName" placeholder="Cari Nama..."></th>
               <th><input class="form-control form-control-sm col-search" data-col="bisnisUnit" placeholder="Cari Bisn..."></th>
               <th><input class="form-control form-control-sm col-search" data-col="siteBisnis" placeholder="Cari Site..."></th>
-              <th><input class="form-control form-control-sm col-search" data-col="jabatan" placeholder="Cari Jaba..."></th>
               <th><input class="form-control form-control-sm col-search" data-col="departemen" placeholder="Cari Dept..."></th>
               <th>
                 <select class="form-select form-select-sm" id="colComp">
@@ -238,7 +244,7 @@
             </tr>
           </thead>
           <tbody id="tbody">
-            <tr><td colspan="11" class="text-center py-5 text-secondary">Memuat data karyawan...</td></tr>
+            <tr><td colspan="10" class="text-center py-5 text-secondary">Memuat data karyawan...</td></tr>
           </tbody>
         </table>
       </div>
@@ -254,9 +260,16 @@
     <form class="modal-content" id="fEmp" novalidate>
       <div class="modal-header">
         <h2 class="modal-title h5" id="mEmpTitle"><i class="bi bi-person-plus me-2 text-primary"></i>Tambah Karyawan Direct</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-outline-info btn-sm" id="btnEmpScanPkwt"><i class="bi bi-camera me-1"></i>Scan Foto PKWT</button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
       </div>
       <div class="modal-body">
+        <div id="ePkwtBadge" class="alert alert-info py-2 px-3 small d-none mb-3 d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-file-earmark-check me-1"></i>Foto PKWT siap disimpan otomatis saat Simpan Data: <strong id="ePkwtFileName">-</strong></span>
+          <button type="button" class="btn-close btn-sm" id="eClearPkwtFile" aria-label="Batal lampirkan PKWT"></button>
+        </div>
         <div class="row g-3">
           <div class="col-md-4">
             <label for="eEmpId" class="form-label fw-semibold small">ID Karyawan</label>
@@ -282,11 +295,7 @@
             <label for="eSite" class="form-label fw-semibold small">Site Bisnis <span class="text-danger">*</span></label>
             <input id="eSite" class="form-control form-control-sm" placeholder="mis. TAKA GEODRIL BANDUNG" required>
           </div>
-          <div class="col-md-6">
-            <label for="eJab" class="form-label fw-semibold small">Jabatan</label>
-            <input id="eJab" class="form-control form-control-sm" placeholder="mis. Labour Supply (Labour Supply)">
-          </div>
-          <div class="col-md-6">
+          <div class="col-md-12">
             <label for="eDept" class="form-label fw-semibold small">Departemen</label>
             <input id="eDept" list="deptList" class="form-control form-control-sm" placeholder="Pilih atau ketik departemen">
             <datalist id="deptList"></datalist>
@@ -334,14 +343,30 @@
             </select>
           </div>
           <div class="col-md-4">
-            <label for="eDoj" class="form-label fw-semibold small">DOJ</label>
+            <label for="eDoj" class="form-label fw-semibold small">Tanggal Masuk (DOJ)</label>
             <input id="eDoj" type="date" class="form-control form-control-sm">
+          </div>
+          <div class="col-md-4">
+            <label for="eTempatLahir" class="form-label fw-semibold small">Tempat Lahir</label>
+            <input id="eTempatLahir" class="form-control form-control-sm" placeholder="mis. Bandung">
+          </div>
+          <div class="col-md-4">
+            <label for="eTglLahir" class="form-label fw-semibold small">Tanggal Lahir</label>
+            <input id="eTglLahir" type="date" class="form-control form-control-sm">
+          </div>
+          <div class="col-md-4">
+            <label for="eJk" class="form-label fw-semibold small">Jenis Kelamin</label>
+            <select id="eJk" class="form-select form-select-sm">
+              <option value="">-</option>
+              <option value="Laki-laki">Laki-laki</option>
+              <option value="Perempuan">Perempuan</option>
+            </select>
           </div>
           <div class="col-md-4">
             <label for="eHp" class="form-label fw-semibold small">No. HP / WhatsApp</label>
             <input id="eHp" class="form-control form-control-sm" placeholder="08xxxxxxxxxx">
           </div>
-          <div class="col-md-12">
+          <div class="col-md-8">
             <label for="eAlamat" class="form-label fw-semibold small">Alamat KTP</label>
             <input id="eAlamat" class="form-control form-control-sm" placeholder="Alamat lengkap">
           </div>
@@ -388,10 +413,13 @@
               <input id="dLabel" class="form-control form-control-sm" placeholder="mis. SKCK / Paklaring">
             </div>
             <div class="col-sm">
-              <label for="dFile" class="form-label small fw-semibold mb-1" id="dFileLabel">File (PDF / JPG / PNG, maks. 5MB)</label>
+              <label for="dFile" class="form-label small fw-semibold mb-1" id="dFileLabel">File (PDF / JPG / PNG, maks. 15MB)</label>
               <input id="dFile" type="file" class="form-control form-control-sm" accept=".pdf,image/jpeg,image/png,image/webp">
             </div>
-            <div class="col-sm-auto">
+            <div class="col-sm-auto d-flex gap-1">
+              <button type="button" class="btn btn-outline-info btn-sm" id="dScanCamBtn" title="Scan kamera / baca otomatis PKWT">
+                <i class="bi bi-camera me-1"></i>Scan Foto
+              </button>
               <button type="submit" class="btn btn-primary btn-sm" id="dUpBtn">
                 <span class="spinner-border spinner-border-sm me-1 d-none" id="dUpSp"></span><i class="bi bi-upload me-1"></i><span id="dUpTxt">Upload</span>
               </button>
@@ -478,6 +506,144 @@
   </div>
 </div>
 
+<!-- Modal Scan Kamera / Upload PKWT -->
+<div class="modal fade" id="mScanPkwt" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5"><i class="bi bi-upc-scan me-2 text-info"></i>Scan Foto Dokumen / PKWT Otomatis</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3 mb-3 align-items-end">
+          <div class="col-md-6">
+            <label for="scanEmpTarget" class="form-label small fw-semibold mb-1">Cocokkan dengan Karyawan (Opsional)</label>
+            <select id="scanEmpTarget" class="form-select form-select-sm">
+              <option value="">-- Karyawan Baru (Auto-Isi Form Tambah) --</option>
+            </select>
+          </div>
+          <div class="col-md-6 d-flex gap-2 flex-wrap justify-content-md-end">
+            <button type="button" class="btn btn-outline-primary btn-sm" id="btnStartCam"><i class="bi bi-camera-video me-1"></i>Buka Kamera</button>
+            <label class="btn btn-outline-secondary btn-sm mb-0" for="scanFileInput"><i class="bi bi-image me-1"></i>Pilih Foto / PDF</label>
+            <input type="file" id="scanFileInput" class="d-none" accept="image/jpeg,image/png,image/webp,.pdf">
+          </div>
+        </div>
+
+        <!-- Kamera Live Preview -->
+        <div id="scanCamBox" class="d-none mb-3 p-2 border rounded-3 bg-dark text-center">
+          <video id="scanVideo" autoplay playsinline style="max-height:280px;width:100%;object-fit:contain;border-radius:8px"></video>
+          <div class="mt-2 d-flex justify-content-center gap-2">
+            <button type="button" class="btn btn-info btn-sm text-white fw-semibold" id="btnSnapCam"><i class="bi bi-camera-fill me-1"></i>Ambil Foto &amp; Scan</button>
+            <button type="button" class="btn btn-outline-light btn-sm" id="btnStopCam">Tutup Kamera</button>
+          </div>
+        </div>
+
+        <!-- Preview Foto Terpilih -->
+        <div id="scanPreviewWrap" class="d-none mb-3 border rounded-3 p-2 bg-light">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small fw-semibold" id="scanPreviewName">Preview Dokumen</span>
+            <button type="button" class="btn btn-primary btn-sm" id="btnRunPkwtScan">
+              <span class="spinner-border spinner-border-sm me-1 d-none" id="scanSp"></span><i class="bi bi-magic me-1"></i>Baca &amp; Validasi PKWT
+            </button>
+          </div>
+          <div id="scanPreviewMedia" class="text-center" style="max-height:220px;overflow:auto"></div>
+        </div>
+
+        <div id="scanProgressTxt" class="small text-primary fw-semibold mb-2 d-none"></div>
+        <div id="scanErr" class="alert alert-danger py-2 small d-none"></div>
+
+        <!-- Kontrol rentang halaman untuk PDF multi-halaman -->
+        <div id="scanPdfPageCtrl" class="d-none mb-3 p-2 border rounded-3 bg-light small d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <span id="scanPdfPageInfo" class="text-secondary">Halaman dipindai: 1–3</span>
+          <div class="d-flex align-items-center gap-1 flex-wrap">
+            <label for="scPageStart" class="mb-0 text-secondary">Hal.</label>
+            <input id="scPageStart" type="number" min="1" value="1" class="form-control form-control-sm" style="width:64px">
+            <span>–</span>
+            <input id="scPageEnd" type="number" min="1" value="3" class="form-control form-control-sm" style="width:64px">
+            <button type="button" class="btn btn-outline-primary btn-sm" id="btnRetryOtherPages"><i class="bi bi-arrow-repeat me-1"></i>Coba lagi dengan halaman lain</button>
+          </div>
+        </div>
+
+        <!-- Hasil Ekstraksi PKWT -->
+        <div id="scanResultBox" class="d-none border rounded-3 p-3">
+          <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+            <h3 class="h6 fw-bold mb-0"><i class="bi bi-card-checklist me-1 text-success"></i>Hasil Pembacaan PKWT</h3>
+            <span class="badge text-bg-secondary" id="scanEngineBadge">-</span>
+          </div>
+          <div id="scanPartialWarn" class="alert alert-warning py-2 small mb-2 d-none"></div>
+          <div class="row g-2 small">
+            <div class="col-md-6"><label class="form-label mb-0 text-secondary">Nama Lengkap <span class="text-danger">*</span></label><input id="scName" class="form-control form-control-sm"></div>
+            <div class="col-md-6"><label class="form-label mb-0 text-secondary">NIK KTP <span class="text-danger">*</span></label><input id="scNik" class="form-control form-control-sm mono" maxlength="16"></div>
+            <div class="col-md-4"><label class="form-label mb-0 text-secondary">Tempat Lahir</label><input id="scTempat" class="form-control form-control-sm"></div>
+            <div class="col-md-4"><label class="form-label mb-0 text-secondary">Tanggal Lahir</label><input id="scTglLahir" type="date" class="form-control form-control-sm"></div>
+            <div class="col-md-4"><label class="form-label mb-0 text-secondary">Jenis Kelamin</label>
+              <select id="scJk" class="form-select form-select-sm"><option value="">-</option><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select>
+            </div>
+            <div class="col-md-12"><label class="form-label mb-0 text-secondary">Alamat</label><input id="scAlamat" class="form-control form-control-sm"></div>
+            <div class="col-md-4"><label class="form-label mb-0 text-secondary">Tanggal Masuk (DOJ)</label><input id="scDoj" type="date" class="form-control form-control-sm"></div>
+            <div class="col-md-4"><label class="form-label mb-0 text-secondary">Mulai Periode Kontrak</label><input id="scMulai" type="date" class="form-control form-control-sm"></div>
+            <div class="col-md-4"><label class="form-label mb-0 text-secondary">Berakhir Periode Kontrak</label><input id="scAkhir" type="date" class="form-control form-control-sm"></div>
+            <div class="col-md-6"><label class="form-label mb-0 text-secondary">Site Unit / Bisnis Unit</label><input id="scBu" class="form-control form-control-sm"></div>
+            <div class="col-md-6"><label class="form-label mb-0 text-secondary">Site Bisnis</label><input id="scSite" class="form-control form-control-sm"></div>
+            <div class="col-md-6"><label class="form-label mb-0 text-secondary">Departemen</label><input id="scDept" class="form-control form-control-sm"></div>
+            <div class="col-md-6"><label class="form-label mb-0 text-secondary">Perusahaan (PKWT)</label><input id="scCompany" class="form-control form-control-sm"></div>
+          </div>
+          <details id="scanRawDetails" class="mt-2 small d-none">
+            <summary class="text-secondary" style="cursor:pointer">Lihat teks mentah hasil pembacaan (OCR / PDF)</summary>
+            <pre id="scanRawText" class="mt-1 p-2 bg-light border rounded-2 small mb-0" style="max-height:140px;overflow:auto;white-space:pre-wrap"></pre>
+          </details>
+          <div class="mt-3 d-flex flex-wrap gap-2 justify-content-end">
+            <button type="button" class="btn btn-outline-primary btn-sm" id="btnApplyScanForm"><i class="bi bi-box-arrow-in-down me-1"></i>Isi ke Form Karyawan + Lampirkan PKWT</button>
+            <button type="button" class="btn btn-success btn-sm d-none" id="btnSaveScannedDoc"><i class="bi bi-cloud-upload me-1"></i>Simpan Foto sebagai Dokumen PKWT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pop-up Peringatan Ketidaksesuaian Data PKWT -->
+<div class="modal fade" id="mPkwtMismatch" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-danger">
+      <div class="modal-header bg-danger text-white">
+        <h2 class="modal-title h5"><i class="bi bi-exclamation-triangle-fill me-2"></i>Data PKWT Tidak Sesuai</h2>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small mb-2" id="mmIntro">Ditemukan kesalahan atau ketidaksesuaian antara hasil scan foto PKWT dengan data karyawan:</p>
+        <div id="mmErrorsWrap" class="mb-3 d-none">
+          <div class="fw-bold small text-danger mb-1">Kesalahan Pembacaan / Format Dokumen:</div>
+          <ul id="mmErrorsList" class="small text-danger mb-0 ps-3"></ul>
+        </div>
+        <div id="mmTableWrap" class="d-none">
+          <div class="fw-bold small mb-1">Rincian Ketidaksesuaian Data:</div>
+          <div class="table-responsive border rounded-3">
+            <table class="table table-sm table-bordered mb-0 small">
+              <thead class="table-light">
+                <tr><th>Field</th><th>Data di Sistem</th><th>Hasil Scan PKWT</th><th>Keterangan</th></tr>
+              </thead>
+              <tbody id="mmTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="mmMissingWrap" class="mt-2 small text-secondary d-none"></div>
+        <details id="mmRawDetails" class="mt-2 small d-none">
+          <summary class="text-secondary" style="cursor:pointer">Lihat teks mentah hasil scan</summary>
+          <pre id="mmRawText" class="mt-1 p-2 bg-light border rounded-2 small mb-0" style="max-height:130px;overflow:auto;white-space:pre-wrap"></pre>
+        </details>
+      </div>
+      <div class="modal-footer justify-content-between">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Tutup &amp; Periksa Ulang</button>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-warning btn-sm d-none" id="mmUploadAnyway">Tetap Upload Dokumen Saja</button>
+          <button type="button" class="btn btn-primary btn-sm" id="mmApplyAnyway">Gunakan Hasil Scan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Konfirmasi Hapus -->
 <div class="modal fade" id="mDel" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-sm">
@@ -520,7 +686,14 @@ async function api(url, opt) {
   const r = await fetch(url, opt);
   if (r.status === 401) { location.href = '/login'; throw new Error('401'); }
   if (r.status === 403) { location.reload(); throw new Error('403'); }
-  return r.json();
+  const txt = await r.text();
+  try {
+    return JSON.parse(txt);
+  } catch {
+    const err = new Error(`HTTP_${r.status}`);
+    err.httpStatus = r.status;
+    throw err;
+  }
 }
 
 function toast(msg, type = 'success') {
@@ -536,6 +709,10 @@ function toast(msg, type = 'success') {
 fetch('/api/auth/me').then(r => r.ok ? r.json() : Promise.reject())
   .then(j => { $('who').textContent = j.user.username; })
   .catch(() => location.href = '/login');
+
+function displayDept(e) {
+  return String((e && (e.departemen || e.jabatan)) || '').trim();
+}
 
 function populateDeptOptions() {
   $('deptList').innerHTML = departments.map(d => `<option value="${esc(d)}">`).join('');
@@ -556,15 +733,20 @@ function getFilteredRows() {
     if (compFilter === 'complete' && !comp.isComplete) return false;
     if (contractFilter && e.statusKontrak !== contractFilter) return false;
     for (const [col, term] of Object.entries(colFilters)) {
-      if (!String(e[col] || '').toLowerCase().includes(term)) return false;
+      const val = col === 'departemen' ? displayDept(e) : String(e[col] || '');
+      if (!val.toLowerCase().includes(term)) return false;
     }
     return true;
   });
 
   if (sortCol) {
     rows = [...rows].sort((a, b) => {
-      const va = sortCol === 'completeness' ? getDocSummary(a).completeItems.length : String(a[sortCol] || '');
-      const vb = sortCol === 'completeness' ? getDocSummary(b).completeItems.length : String(b[sortCol] || '');
+      const va = sortCol === 'completeness'
+        ? getDocSummary(a).completeItems.length
+        : (sortCol === 'departemen' ? displayDept(a) : String(a[sortCol] || ''));
+      const vb = sortCol === 'completeness'
+        ? getDocSummary(b).completeItems.length
+        : (sortCol === 'departemen' ? displayDept(b) : String(b[sortCol] || ''));
       const cmp = typeof va === 'number' ? va - vb : va.localeCompare(vb);
       return sortDir === 'asc' ? cmp : -cmp;
     });
@@ -633,7 +815,7 @@ function render() {
   updateBulkBtn();
 
   if (!slice.length) {
-    $('tbody').innerHTML = '<tr><td colspan="11" class="text-center py-5 text-secondary">Tidak ada data karyawan yang sesuai filter.</td></tr>';
+    $('tbody').innerHTML = '<tr><td colspan="10" class="text-center py-5 text-secondary">Tidak ada data karyawan yang sesuai filter.</td></tr>';
     return;
   }
 
@@ -662,8 +844,7 @@ function render() {
       <td><button type="button" class="emp-name-link" data-view="${esc(e.id)}">${esc(e.fullName)}</button></td>
       <td>${esc(e.bisnisUnit)}</td>
       <td>${esc(e.siteBisnis)}</td>
-      <td>${esc(e.jabatan)}</td>
-      <td>${esc(e.departemen)}</td>
+      <td>${esc(displayDept(e))}</td>
       <td>${missHtml}${okHtml}</td>
       <td>
         <select class="form-select form-select-sm contract-sel ${contractSelectCls(st)}" data-contract-id="${esc(e.id)}" aria-label="Status Kontrak">
@@ -771,8 +952,22 @@ $('tbody').addEventListener('change', async e => {
 });
 
 // Add / Edit modal
-function openEmpModal(emp = null) {
+let pendingPkwtFile = null;
+function setPendingPkwtFile(file) {
+  pendingPkwtFile = file || null;
+  if (pendingPkwtFile) {
+    $('ePkwtFileName').textContent = pendingPkwtFile.name || 'scan-pkwt.jpg';
+    $('ePkwtBadge').classList.remove('d-none');
+  } else {
+    $('ePkwtFileName').textContent = '-';
+    $('ePkwtBadge').classList.add('d-none');
+  }
+}
+$('eClearPkwtFile').addEventListener('click', () => setPendingPkwtFile(null));
+
+function openEmpModal(emp = null, keepPendingPkwt = false) {
   editingId = emp ? emp.id : null;
+  if (!keepPendingPkwt) setPendingPkwtFile(null);
   $('eErr').classList.add('d-none');
   $('mEmpTitle').innerHTML = emp
     ? '<i class="bi bi-pencil-square me-2 text-primary"></i>Ubah Data Karyawan Direct'
@@ -783,14 +978,16 @@ function openEmpModal(emp = null) {
   $('eBranch').value = emp ? (emp.branch || '') : '';
   $('eBu').value = emp ? (emp.bisnisUnit || '') : 'SIG';
   $('eSite').value = emp ? (emp.siteBisnis || '') : '';
-  $('eJab').value = emp ? (emp.jabatan || '') : '';
-  $('eDept').value = emp ? (emp.departemen || '') : '';
+  $('eDept').value = emp ? displayDept(emp) : '';
   $('eKota').value = emp ? (emp.kotaKtp || '') : '';
   $('eKec').value = emp ? (emp.kecamatanKtp || '') : '';
   $('eDesa').value = emp ? (emp.desaKtp || '') : '';
   $('eStatus').value = emp ? (emp.statusKontrak || 'Aktif') : 'Aktif';
   $('ePtkp').value = emp ? (emp.statusPtkp || '') : '';
   $('eDoj').value = emp && emp.doj && emp.doj !== '1970-01-01' ? emp.doj : '';
+  $('eTempatLahir').value = emp ? (emp.tempatLahir || '') : '';
+  $('eTglLahir').value = emp ? (emp.tanggalLahir || '') : '';
+  $('eJk').value = emp ? (emp.jenisKelamin || '') : '';
   $('eMulai').value = emp ? (emp.kontrakMulai || '') : '';
   $('eAkhir').value = emp ? (emp.kontrakBerakhir || '') : '';
   $('eHp').value = emp ? (emp.noHp || '') : '';
@@ -809,11 +1006,14 @@ $('fEmp').addEventListener('submit', async (e) => {
     branch: $('eBranch').value.trim(),
     bisnisUnit: $('eBu').value.trim(),
     siteBisnis: $('eSite').value.trim(),
-    jabatan: $('eJab').value.trim(),
+    jabatan: $('eDept').value.trim(),
     departemen: $('eDept').value.trim(),
     kotaKtp: $('eKota').value.trim(),
     kecamatanKtp: $('eKec').value.trim(),
     desaKtp: $('eDesa').value.trim(),
+    tempatLahir: $('eTempatLahir').value.trim(),
+    tanggalLahir: $('eTglLahir').value,
+    jenisKelamin: $('eJk').value,
     statusKontrak: $('eStatus').value,
     statusPtkp: $('ePtkp').value,
     doj: $('eDoj').value,
@@ -835,9 +1035,22 @@ $('fEmp').addEventListener('submit', async (e) => {
       $('eErr').classList.remove('d-none');
       return;
     }
+    const savedEmpId = (j.data && j.data.id) || editingId;
+    let pkwtUploadedMsg = '';
+    if (pendingPkwtFile && savedEmpId) {
+      const fd = new FormData();
+      fd.append('docType', 'pkwt');
+      fd.append('file', pendingPkwtFile);
+      const up = await api(`/api/direct-employees/${encodeURIComponent(savedEmpId)}/docs`, { method: 'POST', body: fd });
+      if (up.success) {
+        pkwtUploadedMsg = ' & dokumen PKWT tersimpan.';
+        if (window.HSI_STORAGE) window.HSI_STORAGE.refresh();
+      }
+      setPendingPkwtFile(null);
+    }
     modal('mEmp').hide();
     await load();
-    toast(j.message);
+    toast((j.message || 'Tersimpan.') + pkwtUploadedMsg);
   } catch (err) {
     if (!['401', '403'].includes(err.message)) {
       $('eErr').textContent = 'Gagal terhubung ke server.';
@@ -890,7 +1103,7 @@ function syncDocFormMode() {
     $('docFormTitle').innerHTML = `<i class="bi bi-upload me-1"></i>Upload / Lengkapi Dokumen`;
     $('dCancelEdit').classList.add('d-none');
     $('dUpTxt').textContent = 'Upload';
-    $('dFileLabel').textContent = 'File (PDF / JPG / PNG, maks. 5MB)';
+    $('dFileLabel').textContent = 'File (PDF / JPG / PNG, maks. 15MB)';
   }
 }
 
@@ -1144,6 +1357,8 @@ function openViewModal(id) {
           <dt class="col-5 text-secondary">ID Karyawan</dt><dd class="col-7 mono">${esc(emp.employeeId || '-')}</dd>
           <dt class="col-5 text-secondary">NIK KTP</dt><dd class="col-7 mono">${esc(emp.nikKtp)}</dd>
           <dt class="col-5 text-secondary">Nama Lengkap</dt><dd class="col-7 fw-bold">${esc(emp.fullName)}</dd>
+          <dt class="col-5 text-secondary">Tempat, Tgl Lahir</dt><dd class="col-7">${esc([emp.tempatLahir, emp.tanggalLahir].filter(Boolean).join(', ') || '-')}</dd>
+          <dt class="col-5 text-secondary">Jenis Kelamin</dt><dd class="col-7">${esc(emp.jenisKelamin || '-')}</dd>
           <dt class="col-5 text-secondary">No. HP</dt><dd class="col-7">${esc(emp.noHp || '-')}</dd>
           <dt class="col-5 text-secondary">Alamat</dt><dd class="col-7">${esc(emp.alamat || '-')}</dd>
           <dt class="col-5 text-secondary">Wilayah KTP</dt><dd class="col-7">${esc([emp.desaKtp, emp.kecamatanKtp, emp.kotaKtp].filter(Boolean).join(', ') || '-')}</dd>
@@ -1154,8 +1369,7 @@ function openViewModal(id) {
           <dt class="col-5 text-secondary">Branch</dt><dd class="col-7">${esc(emp.branch || '-')}</dd>
           <dt class="col-5 text-secondary">Bisnis Unit</dt><dd class="col-7">${esc(emp.bisnisUnit || '-')}</dd>
           <dt class="col-5 text-secondary">Site Bisnis</dt><dd class="col-7 fw-semibold">${esc(emp.siteBisnis || '-')}</dd>
-          <dt class="col-5 text-secondary">Jabatan</dt><dd class="col-7">${esc(emp.jabatan || '-')}</dd>
-          <dt class="col-5 text-secondary">Departemen</dt><dd class="col-7">${esc(emp.departemen || '-')}</dd>
+          <dt class="col-5 text-secondary">Departemen</dt><dd class="col-7">${esc(displayDept(emp) || '-')}</dd>
           <dt class="col-5 text-secondary">Status PTKP</dt><dd class="col-7">${esc(emp.statusPtkp || '-')}</dd>
           <dt class="col-5 text-secondary">DOJ</dt><dd class="col-7">${esc(emp.doj && emp.doj !== '1970-01-01' ? emp.doj : '-')}</dd>
           <dt class="col-5 text-secondary">Status Kontrak</dt><dd class="col-7 ${statusClass(emp.statusKontrak)}">${esc(emp.statusKontrak)}</dd>
@@ -1467,10 +1681,11 @@ function buildXlsxBlob(headers, dataRows) {
 }
 function downloadExcel(rows, filename) {
   const headers = [
-    'No', 'ID Karyawan', 'NIK KTP', 'Nama Lengkap', 'Branch', 'Bisnis Unit', 'Site Bisnis',
-    'Jabatan', 'Departemen', 'Kota/Kabupaten KTP', 'Kecamatan KTP', 'Desa/Kelurahan KTP',
+    'No', 'ID Karyawan', 'NIK KTP', 'Nama Lengkap', 'Tempat Lahir', 'Tanggal Lahir', 'Jenis Kelamin',
+    'Branch', 'Bisnis Unit', 'Site Bisnis',
+    'Departemen', 'Kota/Kabupaten KTP', 'Kecamatan KTP', 'Desa/Kelurahan KTP',
     'Dokumen Lengkap', 'Dokumen Belum Lengkap', 'Dokumen Lain',
-    'Status Kontrak', 'Mulai Kontrak', 'Akhir Kontrak', 'No. HP', 'Alamat KTP'
+    'Status Kontrak', 'Tanggal Masuk (DOJ)', 'Mulai Kontrak', 'Akhir Kontrak', 'No. HP', 'Alamat KTP'
   ];
   const dataRows = rows.map((r, idx) => {
     const s = getDocSummary(r);
@@ -1479,11 +1694,13 @@ function downloadExcel(rows, filename) {
       r.employeeId || '',
       r.nikKtp || '',
       r.fullName || '',
+      r.tempatLahir || '',
+      r.tanggalLahir || '',
+      r.jenisKelamin || '',
       r.branch || '',
       r.bisnisUnit || '',
       r.siteBisnis || '',
-      r.jabatan || '',
-      r.departemen || '',
+      displayDept(r),
       r.kotaKtp || '',
       r.kecamatanKtp || '',
       r.desaKtp || '',
@@ -1491,6 +1708,7 @@ function downloadExcel(rows, filename) {
       s.missingItems.map(d => d.label).join(', '),
       s.extraItems.map(x => x.label || x.originalName).join(', '),
       r.statusKontrak || 'Aktif',
+      r.doj || '',
       r.kontrakMulai || '',
       r.kontrakBerakhir || '',
       r.noHp || '',
@@ -1510,14 +1728,783 @@ function downloadExcel(rows, filename) {
 $('btnExpAll').addEventListener('click', () => downloadExcel(getFilteredRows(), 'karyawan-direct.xlsx'));
 $('btnExpInc').addEventListener('click', () => downloadExcel(getFilteredRows().filter(e => !getDocSummary(e).isComplete), 'karyawan-direct-belum-lengkap.xlsx'));
 
+// ================= SCAN FOTO / KAMERA PKWT & VALIDASI DATA =================
+let scanCamStream = null;
+let scanSelectedFile = null;
+let scanContext = { returnTo: null }; // 'emp' | 'doc' | null
+
+function stopScanCamera() {
+  if (scanCamStream) {
+    scanCamStream.getTracks().forEach(t => t.stop());
+    scanCamStream = null;
+  }
+  const v = $('scanVideo');
+  if (v) v.srcObject = null;
+  $('scanCamBox').classList.add('d-none');
+}
+
+function populateScanEmpSelect(preselectId = '') {
+  const opts = ['<option value="">-- Karyawan Baru (Auto-Isi Form Tambah) --</option>']
+    .concat(employees.map(e => `<option value="${esc(e.id)}">${esc(e.fullName)} (${esc(e.nikKtp)})</option>`));
+  $('scanEmpTarget').innerHTML = opts.join('');
+  if (preselectId) $('scanEmpTarget').value = preselectId;
+}
+
+function setScanPreviewFile(file) {
+  scanSelectedFile = file || null;
+  $('scanErr').classList.add('d-none');
+  $('scanResultBox').classList.add('d-none');
+  $('scanPartialWarn').classList.add('d-none');
+  $('scanPdfPageCtrl').classList.add('d-none');
+  $('scPageStart').value = '1';
+  $('scPageEnd').value = '3';
+  if (!file) {
+    $('scanPreviewWrap').classList.add('d-none');
+    $('scanPreviewMedia').innerHTML = '';
+    return;
+  }
+  $('scanPreviewName').textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+  if (isPdf) {
+    $('scanPreviewMedia').innerHTML = '<div class="p-3 text-secondary small"><i class="bi bi-file-earmark-pdf fs-2 text-danger d-block mb-1"></i>File PDF siap dipindai.</div>';
+  } else {
+    const url = URL.createObjectURL(file);
+    $('scanPreviewMedia').innerHTML = `<img src="${url}" alt="Preview PKWT" style="max-height:200px;max-width:100%;object-fit:contain;border-radius:8px" onload="URL.revokeObjectURL(this.src)">`;
+  }
+  $('scanPreviewWrap').classList.remove('d-none');
+}
+
+const SCAN_INPUT_MAP = [
+  ['scName', 'fullName', 'Nama Lengkap'],
+  ['scNik', 'nikKtp', 'NIK KTP'],
+  ['scTempat', 'tempatLahir', 'Tempat Lahir'],
+  ['scTglLahir', 'tanggalLahir', 'Tanggal Lahir'],
+  ['scJk', 'jenisKelamin', 'Jenis Kelamin'],
+  ['scAlamat', 'alamat', 'Alamat'],
+  ['scDoj', 'doj', 'Tanggal Masuk (DOJ)'],
+  ['scMulai', 'kontrakMulai', 'Tanggal Mulai Periode Kontrak'],
+  ['scAkhir', 'kontrakBerakhir', 'Tanggal Berakhir Periode Kontrak'],
+  ['scBu', 'bisnisUnit', 'Site Unit / Bisnis Unit'],
+  ['scSite', 'siteBisnis', 'Site Bisnis'],
+  ['scDept', 'departemen', 'Departemen']
+];
+
+function fillScanResultInputs(ext, invalidFields = []) {
+  $('scName').value = ext.fullName || '';
+  $('scNik').value = ext.nikKtp || '';
+  $('scTempat').value = ext.tempatLahir || '';
+  $('scTglLahir').value = ext.tanggalLahir || '';
+  $('scJk').value = ext.jenisKelamin || '';
+  $('scAlamat').value = ext.alamat || '';
+  $('scDoj').value = ext.doj || '';
+  $('scMulai').value = ext.kontrakMulai || '';
+  $('scAkhir').value = ext.kontrakBerakhir || '';
+  $('scBu').value = ext.bisnisUnit || '';
+  $('scSite').value = ext.siteBisnis || '';
+  $('scDept').value = ext.departemen || ext.jabatan || '';
+  $('scCompany').value = ext.namaPerusahaan || '';
+
+  const invSet = new Set(invalidFields || []);
+  for (const [elId, key] of SCAN_INPUT_MAP) {
+    const el = $(elId);
+    if (!el) continue;
+    el.classList.remove('border-warning', 'bg-warning-subtle', 'is-invalid');
+    if (invSet.has(key)) {
+      el.classList.add('is-invalid');
+    } else if (!el.value.trim()) {
+      el.classList.add('border-warning', 'bg-warning-subtle');
+    }
+  }
+}
+
+function getScanEditedValues() {
+  return {
+    fullName: $('scName').value.trim(),
+    nikKtp: $('scNik').value.trim(),
+    tempatLahir: $('scTempat').value.trim(),
+    tanggalLahir: $('scTglLahir').value,
+    jenisKelamin: $('scJk').value,
+    alamat: $('scAlamat').value.trim(),
+    doj: $('scDoj').value,
+    kontrakMulai: $('scMulai').value,
+    kontrakBerakhir: $('scAkhir').value,
+    bisnisUnit: $('scBu').value.trim(),
+    siteBisnis: $('scSite').value.trim(),
+    departemen: $('scDept').value.trim(),
+    namaPerusahaan: $('scCompany').value.trim()
+  };
+}
+
+function showPkwtMismatchPopup(validation, targetEmpId, rawText = '') {
+  const errs = validation.scanErrors || [];
+  const mis = validation.mismatches || [];
+  const missing = validation.missingFields || [];
+
+  $('mmIntro').textContent = targetEmpId
+    ? 'Ditemukan ketidaksesuaian antara hasil scan foto PKWT dengan data karyawan yang dipilih:'
+    : 'Ditemukan kesalahan pembacaan / ketidaksesuaian pada hasil scan foto PKWT:';
+
+  if (errs.length) {
+    $('mmErrorsList').innerHTML = errs.map(e => `<li>${esc(e)}</li>`).join('');
+    $('mmErrorsWrap').classList.remove('d-none');
+  } else {
+    $('mmErrorsWrap').classList.add('d-none');
+  }
+
+  if (mis.length) {
+    $('mmTableBody').innerHTML = mis.map(m => `
+      <tr>
+        <td class="fw-semibold">${esc(m.label)}</td>
+        <td>${esc(m.systemValue)}</td>
+        <td class="text-danger fw-semibold">${esc(m.scannedValue)}</td>
+        <td>${esc(m.reason)}</td>
+      </tr>`).join('');
+    $('mmTableWrap').classList.remove('d-none');
+  } else {
+    $('mmTableWrap').classList.add('d-none');
+  }
+
+  if (missing.length) {
+    $('mmMissingWrap').innerHTML = `<i class="bi bi-info-circle me-1"></i>Field belum terbaca otomatis: <strong>${esc(missing.join(', '))}</strong>`;
+    $('mmMissingWrap').classList.remove('d-none');
+  } else {
+    $('mmMissingWrap').classList.add('d-none');
+  }
+
+  const cleanRaw = String(rawText || '').trim();
+  if (cleanRaw) {
+    $('mmRawText').textContent = cleanRaw.slice(0, 4000);
+    $('mmRawDetails').classList.remove('d-none');
+  } else {
+    $('mmRawText').textContent = '';
+    $('mmRawDetails').classList.add('d-none');
+  }
+
+  $('mmUploadAnyway').classList.toggle('d-none', !targetEmpId);
+  modal('mPkwtMismatch').show();
+}
+
+function applyScanValuesToEmpInputs(v) {
+  if (v.fullName) $('eName').value = v.fullName;
+  if (v.nikKtp) $('eNik').value = v.nikKtp;
+  if (v.tempatLahir) $('eTempatLahir').value = v.tempatLahir;
+  if (v.tanggalLahir) $('eTglLahir').value = v.tanggalLahir;
+  if (v.jenisKelamin) $('eJk').value = v.jenisKelamin;
+  if (v.alamat) $('eAlamat').value = v.alamat;
+  if (v.doj) $('eDoj').value = v.doj;
+  if (v.kontrakMulai) $('eMulai').value = v.kontrakMulai;
+  if (v.kontrakBerakhir) $('eAkhir').value = v.kontrakBerakhir;
+  if (v.bisnisUnit) $('eBu').value = v.bisnisUnit;
+  if (v.siteBisnis) $('eSite').value = v.siteBisnis;
+  if (v.departemen) $('eDept').value = v.departemen;
+}
+
+function applyScanToEmpForm(skipConfirm = false) {
+  const v = getScanEditedValues();
+  if (!skipConfirm && (!v.fullName || !/^\d{16}$/.test(v.nikKtp))) {
+    const missingReq = [];
+    if (!v.fullName) missingReq.push('Nama Lengkap');
+    if (!/^\d{16}$/.test(v.nikKtp)) missingReq.push('NIK KTP (16 digit)');
+    const ok = confirm(`Field wajib belum lengkap/valid (${missingReq.join(', ')}).\nLanjutkan mengisi ke form untuk dilengkapi manual?`);
+    if (!ok) return;
+  }
+
+  const targetId = $('scanEmpTarget').value;
+  const targetEmp = targetId ? employees.find(x => x.id === targetId) : null;
+  if (scanContext.returnTo === 'emp') {
+    applyScanValuesToEmpInputs(v);
+    if (scanSelectedFile) setPendingPkwtFile(scanSelectedFile);
+    modal('mScanPkwt').hide();
+    modal('mEmp').show();
+    toast('Hasil scan PKWT diisikan ke form karyawan.');
+    return;
+  }
+
+  modal('mScanPkwt').hide();
+  if (targetEmp) {
+    setPendingPkwtFile(scanSelectedFile);
+    openEmpModal(targetEmp, true);
+    applyScanValuesToEmpInputs(v);
+  } else {
+    setPendingPkwtFile(scanSelectedFile);
+    openEmpModal({
+      fullName: v.fullName,
+      nikKtp: v.nikKtp,
+      tempatLahir: v.tempatLahir,
+      tanggalLahir: v.tanggalLahir,
+      jenisKelamin: v.jenisKelamin,
+      alamat: v.alamat,
+      doj: v.doj,
+      kontrakMulai: v.kontrakMulai,
+      kontrakBerakhir: v.kontrakBerakhir,
+      bisnisUnit: v.bisnisUnit || 'SIG',
+      siteBisnis: v.siteBisnis,
+      departemen: v.departemen,
+      statusKontrak: 'Aktif'
+    }, true);
+    editingId = null;
+    $('mEmpTitle').innerHTML = '<i class="bi bi-person-plus me-2 text-primary"></i>Tambah Karyawan Direct (Dari Scan PKWT)';
+  }
+  toast('Hasil scan PKWT diisikan ke form. Silakan periksa lalu Simpan Data.');
+}
+
+async function saveScannedPkwtDocOnly() {
+  const empId = $('scanEmpTarget').value || docEmpId;
+  if (!empId || !scanSelectedFile) return;
+  const fd = new FormData();
+  fd.append('docType', 'pkwt');
+  fd.append('file', scanSelectedFile);
+  $('btnSaveScannedDoc').disabled = true;
+  try {
+    const j = await api(`/api/direct-employees/${encodeURIComponent(empId)}/docs`, { method: 'POST', body: fd });
+    if (!j.success) return toast(j.message || 'Gagal menyimpan dokumen PKWT.', 'danger');
+    if (window.HSI_STORAGE) window.HSI_STORAGE.refresh();
+    await load();
+    modal('mScanPkwt').hide();
+    if (scanContext.returnTo === 'doc' && docEmpId) {
+      const fresh = employees.find(x => x.id === docEmpId);
+      if (fresh) {
+        renderDocList(fresh);
+        if (fresh.docs && fresh.docs.pkwt) showDocPreview(fresh.docs.pkwt, 'PKWT');
+      }
+      modal('mDoc').show();
+    }
+    toast(j.message || 'Dokumen PKWT tersimpan.');
+  } finally {
+    $('btnSaveScannedDoc').disabled = false;
+  }
+}
+
+function openScanPkwtModal(preselectEmpId = '', returnTo = null) {
+  scanContext = { returnTo };
+  stopScanCamera();
+  setScanPreviewFile(null);
+  $('scanFileInput').value = '';
+  populateScanEmpSelect(preselectEmpId);
+  $('btnSaveScannedDoc').classList.toggle('d-none', !($('scanEmpTarget').value));
+  modal('mScanPkwt').show();
+}
+
+$('scanEmpTarget').addEventListener('change', () => {
+  $('btnSaveScannedDoc').classList.toggle('d-none', !$('scanEmpTarget').value);
+});
+
+$('btnScanPkwt').addEventListener('click', () => openScanPkwtModal('', null));
+$('btnEmpScanPkwt').addEventListener('click', () => {
+  modal('mEmp').hide();
+  openScanPkwtModal(editingId || '', 'emp');
+});
+$('dScanCamBtn').addEventListener('click', () => {
+  modal('mDoc').hide();
+  openScanPkwtModal(docEmpId || '', 'doc');
+});
+
+$('scanFileInput').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  if (f) setScanPreviewFile(f);
+});
+
+$('btnStartCam').addEventListener('click', async () => {
+  $('scanErr').classList.add('d-none');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $('scanFileInput').click();
+    return;
+  }
+  try {
+    scanCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    $('scanVideo').srcObject = scanCamStream;
+    $('scanCamBox').classList.remove('d-none');
+  } catch {
+    $('scanErr').textContent = 'Kamera tidak dapat diakses. Silakan izinkan kamera atau pilih file foto.';
+    $('scanErr').classList.remove('d-none');
+  }
+});
+
+$('btnStopCam').addEventListener('click', stopScanCamera);
+$('mScanPkwt').addEventListener('hidden.bs.modal', stopScanCamera);
+
+$('btnSnapCam').addEventListener('click', () => {
+  const video = $('scanVideo');
+  if (!video.videoWidth) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const file = new File([blob], `pkwt-scan-${Date.now()}.jpg`, { type: 'image/jpeg' });
+    stopScanCamera();
+    setScanPreviewFile(file);
+    $('btnRunPkwtScan').click();
+  }, 'image/jpeg', 0.92);
+});
+
+let _pdfJsLibPromise = null;
+async function getPdfJsLib() {
+  if (!_pdfJsLibPromise) {
+    _pdfJsLibPromise = import('/vendor/pdfjs/pdf.min.mjs').then(lib => {
+      lib.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.mjs';
+      return lib;
+    });
+  }
+  return _pdfJsLibPromise;
+}
+
+function groupPdfTextItems(items) {
+  const rows = [];
+  for (const item of items || []) {
+    if (!item || typeof item.str !== 'string' || !item.str.trim()) continue;
+    const tr = item.transform || [1, 0, 0, 1, 0, 0];
+    const x = Number(tr[4]) || 0;
+    const y = Number(tr[5]) || 0;
+    let row = rows.find(r => Math.abs(r.y - y) <= 4.5);
+    if (!row) {
+      row = { y, parts: [] };
+      rows.push(row);
+    }
+    row.parts.push({ x, str: item.str, w: Number(item.width) || 0 });
+  }
+  rows.sort((a, b) => b.y - a.y);
+  return rows.map(row => {
+    row.parts.sort((a, b) => a.x - b.x);
+    let line = '';
+    let prevEnd = null;
+    for (const p of row.parts) {
+      if (prevEnd !== null) {
+        const gap = p.x - prevEnd;
+        if (gap > 22 && !line.endsWith('  ')) line += '  ';
+        else if (gap > 2 && !line.endsWith(' ') && !p.str.startsWith(' ')) line += ' ';
+      }
+      line += p.str;
+      prevEnd = p.x + p.w;
+    }
+    return line.trim();
+  }).filter(Boolean).join('\n');
+}
+
+function estimateSkewAngle(canvas) {
+  const w = canvas.width;
+  const h = canvas.height;
+  if (w < 100 || h < 100) return 0;
+
+  const targetW = Math.min(360, w);
+  const scale = targetW / w;
+  const tw = Math.max(40, Math.round(w * scale));
+  const th = Math.max(40, Math.round(h * scale));
+  const tmp = document.createElement('canvas');
+  tmp.width = tw;
+  tmp.height = th;
+  const tctx = tmp.getContext('2d', { willReadFrequently: true });
+  tctx.drawImage(canvas, 0, 0, tw, th);
+  const px = tctx.getImageData(0, 0, tw, th).data;
+
+  // Biner sederhana untuk mencari piksel teks gelap
+  const bin = new Uint8Array(tw * th);
+  let sum = 0;
+  for (let i = 0; i < tw * th; i++) {
+    const y = (px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11);
+    sum += y;
+  }
+  const mean = sum / (tw * th);
+  const thresh = Math.max(40, mean - 22);
+  for (let i = 0; i < tw * th; i++) {
+    const y = (px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11);
+    bin[i] = y < thresh ? 1 : 0;
+  }
+
+  let bestAngle = 0;
+  let bestScore = -1;
+  const cx = tw / 2;
+  const cy = th / 2;
+  for (let deg = -8; deg <= 8; deg += 0.5) {
+    const rad = (deg * Math.PI) / 180;
+    const sinA = Math.sin(rad);
+    const cosA = Math.cos(rad);
+    const rowCounts = new Float64Array(th);
+    for (let y = 0; y < th; y += 2) {
+      for (let x = 0; x < tw; x += 2) {
+        if (!bin[y * tw + x]) continue;
+        const ry = Math.round((x - cx) * sinA + (y - cy) * cosA + cy);
+        if (ry >= 0 && ry < th) rowCounts[ry]++;
+      }
+    }
+    let score = 0;
+    for (let r = 0; r < th; r++) score += rowCounts[r] * rowCounts[r];
+    if (score > bestScore) {
+      bestScore = score;
+      bestAngle = deg;
+    }
+  }
+  return Math.abs(bestAngle) >= 0.8 ? bestAngle : 0;
+}
+
+function deskewCanvas(canvas) {
+  const angle = estimateSkewAngle(canvas);
+  if (!angle) return canvas;
+  const rad = (-angle * Math.PI) / 180;
+  const out = document.createElement('canvas');
+  out.width = canvas.width;
+  out.height = canvas.height;
+  const ctx = out.getContext('2d');
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, out.width, out.height);
+  ctx.translate(out.width / 2, out.height / 2);
+  ctx.rotate(rad);
+  ctx.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+  return out;
+}
+
+function enhanceCanvasForOcr(canvas, { denoise = false } = {}) {
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const w = canvas.width;
+  const h = canvas.height;
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const data = imgData.data;
+  const total = w * h;
+  if (!total) return canvas;
+
+  const lum = new Uint8Array(total);
+  for (let i = 0; i < total; i++) {
+    const idx = i * 4;
+    lum[i] = Math.max(0, Math.min(255, Math.round(0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2])));
+  }
+
+  const processed = new Uint8Array(total);
+  const hist = new Uint32Array(256);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      let val = lum[i];
+      if (denoise && x > 0 && x < w - 1 && y > 0 && y < h - 1) {
+        val = Math.round((
+          lum[i - w - 1] + lum[i - w] + lum[i - w + 1] +
+          lum[i - 1] + lum[i] * 4 + lum[i + 1] +
+          lum[i + w - 1] + lum[i + w] + lum[i + w + 1]
+        ) / 12);
+      }
+      processed[i] = val;
+      hist[val]++;
+    }
+  }
+
+  const loCut = Math.floor(total * 0.02);
+  const hiCut = Math.floor(total * 0.98);
+  let acc = 0, lo = 0, hi = 255;
+  for (let v = 0; v < 256; v++) {
+    acc += hist[v];
+    if (acc <= loCut) lo = v;
+    if (acc <= hiCut) hi = v;
+  }
+  const span = Math.max(1, hi - lo);
+  for (let i = 0; i < total; i++) {
+    const v = Math.max(0, Math.min(255, Math.round(((processed[i] - lo) * 255) / span)));
+    const idx = i * 4;
+    data[idx] = v;
+    data[idx + 1] = v;
+    data[idx + 2] = v;
+    data[idx + 3] = 255;
+  }
+  ctx.putImageData(imgData, 0, 0);
+  return canvas;
+}
+
+function canvasToPngFile(canvas, name) {
+  return new Promise(resolve => {
+    canvas.toBlob(blob => {
+      resolve(blob ? new File([blob], name, { type: 'image/png' }) : null);
+    }, 'image/png');
+  });
+}
+
+async function preparePdfScanArtifacts(pdfFile, setProgress, startPage = 1, endPage = 3) {
+  const lib = await getPdfJsLib();
+  const buf = await pdfFile.arrayBuffer();
+  if (!buf || buf.byteLength === 0) {
+    throw new Error('FILE_CORRUPT');
+  }
+  let doc;
+  try {
+    doc = await lib.getDocument({
+      data: new Uint8Array(buf),
+      cMapUrl: '/vendor/pdfjs/cmaps/',
+      cMapPacked: true,
+      standardFontDataUrl: '/vendor/pdfjs/standard_fonts/'
+    }).promise;
+  } catch (pdfOpenErr) {
+    const errName = String(pdfOpenErr && pdfOpenErr.name || '');
+    const errMsg = String(pdfOpenErr && pdfOpenErr.message || '');
+    if (errName === 'PasswordException' || errName === 'InvalidPDFException' || /password|invalid pdf/i.test(errMsg)) {
+      throw new Error('FILE_CORRUPT');
+    }
+    throw pdfOpenErr;
+  }
+
+  try {
+    const numPages = doc.numPages || 0;
+    const textPages = [];
+    const textLimit = Math.min(numPages, 12);
+    for (let p = 1; p <= textLimit; p++) {
+      setProgress(`Membaca teks PDF halaman ${p} dari ${textLimit}...`);
+      const page = await doc.getPage(p);
+      const tc = await page.getTextContent();
+      const txt = groupPdfTextItems(tc.items);
+      if (txt) textPages.push(txt);
+    }
+    const clientText = textPages.join('\n');
+
+    const safeStart = Math.max(1, Math.min(startPage, Math.max(1, numPages)));
+    const safeEnd = Math.max(safeStart, Math.min(endPage, numPages));
+    const ocrImages = [];
+    const hasRichDigitalText =
+      startPage === 1 &&
+      clientText.trim().length >= 350 &&
+      /pihak\s*(?:kedua|ke\s*2|ii)/i.test(clientText) &&
+      /\b\d{4}[\s.\-]?\d{4}[\s.\-]?\d{4}[\s.\-]?\d{4}\b/.test(clientText);
+
+    if (!hasRichDigitalText && numPages > 0) {
+      for (let p = safeStart; p <= safeEnd; p++) {
+        setProgress(`Membaca halaman ${p} dari ${numPages} (render OCR)...`);
+        const page = await doc.getPage(p);
+        const vp1 = page.getViewport({ scale: 1 });
+        // Target lebar ~1800 px (~215 DPI A4): tajam untuk OCR & cepat tanpa timeout
+        let scale = Math.min(2.6, Math.max(1.6, 1800 / Math.max(1, vp1.width)));
+        if (Math.max(vp1.width * scale, vp1.height * scale) > 2400) {
+          scale = 2400 / Math.max(vp1.width, vp1.height);
+        }
+        const vp = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(vp.width);
+        canvas.height = Math.round(vp.height);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        enhanceCanvasForOcr(canvas, { denoise: false });
+        const pngFile = await canvasToPngFile(canvas, `pdf-page-${p}.png`);
+        if (pngFile) ocrImages.push(pngFile);
+      }
+    }
+    return { clientText, ocrImages, numPages, startPage: safeStart, endPage: safeEnd };
+  } finally {
+    if (doc && typeof doc.destroy === 'function') {
+      await doc.destroy().catch(() => {});
+    } else if (doc && typeof doc.cleanup === 'function') {
+      await doc.cleanup().catch(() => {});
+    }
+  }
+}
+
+async function prepareImageScanArtifact(imgFile) {
+  let bitmap = null;
+  let width = 0;
+  let height = 0;
+  try {
+    if (typeof createImageBitmap === 'function') {
+      bitmap = await createImageBitmap(imgFile, { imageOrientation: 'from-image' });
+      width = bitmap.width;
+      height = bitmap.height;
+    }
+  } catch {
+    bitmap = null;
+  }
+
+  let imgEl = null;
+  if (!bitmap) {
+    const url = URL.createObjectURL(imgFile);
+    try {
+      imgEl = await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = () => reject(new Error('FILE_CORRUPT'));
+        im.src = url;
+      });
+      width = imgEl.naturalWidth || imgEl.width;
+      height = imgEl.naturalHeight || imgEl.height;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  if (!width || !height) throw new Error('FILE_CORRUPT');
+  let scale = 1;
+  if (width < 1650) scale = Math.min(2.6, 2000 / width);
+  const maxDim = Math.max(width * scale, height * scale);
+  if (maxDim > 2800) scale *= 2800 / maxDim;
+
+  let canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap || imgEl, 0, 0, canvas.width, canvas.height);
+  if (bitmap && typeof bitmap.close === 'function') bitmap.close();
+
+  canvas = deskewCanvas(canvas);
+  enhanceCanvasForOcr(canvas, { denoise: true });
+  return await canvasToPngFile(canvas, 'pkwt-ocr-enhanced.png');
+}
+
+async function runPkwtScanWithRange(customStart = null, customEnd = null) {
+  if (!scanSelectedFile) return;
+  $('scanErr').classList.add('d-none');
+  $('scanPartialWarn').classList.add('d-none');
+  const setProgress = (msg) => {
+    const el = $('scanProgressTxt');
+    if (msg) {
+      el.textContent = msg;
+      el.classList.remove('d-none');
+    } else {
+      el.textContent = '';
+      el.classList.add('d-none');
+    }
+  };
+
+  if (scanSelectedFile.size === 0) {
+    $('scanErr').textContent = 'File tidak dapat dibuka / rusak / terproteksi password';
+    $('scanErr').classList.remove('d-none');
+    return;
+  }
+  if (scanSelectedFile.size > 15 * 1024 * 1024) {
+    $('scanErr').textContent = 'File terlalu besar (maks 15 MB)';
+    $('scanErr').classList.remove('d-none');
+    return;
+  }
+
+  const startPage = Math.max(1, customStart || parseInt($('scPageStart').value, 10) || 1);
+  const endPage = Math.max(startPage, Math.min(startPage + 4, customEnd || parseInt($('scPageEnd').value, 10) || 3));
+
+  const empId = $('scanEmpTarget').value;
+  const fd = new FormData();
+  fd.append('file', scanSelectedFile);
+  fd.append('startPage', String(startPage));
+  fd.append('endPage', String(endPage));
+  if (empId) fd.append('employeeId', empId);
+
+  $('btnRunPkwtScan').disabled = true;
+  $('btnRetryOtherPages').disabled = true;
+  $('scanSp').classList.remove('d-none');
+  setProgress('Mempersiapkan dokumen untuk pemindaian...');
+
+  const ctrl = new AbortController();
+  const reqTimer = setTimeout(() => ctrl.abort(), 120000);
+
+  try {
+    const isPdf = scanSelectedFile.type === 'application/pdf' || /\.pdf$/i.test(scanSelectedFile.name || '');
+    let clientPdfMeta = null;
+    if (isPdf) {
+      try {
+        const prep = await preparePdfScanArtifacts(scanSelectedFile, setProgress, startPage, endPage);
+        clientPdfMeta = { numPages: prep.numPages, startPage: prep.startPage, endPage: prep.endPage };
+        if (prep.clientText) fd.append('clientText', prep.clientText);
+        for (const img of prep.ocrImages) fd.append('ocrImages', img);
+      } catch (pdfPrepErr) {
+        if (pdfPrepErr && pdfPrepErr.message === 'FILE_CORRUPT') throw pdfPrepErr;
+        // Fallback: biarkan server mengekstrak PDF / gambar tertanam
+      }
+    } else {
+      try {
+        setProgress('Membersihkan noise, meluruskan, & meningkatkan kontras foto...');
+        const enhanced = await prepareImageScanArtifact(scanSelectedFile);
+        if (enhanced) fd.append('ocrImages', enhanced);
+      } catch (imgPrepErr) {
+        if (imgPrepErr && imgPrepErr.message === 'FILE_CORRUPT') throw imgPrepErr;
+      }
+    }
+
+    setProgress('Membaca & mengekstrak isi PKWT dengan AI / OCR...');
+    const j = await api('/api/direct-employees/scan-pkwt', { method: 'POST', body: fd, signal: ctrl.signal });
+    if (!j.success) {
+      $('scanErr').textContent = j.message || 'Layanan OCR gagal / timeout / kuota habis, coba lagi';
+      $('scanErr').classList.remove('d-none');
+      return;
+    }
+
+    const v = j.validation || {};
+    fillScanResultInputs(j.extracted || {}, v.invalidFields || []);
+    $('scanEngineBadge').textContent = j.engine || 'ocr';
+    const rawTxt = String(j.rawText || '').trim();
+    if (rawTxt) {
+      $('scanRawText').textContent = rawTxt.slice(0, 5000);
+      $('scanRawDetails').classList.remove('d-none');
+    } else {
+      $('scanRawText').textContent = '';
+      $('scanRawDetails').classList.add('d-none');
+    }
+
+    const meta = j.pdfMeta || clientPdfMeta;
+    if (isPdf && meta && meta.numPages > 1) {
+      $('scPageStart').max = String(meta.numPages);
+      $('scPageEnd').max = String(meta.numPages);
+      const nextStart = meta.endPage < meta.numPages ? meta.endPage + 1 : 1;
+      const nextEnd = Math.min(meta.numPages, nextStart + 2);
+      $('scPageStart').value = String(nextStart);
+      $('scPageEnd').value = String(nextEnd);
+      $('scanPdfPageInfo').textContent = `Halaman dipindai: ${meta.startPage}–${meta.endPage} dari ${meta.numPages} halaman`;
+      $('scanPdfPageCtrl').classList.remove('d-none');
+    } else {
+      $('scanPdfPageCtrl').classList.add('d-none');
+    }
+
+    $('scanResultBox').classList.remove('d-none');
+    $('btnSaveScannedDoc').classList.toggle('d-none', !empId);
+
+    if (v.missingFields && v.missingFields.length > 0 && rawTxt.length >= 15) {
+      $('scanPartialWarn').innerHTML = `<i class="bi bi-exclamation-circle me-1"></i>Teks terbaca, tapi field berikut belum terdeteksi: <strong>${esc(v.missingFields.join(', '))}</strong>. Silakan lengkapi manual pada kotak berwarna kuning.`;
+      $('scanPartialWarn').classList.remove('d-none');
+    }
+
+    if (v.hasIssues) {
+      showPkwtMismatchPopup(v, empId, rawTxt);
+    } else if (v.missingFields && v.missingFields.length > 0 && !empId) {
+      toast(`Teks terbaca, tapi field berikut belum terdeteksi: ${v.missingFields.slice(0, 4).join(', ')}`, 'warning');
+    } else {
+      toast('PKWT berhasil dibaca dan sesuai dengan data!');
+    }
+  } catch (err) {
+    if (['401', '403'].includes(err.message)) return;
+    if (err.message === 'FILE_CORRUPT') {
+      $('scanErr').textContent = 'File tidak dapat dibuka / rusak / terproteksi password';
+    } else if (err.name === 'AbortError' || String(err.message || '').startsWith('HTTP_')) {
+      console.error('[PKWT-SCAN] Client/API error:', err.name || err.message);
+      $('scanErr').textContent = 'Layanan OCR gagal / timeout / kuota habis, coba lagi';
+    } else {
+      console.error('[PKWT-SCAN] Error:', err.message || err);
+      $('scanErr').textContent = 'Layanan OCR gagal / timeout / kuota habis, coba lagi';
+    }
+    $('scanErr').classList.remove('d-none');
+  } finally {
+    clearTimeout(reqTimer);
+    setProgress('');
+    $('btnRunPkwtScan').disabled = false;
+    $('btnRetryOtherPages').disabled = false;
+    $('scanSp').classList.add('d-none');
+  }
+}
+
+$('btnRunPkwtScan').addEventListener('click', () => runPkwtScanWithRange(1, 3));
+$('btnRetryOtherPages').addEventListener('click', () => runPkwtScanWithRange());
+
+$('btnApplyScanForm').addEventListener('click', () => applyScanToEmpForm(false));
+$('btnSaveScannedDoc').addEventListener('click', saveScannedPkwtDocOnly);
+$('mmApplyAnyway').addEventListener('click', () => {
+  modal('mPkwtMismatch').hide();
+  applyScanToEmpForm(true);
+});
+$('mmUploadAnyway').addEventListener('click', () => {
+  modal('mPkwtMismatch').hide();
+  saveScannedPkwtDocOnly();
+});
+
 load().catch(err => {
   if (!['401', '403'].includes(err.message)) {
-    $('tbody').innerHTML = '<tr><td colspan="11" class="text-center py-5 text-danger">Gagal memuat data karyawan direct.</td></tr>';
+    $('tbody').innerHTML = '<tr><td colspan="10" class="text-center py-5 text-danger">Gagal memuat data karyawan direct.</td></tr>';
   }
 });
 </script>
 <script src="/team-members.js"></script>
 <script src="/site-footer.js"></script>
 <script src="/nav-dock.js"></script>
+<script src="/storage-indicator.js"></script>
 </body>
 </html>

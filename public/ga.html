@@ -63,10 +63,12 @@
   #reader{width:100%;min-height:270px}
   .scanline{position:absolute;left:12%;right:12%;height:3px;background:#00B4FF;box-shadow:0 0 14px #00B4FF;top:18%;animation:scan 2.2s ease-in-out infinite;pointer-events:none}
   @keyframes scan{0%,100%{top:18%}50%{top:78%}}
-  .det-slider{position:relative;border-radius:16px;overflow:hidden;background:#DCE8F8;aspect-ratio:4/3;user-select:none;touch-action:pan-y;box-shadow:var(--shadow-sm)}
+  .det-slider{position:relative;border-radius:16px;overflow:hidden;background:#EAF1FB;border:1px solid var(--line);aspect-ratio:4/3;user-select:none;touch-action:pan-y;box-shadow:var(--shadow-sm)}
   .det-track{display:flex;height:100%;transition:transform .32s var(--ease);will-change:transform}
-  .det-slide{min-width:100%;height:100%}
-  .det-slide img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+  .det-slide{min-width:100%;height:100%;display:flex;align-items:center;justify-content:center;cursor:zoom-in}
+  .det-slide img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+  .det-zoom{position:absolute;left:.6rem;top:.6rem;z-index:2;border:0;border-radius:99px;padding:.24rem .68rem;font-size:.75rem;font-weight:600;display:inline-flex;align-items:center;gap:.35rem;background:rgba(4,30,99,.76);backdrop-filter:blur(6px);color:#fff;cursor:pointer;transition:background .18s,transform .2s var(--ease)}
+  .det-zoom:hover{background:rgba(0,102,204,.95);transform:scale(1.04)}
   .det-nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(4,30,99,.72);backdrop-filter:blur(6px);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2;transition:background .18s,transform .2s var(--ease)}
   .det-nav:hover{background:rgba(0,102,204,.95);transform:translateY(-50%) scale(1.08)}
   .det-nav.prev{left:.65rem}.det-nav.next{right:.65rem}
@@ -75,9 +77,42 @@
   .det-dots button{width:8px;height:8px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.55);cursor:pointer;transition:transform .18s,background .18s}
   .det-dots button.active{background:#fff;transform:scale(1.3)}
   .det-thumbs{display:flex;gap:.5rem;overflow-x:auto;padding:.6rem 0 .2rem;scrollbar-width:thin}
-  .det-thumb{flex:0 0 66px;height:48px;border-radius:10px;overflow:hidden;border:2px solid transparent;padding:0;background:#DCE8F8;cursor:pointer;opacity:.65;transition:opacity .18s,border-color .18s,transform .2s var(--ease)}
+  .det-thumb{flex:0 0 66px;height:48px;border-radius:10px;overflow:hidden;border:2px solid transparent;padding:0;background:#EAF1FB;cursor:pointer;opacity:.65;transition:opacity .18s,border-color .18s,transform .2s var(--ease)}
   .det-thumb.active,.det-thumb:hover{opacity:1;border-color:var(--brand);transform:translateY(-2px)}
   .det-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  /* Lightbox foto fullscreen */
+  .lb-backdrop{position:fixed;inset:0;z-index:2050;background:rgba(4,12,28,.92);backdrop-filter:blur(8px);display:none;flex-direction:column;color:#fff;user-select:none}
+  .lb-backdrop.open{display:flex}
+  .lb-topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 1.1rem;border-bottom:1px solid rgba(255,255,255,.12);background:rgba(4,12,28,.55);flex:none}
+  .lb-title-wrap{display:flex;align-items:center;gap:.65rem;min-width:0}
+  .lb-title{font-weight:600;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lb-counter{font-size:.78rem;font-weight:600;padding:.15rem .55rem;border-radius:99px;background:rgba(255,255,255,.14);color:#E2E8F0;flex:none}
+  .lb-actions{display:flex;align-items:center;gap:.4rem;flex:none}
+  .lb-btn{height:36px;min-width:36px;padding:0 .55rem;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:.95rem;transition:background .15s,border-color .15s}
+  .lb-btn:hover:not(:disabled){background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.32)}
+  .lb-btn:disabled{opacity:.4;cursor:not-allowed}
+  .lb-zoom-val{font-size:.8rem;font-weight:600;min-width:54px;font-family:'IBM Plex Mono',monospace}
+  .lb-close:hover:not(:disabled){background:#dc3545;border-color:#dc3545}
+  .lb-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:1rem;touch-action:none}
+  .lb-img{max-width:94vw;max-height:100%;object-fit:contain;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.55);transform-origin:center center;transition:transform .16s ease-out;cursor:zoom-in;will-change:transform}
+  .lb-img.zoomed{cursor:grab}
+  .lb-img.dragging{cursor:grabbing;transition:none}
+  .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(4,12,28,.7);backdrop-filter:blur(6px);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:3;font-size:1.2rem;transition:background .18s,transform .18s}
+  .lb-nav:hover{background:rgba(0,102,204,.95);transform:translateY(-50%) scale(1.08)}
+  .lb-nav.prev{left:1rem}.lb-nav.next{right:1rem}
+  .lb-thumbs{display:flex;justify-content:center;gap:.5rem;padding:.65rem 1rem .85rem;overflow-x:auto;border-top:1px solid rgba(255,255,255,.1);background:rgba(4,12,28,.55);flex:none}
+  .lb-thumb{flex:0 0 60px;height:46px;border-radius:8px;overflow:hidden;border:2px solid transparent;padding:0;background:rgba(255,255,255,.08);cursor:pointer;opacity:.6;transition:opacity .15s,border-color .15s,transform .15s}
+  .lb-thumb.active,.lb-thumb:hover{opacity:1;border-color:#38BDF8;transform:translateY(-2px)}
+  .lb-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  @media (max-width:575.98px){
+    .lb-topbar{padding:.6rem .75rem;gap:.5rem}
+    .lb-title{font-size:.85rem}
+    .lb-btn{height:32px;min-width:32px;padding:0 .45rem;font-size:.85rem}
+    .lb-zoom-val{min-width:46px;font-size:.74rem}
+    .lb-nav{width:36px;height:36px;font-size:1rem}
+    .lb-nav.prev{left:.5rem}.lb-nav.next{right:.5rem}
+    .folder-bar{padding:.75rem .9rem}
+  }
   .det-qr{width:150px;height:150px;image-rendering:pixelated;border:1px solid var(--line);border-radius:12px;padding:6px;background:#fff}
   .detail dt{color:#4B6488;font-weight:400}.detail dd{font-weight:600}
   kbd{background:#E6F1FC;color:var(--brand);border:0}
@@ -153,6 +188,8 @@
   [data-theme="dark"] .card-del-btn:hover{background:#DC2626;color:#fff;border-color:#DC2626}
   [data-theme="dark"] .drop{background:#08142C;border-color:rgba(56,189,248,.30);color:#9AB3D6}
   [data-theme="dark"] .drop:hover,[data-theme="dark"] .drop.over{background:#11264D;border-color:#009DF0;color:#7DD3FC}
+  [data-theme="dark"] .det-slider{background:#091733;border-color:var(--line)}
+  [data-theme="dark"] .det-thumb{background:#091733}
   [data-theme="dark"] .det-qr-card{background:#11264D}
   [data-theme="dark"] .detail dt{color:#9AB3D6}
   [data-theme="dark"] .badge-baik{background:rgba(16,185,129,.18);color:#6EE7B7;border-color:rgba(110,231,183,.35)}
@@ -170,28 +207,42 @@
 </head>
 <body data-i18n-title="ga.title">
 <nav class="navbar app-nav px-3 px-sm-4">
-  <span class="navbar-brand d-flex align-items-center gap-2 fw-bold m-0" style="font-size:1rem">
+  <span class="navbar-brand d-flex align-items-center gap-2 fw-bold m-0">
     <img src="/logo.jpeg" alt="PT SHELTER INDONESIA" class="nav-logo-pill">
     <span>PT SHELTER INDONESIA</span>
   </span>
-  <div class="d-flex align-items-center gap-2">
+  <div class="app-nav-tools">
     <div data-hsi-theme-mount></div>
     <div data-hsi-lang-mount></div>
   </div>
 </nav>
 
-<main class="container py-4 pb-5 mb-4">
+<main class="container py-3 py-sm-4 pb-5 mb-4">
   <section class="head mb-3 d-flex flex-column flex-sm-row gap-3 justify-content-between align-items-sm-center">
     <div>
-      <h1 class="h3 fw-bold mb-1" data-i18n="ga.headTitle">General Affair · Aset kantor</h1>
-      <p class="mb-0 opacity-75" data-i18n="ga.headSub">Catat aset, cetak QR, lalu scan untuk melihat datanya.</p>
+      <h1 class="h3 fw-bold mb-1" data-i18n="ga.headTitle">General Affair · Aset &amp; Mobil</h1>
+      <p class="mb-0 opacity-75" data-i18n="ga.headSub">Catat aset kantor, cetak QR, serta kelola kondisi, jadwal &amp; histori pemakaian mobil.</p>
     </div>
-    <div class="d-flex flex-wrap gap-2">
+    <div class="d-flex flex-wrap gap-2" id="gaAssetBannerBtns">
       <button class="btn btn-banner-ghost" id="btnScan"><i class="bi bi-qr-code-scan me-1"></i><span data-i18n="ga.scanQr">Scan QR</span></button>
       <button class="btn btn-banner-cta fw-semibold" id="btnAdd"><i class="bi bi-plus-lg me-1"></i><span data-i18n="ga.addAsset">Tambah aset</span></button>
     </div>
   </section>
 
+  <ul class="nav nav-pills mb-3 gap-2" id="gaMainTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active fw-semibold" id="tabBtnAssets" type="button" data-gatab="assets">
+        <i class="bi bi-box-seam me-1"></i>Aset Kantor
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link fw-semibold" id="tabBtnMobil" type="button" data-gatab="mobil">
+        <i class="bi bi-car-front-fill me-1"></i>Pemakaian Mobil
+      </button>
+    </li>
+  </ul>
+
+  <div id="gaAssetsSection">
   <div class="row g-3 mb-3">
     <div class="col-6 col-lg-3"><div class="stat"><span class="si" style="background:#E6F1FC;color:var(--brand)"><i class="bi bi-folder2-open" id="sTypesIcon"></i></span><div><b id="sTypes">0</b><div class="small text-secondary" id="sTypesLbl" data-i18n="ga.typesLabel">jenis / folder</div></div></div></div>
     <div class="col-6 col-lg-3"><div class="stat"><span class="si" style="background:#E0F4FF;color:#0082CC"><i class="bi bi-stack"></i></span><div><b id="sUnits">0</b><div class="small text-secondary" data-i18n="ga.unitsLabel">total unit</div></div></div></div>
@@ -218,6 +269,9 @@
   <div id="folderBar" class="folder-bar mb-3 d-none"></div>
 
   <div id="list"></div>
+  </div>
+
+  <div id="gaVehiclesSection" class="d-none"></div>
 </main>
 
 <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts" style="bottom:76px!important"></div>
@@ -357,6 +411,28 @@
     <button type="button" class="btn btn-danger fw-semibold" id="cdYes"><span class="spinner-border spinner-border-sm me-1 d-none" id="cdSp"></span><span data-i18n="ga.delConfirmBtn">Ya, Hapus</span></button>
   </div>
 </div></div></div>
+
+<!-- Lightbox perbesar foto -->
+<div class="lb-backdrop" id="photoLightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Pratinjau foto">
+  <div class="lb-topbar">
+    <div class="lb-title-wrap">
+      <span class="lb-title" id="lbTitle"></span>
+      <span class="lb-counter d-none" id="lbCounter"></span>
+    </div>
+    <div class="lb-actions">
+      <button type="button" class="lb-btn" id="lbZoomOut" aria-label="Perkecil"><i class="bi bi-zoom-out"></i></button>
+      <button type="button" class="lb-btn lb-zoom-val" id="lbZoomReset" aria-label="Reset zoom">100%</button>
+      <button type="button" class="lb-btn" id="lbZoomIn" aria-label="Perbesar"><i class="bi bi-zoom-in"></i></button>
+      <button type="button" class="lb-btn lb-close" id="lbClose" aria-label="Tutup"><i class="bi bi-x-lg"></i></button>
+    </div>
+  </div>
+  <div class="lb-stage" id="lbStage">
+    <button type="button" class="lb-nav prev d-none" id="lbPrev" aria-label="Foto sebelumnya"><i class="bi bi-chevron-left"></i></button>
+    <img class="lb-img" id="lbImg" src="" alt="" draggable="false">
+    <button type="button" class="lb-nav next d-none" id="lbNext" aria-label="Foto berikutnya"><i class="bi bi-chevron-right"></i></button>
+  </div>
+  <div class="lb-thumbs d-none" id="lbThumbs"></div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -636,20 +712,171 @@ $('list').addEventListener('keydown', e => {
   }
 });
 
+// ---------- lightbox perbesar foto ----------
+const lbEl = $('photoLightbox'), lbImg = $('lbImg'), lbStage = $('lbStage'), lbTitle = $('lbTitle'),
+  lbCounter = $('lbCounter'), lbPrev = $('lbPrev'), lbNext = $('lbNext'), lbThumbs = $('lbThumbs'),
+  lbZoomIn = $('lbZoomIn'), lbZoomOut = $('lbZoomOut'), lbZoomReset = $('lbZoomReset'), lbClose = $('lbClose');
+let lbPhotos = [], lbIdx = 0, lbScale = 1, lbTx = 0, lbTy = 0, lbOnChange = null;
+const LB_MIN_SCALE = 1, LB_MAX_SCALE = 4;
+
+function isLightboxOpen() { return lbEl.classList.contains('open'); }
+
+function applyLightboxTransform() {
+  if (lbScale <= 1) { lbTx = 0; lbTy = 0; }
+  else {
+    const rect = lbImg.getBoundingClientRect();
+    const baseW = rect.width / lbScale || lbImg.clientWidth;
+    const baseH = rect.height / lbScale || lbImg.clientHeight;
+    const maxX = Math.max(0, (baseW * (lbScale - 1)) / 2 + 60);
+    const maxY = Math.max(0, (baseH * (lbScale - 1)) / 2 + 60);
+    lbTx = Math.max(-maxX, Math.min(maxX, lbTx));
+    lbTy = Math.max(-maxY, Math.min(maxY, lbTy));
+  }
+  lbImg.style.transform = `translate3d(${lbTx}px, ${lbTy}px, 0) scale(${lbScale})`;
+  lbImg.classList.toggle('zoomed', lbScale > 1);
+  lbZoomReset.textContent = `${Math.round(lbScale * 100)}%`;
+  lbZoomOut.disabled = lbScale <= LB_MIN_SCALE;
+  lbZoomIn.disabled = lbScale >= LB_MAX_SCALE;
+}
+
+function setLightboxZoom(nextScale) {
+  lbScale = Math.max(LB_MIN_SCALE, Math.min(LB_MAX_SCALE, Math.round(nextScale * 100) / 100));
+  applyLightboxTransform();
+}
+
+function renderLightboxSlide() {
+  if (!lbPhotos.length) return;
+  lbScale = 1; lbTx = 0; lbTy = 0;
+  lbImg.src = lbPhotos[lbIdx];
+  lbImg.alt = `${lbTitle.textContent} (${lbIdx + 1})`;
+  applyLightboxTransform();
+  const many = lbPhotos.length > 1;
+  lbCounter.classList.toggle('d-none', !many);
+  lbPrev.classList.toggle('d-none', !many);
+  lbNext.classList.toggle('d-none', !many);
+  lbThumbs.classList.toggle('d-none', !many);
+  if (many) {
+    lbCounter.textContent = `${lbIdx + 1} / ${lbPhotos.length}`;
+    [...lbThumbs.querySelectorAll('button')].forEach((btn, i) => {
+      const active = i === lbIdx;
+      btn.classList.toggle('active', active);
+      if (active) btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    });
+  }
+}
+
+function lbGo(nextIdx) {
+  if (lbPhotos.length <= 1) return;
+  lbIdx = (nextIdx + lbPhotos.length) % lbPhotos.length;
+  renderLightboxSlide();
+  if (typeof lbOnChange === 'function') lbOnChange(lbIdx);
+}
+
+function openPhotoLightbox(photos, startIdx = 0, title = '', onChange = null) {
+  if (!photos || !photos.length) return;
+  lbPhotos = photos;
+  lbIdx = Math.max(0, Math.min(photos.length - 1, startIdx));
+  lbOnChange = onChange;
+  lbTitle.textContent = title || HSI_I18N.t('ga.detailTitle', 'Data aset');
+  lbZoomOut.title = `${HSI_I18N.t('ga.zoomOut', 'Perkecil')} (-)`;
+  lbZoomIn.title = `${HSI_I18N.t('ga.zoomIn', 'Perbesar')} (+)`;
+  lbZoomReset.title = `${HSI_I18N.t('ga.zoomReset', 'Reset zoom')} (0)`;
+  lbClose.title = `${HSI_I18N.t('ga.close', 'Tutup')} (Esc)`;
+  lbPrev.setAttribute('aria-label', HSI_I18N.t('ga.prevPhoto', 'Foto sebelumnya'));
+  lbNext.setAttribute('aria-label', HSI_I18N.t('ga.nextPhoto', 'Foto berikutnya'));
+  lbThumbs.innerHTML = photos.length > 1
+    ? photos.map((src, i) => `<button type="button" class="lb-thumb ${i === lbIdx ? 'active' : ''}" data-lb-idx="${i}" aria-label="Foto ${i + 1}"><img src="${esc(src)}" alt=""></button>`).join('')
+    : '';
+  renderLightboxSlide();
+  lbEl.classList.add('open');
+  lbEl.setAttribute('aria-hidden', 'false');
+}
+
+function closePhotoLightbox() {
+  if (!isLightboxOpen()) return;
+  lbEl.classList.remove('open');
+  lbEl.setAttribute('aria-hidden', 'true');
+  lbPhotos = [];
+  lbOnChange = null;
+}
+
+lbClose.onclick = closePhotoLightbox;
+lbPrev.onclick = () => lbGo(lbIdx - 1);
+lbNext.onclick = () => lbGo(lbIdx + 1);
+lbZoomIn.onclick = () => setLightboxZoom(lbScale + 0.5);
+lbZoomOut.onclick = () => setLightboxZoom(lbScale - 0.5);
+lbZoomReset.onclick = () => setLightboxZoom(1);
+lbThumbs.addEventListener('click', e => {
+  const b = e.target.closest('[data-lb-idx]');
+  if (b) lbGo(+b.dataset.lbIdx);
+});
+lbStage.addEventListener('wheel', e => {
+  if (!isLightboxOpen()) return;
+  e.preventDefault();
+  setLightboxZoom(lbScale + (e.deltaY < 0 ? 0.25 : -0.25));
+}, { passive: false });
+
+let lbDrag = null;
+lbStage.addEventListener('pointerdown', e => {
+  if (e.target.closest('button')) return;
+  lbDrag = { x: e.clientX, y: e.clientY, startTx: lbTx, startTy: lbTy, moved: false, onImg: e.target === lbImg };
+  if (lbScale > 1 && lbDrag.onImg) lbImg.classList.add('dragging');
+});
+window.addEventListener('pointermove', e => {
+  if (!lbDrag) return;
+  const dx = e.clientX - lbDrag.x, dy = e.clientY - lbDrag.y;
+  if (Math.abs(dx) > 5 || Math.abs(dy) > 5) lbDrag.moved = true;
+  if (lbScale > 1) {
+    lbTx = lbDrag.startTx + dx;
+    lbTy = lbDrag.startTy + dy;
+    applyLightboxTransform();
+  }
+});
+window.addEventListener('pointerup', e => {
+  if (!lbDrag) return;
+  const d = lbDrag;
+  lbDrag = null;
+  lbImg.classList.remove('dragging');
+  const dx = e.clientX - d.x;
+  if (!d.moved) {
+    if (!d.onImg) closePhotoLightbox();
+    else setLightboxZoom(lbScale > 1 ? 1 : 2);
+    return;
+  }
+  if (lbScale <= 1 && Math.abs(dx) > 45 && lbPhotos.length > 1) {
+    lbGo(dx < 0 ? lbIdx + 1 : lbIdx - 1);
+  }
+});
+window.addEventListener('pointercancel', () => { lbDrag = null; lbImg.classList.remove('dragging'); });
+
+document.addEventListener('keydown', e => {
+  if (!isLightboxOpen()) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); closePhotoLightbox(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); lbGo(lbIdx - 1); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); lbGo(lbIdx + 1); }
+  else if (e.key === '+' || e.key === '=') { e.preventDefault(); setLightboxZoom(lbScale + 0.5); }
+  else if (e.key === '-') { e.preventDefault(); setLightboxZoom(lbScale - 0.5); }
+  else if (e.key === '0') { e.preventDefault(); setLightboxZoom(1); }
+}, true);
+
 // ---------- detail & slider foto ----------
 let slideGo = null;
 function initDetailSlider(container, photos, altText) {
   if (!photos.length) { container.innerHTML = '<div class="det-slider"></div>'; slideGo = null; return; }
   const many = photos.length > 1;
+  const zoomLabel = HSI_I18N.t('ga.zoomBtn', 'Perbesar');
   container.innerHTML = `
     <div class="det-slider" id="detSlider">
       <div class="det-track" id="detTrack">
-        ${photos.map((src, i) => `<div class="det-slide"><img src="${esc(src)}" alt="${esc(altText)} (${i + 1})"></div>`).join('')}
+        ${photos.map((src, i) => `<div class="det-slide" title="${esc(zoomLabel)}"><img src="${esc(src)}" alt="${esc(altText)} (${i + 1})"></div>`).join('')}
       </div>
+      <button type="button" class="det-zoom" id="detZoom" aria-label="${esc(zoomLabel)}" title="${esc(zoomLabel)}">
+        <i class="bi bi-arrows-fullscreen"></i><span>${esc(zoomLabel)}</span>
+      </button>
       ${many ? `
         <span class="det-count" id="detCount">1 / ${photos.length}</span>
-        <button type="button" class="det-nav prev" id="detPrev" aria-label="Foto sebelumnya"><i class="bi bi-chevron-left"></i></button>
-        <button type="button" class="det-nav next" id="detNext" aria-label="Foto berikutnya"><i class="bi bi-chevron-right"></i></button>
+        <button type="button" class="det-nav prev" id="detPrev" aria-label="${esc(HSI_I18N.t('ga.prevPhoto', 'Foto sebelumnya'))}"><i class="bi bi-chevron-left"></i></button>
+        <button type="button" class="det-nav next" id="detNext" aria-label="${esc(HSI_I18N.t('ga.nextPhoto', 'Foto berikutnya'))}"><i class="bi bi-chevron-right"></i></button>
         <div class="det-dots" id="detDots">
           ${photos.map((_, i) => `<button type="button" class="${i === 0 ? 'active' : ''}" data-slide="${i}" aria-label="Foto ${i + 1}"></button>`).join('')}
         </div>` : ''}
@@ -659,12 +886,34 @@ function initDetailSlider(container, photos, altText) {
         ${photos.map((src, i) => `<button type="button" class="det-thumb ${i === 0 ? 'active' : ''}" data-slide="${i}" aria-label="Pilih foto ${i + 1}"><img src="${esc(src)}" alt=""></button>`).join('')}
       </div>` : ''}`;
 
+  let idx = 0;
+  const slider = $('detSlider');
+  const openZoom = () => openPhotoLightbox(photos, idx, altText, (nextIdx) => { if (slideGo) slideGo(nextIdx); });
+  $('detZoom').onclick = (e) => { e.stopPropagation(); openZoom(); };
+
+  let downX = null, downY = null, wasDragged = false;
+  slider.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    downX = e.clientX; downY = e.clientY; wasDragged = false;
+  });
+  slider.addEventListener('pointerup', e => {
+    if (downX === null) return;
+    const dx = e.clientX - downX, dy = e.clientY - downY;
+    downX = null; downY = null;
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) wasDragged = true;
+    if (many && Math.abs(dx) > 35 && slideGo) slideGo(dx < 0 ? idx + 1 : idx - 1);
+  });
+  slider.addEventListener('pointercancel', () => { downX = null; downY = null; });
+  slider.addEventListener('click', e => {
+    if (e.target.closest('button')) return;
+    if (wasDragged) { wasDragged = false; return; }
+    openZoom();
+  });
+
   if (!many) { slideGo = null; return; }
 
-  let idx = 0;
   const track = $('detTrack');
   const count = $('detCount');
-  const slider = $('detSlider');
   const dots = [...container.querySelectorAll('#detDots button')];
   const thumbs = [...container.querySelectorAll('#detThumbs button')];
 
@@ -681,27 +930,18 @@ function initDetailSlider(container, photos, altText) {
   }
   slideGo = go;
 
-  $('detPrev').onclick = () => go(idx - 1);
-  $('detNext').onclick = () => go(idx + 1);
-  dots.forEach(d => d.onclick = () => go(+d.dataset.slide));
+  $('detPrev').onclick = (e) => { e.stopPropagation(); go(idx - 1); };
+  $('detNext').onclick = (e) => { e.stopPropagation(); go(idx + 1); };
+  dots.forEach(d => d.onclick = (e) => { e.stopPropagation(); go(+d.dataset.slide); });
   thumbs.forEach(t => t.onclick = () => go(+t.dataset.slide));
-
-  let startX = null;
-  slider.addEventListener('pointerdown', e => { if (!e.target.closest('button')) startX = e.clientX; });
-  slider.addEventListener('pointerup', e => {
-    if (startX === null) return;
-    const dx = e.clientX - startX;
-    startX = null;
-    if (Math.abs(dx) > 35) go(dx < 0 ? idx + 1 : idx - 1);
-  });
-  slider.addEventListener('pointercancel', () => { startX = null; });
 }
 
 document.addEventListener('keydown', e => {
-  if (!slideGo || !$('mDet').classList.contains('show')) return;
+  if (isLightboxOpen() || !slideGo || !$('mDet').classList.contains('show')) return;
   if (e.key === 'ArrowLeft') { e.preventDefault(); const cur = [...document.querySelectorAll('#detDots button')].findIndex(b => b.classList.contains('active')); slideGo(cur - 1); }
   if (e.key === 'ArrowRight') { e.preventDefault(); const cur = [...document.querySelectorAll('#detDots button')].findIndex(b => b.classList.contains('active')); slideGo(cur + 1); }
 });
+$('mDet').addEventListener('hidden.bs.modal', closePhotoLightbox);
 
 function showDetail(a) {
   current = a;
@@ -1164,9 +1404,35 @@ load().then(() => {
     openAddModal('');
   }
 });
+
+function switchGaTab(tabName) {
+  const isMobil = tabName === 'mobil';
+  $('tabBtnAssets').classList.toggle('active', !isMobil);
+  $('tabBtnMobil').classList.toggle('active', isMobil);
+  $('gaAssetsSection').classList.toggle('d-none', isMobil);
+  $('gaAssetBannerBtns').classList.toggle('d-none', isMobil);
+  $('gaVehiclesSection').classList.toggle('d-none', !isMobil);
+  if (isMobil && window.GA_VEHICLES) {
+    window.GA_VEHICLES.load();
+  }
+}
+$('tabBtnAssets').addEventListener('click', () => {
+  switchGaTab('assets');
+  history.replaceState(null, '', '/ga');
+});
+$('tabBtnMobil').addEventListener('click', () => {
+  switchGaTab('mobil');
+  history.replaceState(null, '', '/ga?tab=mobil');
+});
+if (initialParams.get('tab') === 'mobil') {
+  window.addEventListener('DOMContentLoaded', () => switchGaTab('mobil'));
+  if (document.readyState !== 'loading') setTimeout(() => switchGaTab('mobil'), 0);
+}
 </script>
+<script src="/ga-vehicles.js"></script>
 <script src="/team-members.js"></script>
 <script src="/site-footer.js"></script>
 <script src="/nav-dock.js"></script>
+<script src="/storage-indicator.js"></script>
 </body>
 </html>

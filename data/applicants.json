@@ -12,7 +12,7 @@
     "status": "Diterima",
     "isDuplicate": false,
     "stage": "Interview",
-    "cvViewCount": 4,
+    "cvViewCount": 5,
     "position": "HRD",
     "aiScore": 70,
     "aiReason": "Cocok 4 kriteria HRD (Pendidikan memenuhi syarat (S1 ≥ D3), Kemampuan komunikasi & interpersonal yang baik). Perlu cek: Usia (maksimal 30 tahun) belum tercantum, Memahami administrasi & pengelolaan data karyawan.",
@@ -65,7 +65,7 @@
         "isFreshGraduate": false
       }
     },
-    "processedAt": "2026-12-08T04:24:09.120Z"
+    "processedAt": "2026-12-17T02:51:57.373Z"
   },
   {
     "id": "app-102",
@@ -80,7 +80,7 @@
     "status": "Duplikat (Terfilter AI)",
     "isDuplicate": true,
     "stage": "Ditolak",
-    "cvViewCount": 1,
+    "cvViewCount": 2,
     "position": "HRD",
     "aiScore": 35,
     "aiReason": "⚠️ DUPLIKAT TERDETEKSI OLEH AI: Pengirim (budi.santoso@gmail.com) sudah pernah mengirim lamaran untuk subject 'Lamaran Pekerjaan - Frontend Developer - Budi Santoso' pada 24 Nov 2026, 09:15 WIB.",
@@ -133,7 +133,11 @@
         "isFreshGraduate": false
       }
     },
-    "processedAt": "2026-12-08T04:24:09.123Z"
+    "processedAt": "2026-12-17T02:51:57.382Z",
+    "rejectedAtStage": "Interview",
+    "rejectionNote": "Kandidat tidak hadir / tidak merespons undangan (sampai tahap Interview).",
+    "rejectedAt": "2026-12-09T07:31:36.506Z",
+    "rejectedBy": "Habibi"
   },
   {
     "id": "app-103",
@@ -197,7 +201,7 @@
         "isFreshGraduate": false
       }
     },
-    "processedAt": "2026-12-08T04:24:09.128Z"
+    "processedAt": "2026-12-17T02:51:57.392Z"
   },
   {
     "id": "app-104",
@@ -211,8 +215,8 @@
     "cvFilePath": "/uploads/cvs/CV_Siti_Rahmawati_Admin.pdf",
     "status": "Diterima",
     "isDuplicate": false,
-    "stage": "Screening",
-    "cvViewCount": 0,
+    "stage": "Ditolak",
+    "cvViewCount": 1,
     "position": "Staff Admin",
     "aiScore": 92,
     "aiReason": "Cocok 6 kriteria Staff Admin (Pendidikan memenuhi syarat (S1 ≥ SMA), Menguasai Microsoft Office (terutama Excel & Word)). Perlu cek: Mampu bekerja sesuai target & tepat waktu.",
@@ -268,7 +272,11 @@
         "isFreshGraduate": false
       }
     },
-    "processedAt": "2026-12-08T04:24:09.137Z"
+    "processedAt": "2026-12-17T02:51:57.399Z",
+    "rejectedAtStage": "Screening",
+    "rejectionNote": "Kualifikasi / pengalaman belum sesuai kebutuhan posisi (sampai tahap Screening).",
+    "rejectedAt": "2026-12-14T07:19:09.546Z",
+    "rejectedBy": "Habibi"
   },
   {
     "id": "app-105",
@@ -332,7 +340,7 @@
         "isFreshGraduate": false
       }
     },
-    "processedAt": "2026-12-08T04:24:09.141Z"
+    "processedAt": "2026-12-17T02:51:57.406Z"
   },
   {
     "id": "app-106",
@@ -396,6 +404,6 @@
         "isFreshGraduate": false
       }
     },
-    "processedAt": "2026-12-08T04:24:09.144Z"
+    "processedAt": "2026-12-17T02:51:57.414Z"
   }
 ]

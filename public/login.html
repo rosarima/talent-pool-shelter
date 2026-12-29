@@ -23,7 +23,7 @@
   .hero-center{text-align:center;width:100%}
   .hero-title-wrap{line-height:1;cursor:default;user-select:none}
   .hero-line{
-    font-size:clamp(3.5rem, 8vw, 6rem);
+    font-size:clamp(2.75rem, 5.8vw, 5.6rem);
     font-weight:800;
     letter-spacing:.06em;
     display:block;
@@ -57,11 +57,14 @@
   .form-wrap{
     width:100%;max-width:420px;
     background:#fff;border:1px solid rgba(0,102,204,.12);border-radius:24px;
-    padding:2.2rem 2rem;box-shadow:var(--shadow-md);
+    padding:clamp(1.4rem,4vw,2.2rem) clamp(1.2rem,4vw,2rem);box-shadow:var(--shadow-md);
     animation:rise .55s var(--ease) both;
   }
   @media (min-width:992px){
     .form-wrap{border-color:transparent;box-shadow:none;background:transparent;padding:1rem}
+  }
+  @media (max-width:420px){
+    .form-logo{height:60px}
   }
   .mobile-badge{
     display:inline-flex;align-items:center;gap:.45rem;
@@ -98,7 +101,7 @@
 
   <section class="col-lg-5 panel d-flex flex-column align-items-center justify-content-center p-3 p-sm-4">
     <form id="f" class="form-wrap" novalidate>
-      <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <span class="mobile-badge d-lg-none"><i class="bi bi-building-check"></i>PT SHELTER INDONESIA</span>
         <span class="d-none d-lg-inline"></span>
         <div class="d-flex align-items-center gap-2">

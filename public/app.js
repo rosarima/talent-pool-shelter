@@ -120,10 +120,12 @@ async function fetchApplicants() {
 
     if (result.success) {
       allApplicants = result.data || [];
-      availablePositions = Array.isArray(result.positions) && result.positions.length
+      availablePositions = Array.isArray(result.positions)
         ? result.positions
         : [...DEFAULT_POSITIONS];
       updateStats(result.stats);
+      const specBtn = document.querySelector('[data-i18n="rec.hrdSpecsBtn"]');
+      if (specBtn) specBtn.textContent = `Kualifikasi HRD (${availablePositions.length})`;
       updatePositionDropdown(availablePositions);
       renderTable();
     }
@@ -155,15 +157,17 @@ function tr(key, fallback) {
   return (window.HSI_I18N && window.HSI_I18N.t(key, fallback)) || fallback || key;
 }
 
-// Populate Position dropdown (custom scrollable listbox)
+let editingPositionTarget = null;
+
+// Populate Position dropdown (custom scrollable listbox + CRUD di paling bawah)
 function updatePositionDropdown(positions = availablePositions) {
   const menu = document.getElementById('positionDropdownMenu');
   const label = document.getElementById('positionDropdownLabel');
   if (!menu || !label) return;
 
-  const rawList = Array.isArray(positions) && positions.length ? positions : DEFAULT_POSITIONS;
+  const rawList = Array.isArray(positions) ? positions : DEFAULT_POSITIONS;
   const list = [...rawList].sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
-  if (!list.includes(currentPositionFilter)) {
+  if (currentPositionFilter !== 'all' && !list.includes(currentPositionFilter)) {
     currentPositionFilter = 'all';
   }
 
@@ -173,17 +177,200 @@ function updatePositionDropdown(positions = availablePositions) {
   const items = [{ value: 'all', text: allLabel }, ...list.map(pos => ({ value: pos, text: pos }))];
   menu.innerHTML = '';
 
+  const listWrap = document.createElement('div');
+  listWrap.className = 'max-h-56 overflow-y-auto py-1';
+
   items.forEach(item => {
     const isActive = item.value === currentPositionFilter;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.setAttribute('role', 'option');
-    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
-    btn.className = `pos-option w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 transition-colors ${isActive ? 'pos-option-active' : ''}`;
-    btn.innerHTML = `<span class="truncate">${escapeHtml(item.text)}</span>${isActive ? '<i class="fa-solid fa-check text-[10px] shrink-0"></i>' : ''}`;
-    btn.addEventListener('click', () => selectPositionOption(item.value));
-    menu.appendChild(btn);
+    const row = document.createElement('div');
+    row.className = `pos-option w-full px-2.5 py-1.5 text-xs flex items-center justify-between gap-1.5 transition-colors ${isActive ? 'pos-option-active' : ''}`;
+
+    const selectBtn = document.createElement('button');
+    selectBtn.type = 'button';
+    selectBtn.setAttribute('role', 'option');
+    selectBtn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    selectBtn.className = 'flex-1 min-w-0 text-left flex items-center gap-1.5 py-0.5';
+    selectBtn.innerHTML = `<span class="truncate">${escapeHtml(item.text)}</span>${isActive ? '<i class="fa-solid fa-check text-[10px] shrink-0"></i>' : ''}`;
+    selectBtn.addEventListener('click', () => selectPositionOption(item.value));
+    row.appendChild(selectBtn);
+
+    if (item.value !== 'all') {
+      const actions = document.createElement('div');
+      actions.className = 'flex items-center gap-1 shrink-0';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.title = `Edit posisi ${item.text}`;
+      editBtn.className = 'p-1 rounded hover:bg-sky-100 text-slate-400 hover:text-[#0066CC] transition-colors';
+      editBtn.innerHTML = '<i class="fa-solid fa-pen text-[10px]"></i>';
+      editBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startEditPosition(item.value);
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.title = `Hapus posisi ${item.text}`;
+      delBtn.className = 'p-1 rounded hover:bg-rose-100 text-slate-400 hover:text-rose-600 transition-colors';
+      delBtn.innerHTML = '<i class="fa-solid fa-trash text-[10px]"></i>';
+      delBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteRecruitmentPosition(item.value);
+      });
+
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+      row.appendChild(actions);
+    }
+
+    listWrap.appendChild(row);
   });
+
+  menu.appendChild(listWrap);
+
+  // Panel CRUD Posisi di paling bawah dropdown
+  const crudFooter = document.createElement('div');
+  crudFooter.className = 'pos-crud-footer border-t border-slate-200 bg-slate-50 p-2.5 space-y-1.5';
+  crudFooter.addEventListener('click', (e) => e.stopPropagation());
+
+  const titleRow = document.createElement('div');
+  titleRow.className = 'flex items-center justify-between text-[11px] font-semibold text-slate-600';
+  titleRow.innerHTML = `<span><i class="fa-solid fa-sliders mr-1 text-[#0066CC]"></i>Kelola Posisi (${list.length})</span>`;
+  crudFooter.appendChild(titleRow);
+
+  const form = document.createElement('form');
+  form.className = 'flex items-center gap-1.5';
+  form.innerHTML = `
+    <input
+      type="text"
+      id="posCrudInput"
+      maxlength="80"
+      placeholder="Nama posisi baru..."
+      class="flex-1 min-w-0 px-2 py-1 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-1 focus:ring-sky-500"
+    >
+    <button
+      type="submit"
+      class="px-2.5 py-1 bg-[#0066CC] hover:bg-[#044494] text-white rounded-md text-xs font-semibold shrink-0 transition-colors"
+    >+ Tambah</button>
+  `;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = form.querySelector('#posCrudInput');
+    const val = (input ? input.value : '').trim();
+    closePositionDropdown();
+    openPositionCrudModal(null, val);
+  });
+  crudFooter.appendChild(form);
+  menu.appendChild(crudFooter);
+}
+
+async function openPositionCrudModal(editPosName = null, prefillNewName = '') {
+  editingPositionTarget = editPosName || null;
+  document.getElementById('posModalTitle').textContent = editPosName
+    ? `Edit Posisi: ${editPosName}`
+    : 'Tambah Posisi & Kualifikasi';
+  document.getElementById('pmName').value = editPosName || prefillNewName || '';
+  document.getElementById('pmAliases').value = '';
+  document.getElementById('pmEdu').value = '';
+  document.getElementById('pmGender').value = 'any';
+  document.getElementById('pmAgeMin').value = '';
+  document.getElementById('pmAgeMax').value = '';
+  document.getElementById('pmExpMode').value = 'fresh';
+  document.getElementById('pmExpYears').value = '0';
+  document.getElementById('pmReqs').value = '';
+
+  openModal('positionCrudModal');
+
+  if (editPosName) {
+    try {
+      const res = await fetch(`/api/positions/qualification?name=${encodeURIComponent(editPosName)}`);
+      const j = await res.json();
+      if (j.success && j.data) {
+        const q = j.data;
+        document.getElementById('pmAliases').value = (q.aliases || []).join(', ');
+        document.getElementById('pmEdu').value = q.educationMin || '';
+        document.getElementById('pmGender').value = q.genderCode || 'any';
+        document.getElementById('pmAgeMin').value = q.ageMin || '';
+        document.getElementById('pmAgeMax').value = q.ageMax || '';
+        document.getElementById('pmExpMode').value = q.experienceMode || 'fresh';
+        document.getElementById('pmExpYears').value = q.minExpYears || 0;
+        document.getElementById('pmReqs').value = (q.requirements || []).join('\n');
+      }
+    } catch {}
+  }
+}
+
+function startEditPosition(posName) {
+  closePositionDropdown();
+  openPositionCrudModal(posName, '');
+}
+
+function syncPositionsState(positions) {
+  availablePositions = Array.isArray(positions) ? positions : [];
+  cachedQualifications = [];
+  const statEl = document.getElementById('statPositions');
+  if (statEl) statEl.textContent = availablePositions.length;
+  const specBtn = document.querySelector('[data-i18n="rec.hrdSpecsBtn"]');
+  if (specBtn) specBtn.textContent = `Kualifikasi HRD (${availablePositions.length})`;
+  updatePositionDropdown(availablePositions);
+}
+
+async function submitPositionCrudModal(e) {
+  e.preventDefault();
+  const name = document.getElementById('pmName').value.trim();
+  if (!name) return showToast('Nama posisi wajib diisi.', false);
+
+  const qualification = {
+    aliases: document.getElementById('pmAliases').value.trim(),
+    educationMin: document.getElementById('pmEdu').value,
+    gender: document.getElementById('pmGender').value,
+    ageMin: document.getElementById('pmAgeMin').value,
+    ageMax: document.getElementById('pmAgeMax').value,
+    experienceMode: document.getElementById('pmExpMode').value,
+    minExpYears: document.getElementById('pmExpYears').value,
+    requirements: document.getElementById('pmReqs').value.trim()
+  };
+
+  const btn = document.getElementById('pmSaveBtn');
+  btn.disabled = true;
+  try {
+    const isEdit = !!editingPositionTarget;
+    const res = await fetch('/api/positions', {
+      method: isEdit ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(isEdit ? { oldName: editingPositionTarget, newName: name, qualification } : { name, qualification })
+    });
+    const j = await res.json();
+    if (!j.success) return showToast(j.message || 'Gagal menyimpan posisi.', false);
+    if (isEdit && currentPositionFilter === editingPositionTarget) currentPositionFilter = name;
+    editingPositionTarget = null;
+    closeModal('positionCrudModal');
+    syncPositionsState(j.positions);
+    renderTable();
+    showToast(j.message, true);
+  } catch {
+    showToast('Gagal terhubung ke server.', false);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function deleteRecruitmentPosition(name) {
+  if (!confirm(`Hapus posisi "${name}" dari daftar?`)) return;
+  try {
+    const res = await fetch(`/api/positions?name=${encodeURIComponent(name)}`, {
+      method: 'DELETE'
+    });
+    const j = await res.json();
+    if (!j.success) return showToast(j.message || 'Gagal menghapus posisi.', false);
+    if (currentPositionFilter === name) currentPositionFilter = 'all';
+    if (editingPositionTarget === name) editingPositionTarget = null;
+    syncPositionsState(j.positions);
+    renderTable();
+    showToast(j.message, true);
+  } catch {
+    showToast('Gagal terhubung ke server.', false);
+  }
 }
 
 function togglePositionDropdown() {

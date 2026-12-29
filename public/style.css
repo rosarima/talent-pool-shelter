@@ -1,11 +1,16 @@
 /* Custom styling for Talent Pool Dashboard (Biru Shelter) */
 
+html {
+  overflow-x: clip;
+}
+
 body {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   background-color: #f2f6fc;
   background-image:
     radial-gradient(900px 420px at 8% -10%, rgba(0, 157, 240, 0.10), transparent 60%),
     radial-gradient(760px 360px at 94% 0%, rgba(0, 102, 204, 0.08), transparent 55%);
+  overflow-x: clip;
 }
 
 @keyframes scaleIn {
@@ -81,8 +86,7 @@ button, a {
   background-color: rgba(7, 19, 43, 0.88) !important;
   border-color: rgba(56, 189, 248, 0.18) !important;
 }
-[data-theme="dark"] .bg-white,
-[data-theme="dark"] footer.bg-white {
+[data-theme="dark"] .bg-white {
   background-color: #0c1b38 !important;
 }
 [data-theme="dark"] .bg-slate-50,
@@ -194,6 +198,19 @@ button, a {
 [data-theme="dark"] .pos-option.pos-option-active {
   background-color: #0066CC;
   color: #ffffff;
+}
+.pos-option.pos-option-active button {
+  color: inherit;
+}
+[data-theme="dark"] .pos-crud-footer {
+  background-color: #0c1b38 !important;
+  border-color: rgba(56, 189, 248, 0.24) !important;
+  color: #c7d7ee;
+}
+[data-theme="dark"] #posCrudInput {
+  background-color: #08142c !important;
+  border-color: rgba(56, 189, 248, 0.28) !important;
+  color: #e8f1fc !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

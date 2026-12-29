@@ -106,6 +106,17 @@
   .doc-preview-body img{max-width:100%;max-height:340px;object-fit:contain;display:block}
   .doc-preview-body iframe{width:100%;height:340px;border:0;display:block;background:#fff}
   .hist-item{border-left:3px solid var(--brand);padding:.4rem 0 .4rem .85rem;margin-bottom:.75rem}
+  .cm-filter-select,.cm-search-group{width:100%}
+  @media (min-width:576px){
+    .cm-filter-select{width:auto;min-width:170px}
+    .cm-search-group{width:240px}
+  }
+  @media (max-width:575.98px){
+    .cm-card{padding:.9rem 1rem}
+    .cm-card .cm-num{font-size:1.55rem}
+    .dir-head{padding:.8rem .95rem}
+    .dir-table-wrap{padding:.75rem .95rem 1rem}
+  }
 
   [data-theme="dark"] .cm-card{background:#0C1B38;border-color:var(--line);color:#E8F1FC}
   [data-theme="dark"] .cm-card.c-exp .cm-ico{background:rgba(220,38,38,.2);color:#FCA5A5}
@@ -133,11 +144,11 @@
 </head>
 <body data-i18n-title="cm.pageTitle">
 <nav class="navbar app-nav px-3 px-sm-4">
-  <span class="navbar-brand d-flex align-items-center gap-2 fw-bold m-0" style="font-size:1rem">
+  <span class="navbar-brand d-flex align-items-center gap-2 fw-bold m-0">
     <img src="/logo.jpeg" alt="PT SHELTER INDONESIA" class="nav-logo-pill">
     <span>PT SHELTER INDONESIA</span>
   </span>
-  <div class="d-flex align-items-center gap-2">
+  <div class="app-nav-tools">
     <div data-hsi-theme-mount></div>
     <div data-hsi-lang-mount></div>
     <span class="user-pill"><i class="bi bi-person-circle text-primary"></i><span id="who">-</span></span>
@@ -231,11 +242,11 @@
           </button>
         </div>
 
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <select id="buFilter" class="form-select form-select-sm" style="width:auto;min-width:170px">
+        <div class="d-flex flex-wrap align-items-center gap-2 w-100 w-md-auto">
+          <select id="buFilter" class="form-select form-select-sm cm-filter-select">
             <option value="" data-i18n="cm.allBu">Semua Bisnis Unit</option>
           </select>
-          <div class="input-group input-group-sm" style="width:240px">
+          <div class="input-group input-group-sm cm-search-group">
             <span class="input-group-text"><i class="bi bi-search"></i></span>
             <input id="siteSearch" class="form-control" data-i18n-placeholder="cm.searchSitePh" placeholder="Cari site atau branch...">
           </div>
@@ -1492,5 +1503,6 @@ loadSummary().catch(err => {
 <script src="/team-members.js"></script>
 <script src="/site-footer.js"></script>
 <script src="/nav-dock.js"></script>
+<script src="/storage-indicator.js"></script>
 </body>
 </html>

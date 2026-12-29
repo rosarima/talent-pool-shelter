@@ -30,7 +30,8 @@
       '.hsi-theme-btn:hover{transform:translateY(-1px);background:#DCEBFF}',
       '.hsi-theme-btn:active{transform:scale(.97)}',
       '[data-theme="dark"] .hsi-theme-btn{background:#11264D;border-color:rgba(56,189,248,.32);color:#7DD3FC}',
-      '[data-theme="dark"] .hsi-theme-btn:hover{background:#183466}'
+      '[data-theme="dark"] .hsi-theme-btn:hover{background:#183466}',
+      '@media(max-width:480px){.hsi-theme-btn{padding:6px 9px}.hsi-theme-btn span{display:none}}'
     ].join('');
     document.head.appendChild(st);
   }

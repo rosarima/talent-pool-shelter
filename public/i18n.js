@@ -130,6 +130,13 @@
       'ga.lblUpdated': 'Diperbarui',
       'ga.photosSelected': 'foto dipilih',
       'ga.coverTag': 'Utama',
+      'ga.zoomBtn': 'Perbesar',
+      'ga.zoomIn': 'Perbesar',
+      'ga.zoomOut': 'Perkecil',
+      'ga.zoomReset': 'Reset zoom',
+      'ga.close': 'Tutup',
+      'ga.prevPhoto': 'Foto sebelumnya',
+      'ga.nextPhoto': 'Foto berikutnya',
 
       // Admins
       'adm.title': 'Kelola Admin Login – SHELTER INDONESIA GEMILANG',
@@ -452,6 +459,13 @@
       'ga.lblUpdated': 'Updated',
       'ga.photosSelected': 'photos selected',
       'ga.coverTag': 'Cover',
+      'ga.zoomBtn': 'Enlarge',
+      'ga.zoomIn': 'Zoom in',
+      'ga.zoomOut': 'Zoom out',
+      'ga.zoomReset': 'Reset zoom',
+      'ga.close': 'Close',
+      'ga.prevPhoto': 'Previous photo',
+      'ga.nextPhoto': 'Next photo',
 
       // Admins
       'adm.title': 'Manage Admin Logins – SHELTER INDONESIA GEMILANG',

@@ -59,6 +59,14 @@
     background:#EDF4FC;border:1px solid var(--line);border-radius:999px;
     padding:.3rem .8rem;font-size:.86rem;font-weight:600;color:#0F1E36;
   }
+  @media (max-width:575.98px){
+    .welcome{border-radius:20px;padding:1.25rem 1.15rem 4.5rem}
+    .choices{margin-top:-3rem}
+    .choice{padding:1.2rem;border-radius:16px}
+    .ico{width:46px;height:46px;border-radius:14px;font-size:1.35rem;margin-bottom:.75rem}
+    .num{font-size:1.85rem}
+    .clock-box{width:100%;display:flex;align-items:center;justify-content:space-between;padding:.65rem .9rem}
+  }
   [data-theme="dark"] .user-pill{background:#11264D;color:#E8F1FC}
   [data-theme="dark"] .go{background:#132B56;color:#7DD3FC}
   [data-theme="dark"] .choice:hover .go{background:#009DF0;color:#fff}
@@ -71,18 +79,19 @@
 </head>
 <body data-i18n-title="portal.title">
 <nav class="navbar app-nav px-3 px-sm-4">
-  <span class="navbar-brand d-flex align-items-center gap-2 fw-bold m-0" style="font-size:1rem">
+  <span class="navbar-brand d-flex align-items-center gap-2 fw-bold m-0">
     <img src="/logo.jpeg" alt="PT SHELTER INDONESIA" class="nav-logo-pill">
     <span>PT SHELTER INDONESIA</span>
   </span>
-  <div class="d-flex align-items-center gap-2">
+  <div class="app-nav-tools">
+    <div data-hsi-storage-mount></div>
     <div data-hsi-theme-mount></div>
     <div data-hsi-lang-mount></div>
     <span class="user-pill"><i class="bi bi-person-circle text-primary"></i><span id="who">-</span></span>
   </div>
 </nav>
 
-<main class="container py-4 pb-5 mb-4" style="max-width:1080px">
+<main class="container py-3 py-sm-4 pb-5 mb-4" style="max-width:1080px">
   <section class="welcome">
     <div class="blob w1"></div><div class="blob w2"></div><div class="grid-bg"></div>
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
@@ -91,7 +100,7 @@
         <h1 class="h2 fw-bold mb-1"><span id="hi">Halo</span>, <span id="who2">tim HRD</span></h1>
         <p class="mb-2 opacity-75" data-i18n="portal.subtitle">Pilih area kerja yang mau dibuka.</p>
       </div>
-      <div class="clock-box text-end"><div class="clock" id="clock">--:--:--</div><small class="opacity-75" data-i18n="portal.localTime">waktu setempat</small></div>
+      <div class="clock-box text-start text-sm-end"><div class="clock" id="clock">--:--:--</div><small class="opacity-75" data-i18n="portal.localTime">waktu setempat</small></div>
     </div>
   </section>
 
@@ -212,6 +221,7 @@ fetch('/api/applicants').then(r => r.json()).then(j => {
 <script src="/team-members.js"></script>
 <script src="/site-footer.js"></script>
 <script src="/nav-dock.js"></script>
+<script src="/storage-indicator.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

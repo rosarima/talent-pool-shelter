@@ -4,13 +4,13 @@ const users = require('./users');
 const router = express.Router();
 const attempts = new Map(); // ip -> { n, until }
 
-function authenticateUser(username, password) {
+async function authenticateUser(username, password) {
   const cleanUser = String(username || '').trim();
   const rawPass = String(password || '');
   if (!cleanUser || !rawPass) return null;
 
-  const list = users.readAll();
-  const matched = users.findByUsername(cleanUser);
+  const list = await users.readAll();
+  const matched = list.find(u => String(u.username || '').trim().toLowerCase() === cleanUser.toLowerCase()) || null;
 
   if (matched) {
     if (users.verifyPassword(rawPass, matched.password)) {
@@ -26,7 +26,7 @@ function authenticateUser(username, password) {
     return null;
   }
 
-  // Fallback jika data/users.json kosong dan kredensial .env dipakai
+  // Fallback jika tabel users / data/users.json kosong dan kredensial .env dipakai
   if (list.length === 0 && process.env.ADMIN_USER && process.env.ADMIN_PASSWORD) {
     if (users.safeEqual(cleanUser.toLowerCase(), process.env.ADMIN_USER.trim().toLowerCase()) &&
         users.safeEqual(rawPass, process.env.ADMIN_PASSWORD)) {
@@ -42,29 +42,33 @@ function authenticateUser(username, password) {
   return null;
 }
 
-router.post('/login', (req, res) => {
-  const rec = attempts.get(req.ip) || { n: 0, until: 0 };
-  if (rec.until > Date.now()) {
-    const menit = Math.ceil((rec.until - Date.now()) / 60000);
-    return res.status(429).json({ success: false, message: `Terlalu banyak percobaan. Coba lagi dalam ${menit} menit.` });
+router.post('/login', async (req, res) => {
+  try {
+    const rec = attempts.get(req.ip) || { n: 0, until: 0 };
+    if (rec.until > Date.now()) {
+      const menit = Math.ceil((rec.until - Date.now()) / 60000);
+      return res.status(429).json({ success: false, message: `Terlalu banyak percobaan. Coba lagi dalam ${menit} menit.` });
+    }
+
+    const { username = '', password = '' } = req.body || {};
+    const account = await authenticateUser(username, password);
+
+    if (!account) {
+      rec.n += 1;
+      if (rec.n >= 5) { rec.until = Date.now() + 5 * 60 * 1000; rec.n = 0; }
+      attempts.set(req.ip, rec);
+      return res.status(401).json({ success: false, message: 'Username atau password salah.' });
+    }
+
+    attempts.delete(req.ip);
+    req.session.regenerate((err) => {
+      if (err) return res.status(500).json({ success: false, message: 'Gagal membuat sesi.' });
+      req.session.user = account;
+      res.json({ success: true, user: account });
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
   }
-
-  const { username = '', password = '' } = req.body || {};
-  const account = authenticateUser(username, password);
-
-  if (!account) {
-    rec.n += 1;
-    if (rec.n >= 5) { rec.until = Date.now() + 5 * 60 * 1000; rec.n = 0; }
-    attempts.set(req.ip, rec);
-    return res.status(401).json({ success: false, message: 'Username atau password salah.' });
-  }
-
-  attempts.delete(req.ip);
-  req.session.regenerate((err) => {
-    if (err) return res.status(500).json({ success: false, message: 'Gagal membuat sesi.' });
-    req.session.user = account;
-    res.json({ success: true, user: account });
-  });
 });
 
 router.post('/logout', (req, res) => {
@@ -74,34 +78,39 @@ router.post('/logout', (req, res) => {
   });
 });
 
-router.get('/me', (req, res) => {
-  if (!req.session.user) return res.status(401).json({ success: false });
-  if (req.session.user.id && req.session.user.id !== 'env-admin') {
-    const fresh = users.findById(req.session.user.id);
-    if (!fresh) {
-      return req.session.destroy(() => {
-        res.clearCookie('connect.sid');
-        res.status(401).json({ success: false });
-      });
+router.get('/me', async (req, res) => {
+  try {
+    if (!req.session.user) return res.status(401).json({ success: false });
+    if (req.session.user.id && req.session.user.id !== 'env-admin') {
+      const fresh = await users.findById(req.session.user.id);
+      if (!fresh) {
+        return req.session.destroy(() => {
+          res.clearCookie('connect.sid');
+          res.status(401).json({ success: false });
+        });
+      }
+      req.session.user = users.sanitizeUser(fresh);
     }
-    req.session.user = users.sanitizeUser(fresh);
+    const canAccessDirect = await hasDirectAccess(req.session.user);
+    res.json({ success: true, user: req.session.user, canAccessDirect });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
   }
-  res.json({ success: true, user: req.session.user, canAccessDirect: hasDirectAccess(req.session.user) });
 });
 
 const DIRECT_ALLOWED_ROLES = ['operasional', 'admin'];
 
-function getEffectiveRole(sessionUser) {
+async function getEffectiveRole(sessionUser) {
   if (!sessionUser) return null;
   if (sessionUser.id && sessionUser.id !== 'env-admin') {
-    const live = users.findById(sessionUser.id);
+    const live = await users.findById(sessionUser.id);
     if (live) return String(live.role || '').toLowerCase();
   }
   return String(sessionUser.role || '').toLowerCase();
 }
 
-function hasDirectAccess(sessionUser) {
-  return DIRECT_ALLOWED_ROLES.includes(getEffectiveRole(sessionUser));
+async function hasDirectAccess(sessionUser) {
+  return DIRECT_ALLOWED_ROLES.includes(await getEffectiveRole(sessionUser));
 }
 
 // Untuk halaman HTML: belum login -> redirect ke /login
@@ -117,12 +126,14 @@ function requireAuthApi(req, res, next) {
 }
 
 // Khusus halaman Karyawan Direct: hanya Divisi Operasional (& Administrator), HRD & GA ditolak (403)
-function requireDirectAccessPage(req, res, next) {
-  if (!req.session || !req.session.user) return res.redirect('/login');
-  if (hasDirectAccess(req.session.user)) return next();
-  const roleNames = { hrd: 'Staff HRD', ga: 'General Affair', admin: 'Administrator', operasional: 'Divisi Operasional' };
-  const roleLabel = roleNames[getEffectiveRole(req.session.user)] || getEffectiveRole(req.session.user) || '-';
-  res.status(403).type('html').send(`<!DOCTYPE html>
+async function requireDirectAccessPage(req, res, next) {
+  try {
+    if (!req.session || !req.session.user) return res.redirect('/login');
+    if (await hasDirectAccess(req.session.user)) return next();
+    const roleNames = { hrd: 'Staff HRD', ga: 'General Affair', admin: 'Administrator', operasional: 'Divisi Operasional' };
+    const effRole = await getEffectiveRole(req.session.user);
+    const roleLabel = roleNames[effRole] || effRole || '-';
+    res.status(403).type('html').send(`<!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Akses Ditolak – PT SHELTER INDONESIA</title>
 <link rel="icon" type="image/jpeg" href="/logo.jpeg">
@@ -136,20 +147,27 @@ function requireDirectAccessPage(req, res, next) {
   <p class="text-secondary mb-3">Halaman <strong>Karyawan Direct</strong> hanya dapat diakses oleh posisi <strong>Divisi Operasional</strong> dan <strong>Administrator</strong>. Akun Anda saat ini terdaftar sebagai <strong>${roleLabel}</strong>.</p>
   <a href="/" class="btn btn-primary px-4"><i class="bi bi-arrow-left me-2"></i>Kembali ke Portal</a>
 </div></body></html>`);
+  } catch (err) {
+    next(err);
+  }
 }
 
 // Khusus API Karyawan Direct: belum login -> 401, HRD & GA -> 403
-function requireDirectAccessApi(req, res, next) {
-  if (!req.session || !req.session.user) {
-    return res.status(401).json({ success: false, message: 'Sesi habis. Silakan login lagi.' });
+async function requireDirectAccessApi(req, res, next) {
+  try {
+    if (!req.session || !req.session.user) {
+      return res.status(401).json({ success: false, message: 'Sesi habis. Silakan login lagi.' });
+    }
+    if (!(await hasDirectAccess(req.session.user))) {
+      return res.status(403).json({
+        success: false,
+        message: 'Akses ditolak. Halaman Karyawan Direct hanya untuk Divisi Operasional (HRD & General Affair tidak diizinkan).'
+      });
+    }
+    next();
+  } catch (err) {
+    next(err);
   }
-  if (!hasDirectAccess(req.session.user)) {
-    return res.status(403).json({
-      success: false,
-      message: 'Akses ditolak. Halaman Karyawan Direct hanya untuk Divisi Operasional (HRD & General Affair tidak diizinkan).'
-    });
-  }
-  next();
 }
 
 module.exports = {

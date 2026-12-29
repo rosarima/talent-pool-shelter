@@ -1,0 +1,48 @@
+[
+  {
+    "id": "vlog-002",
+    "vehicleId": "veh-001",
+    "vehicleName": "TOYOTA",
+    "vehiclePlate": "B 1111 FS",
+    "borrowerName": "budi",
+    "tanggal": "2026-12-15",
+    "waktuMulai": "08:00",
+    "waktuSelesai": "17:00",
+    "keterangan": "visit",
+    "status": "Terjadwal",
+    "kondisiSebelum": "Baik",
+    "beforePhotos": [],
+    "kondisiSesudah": "",
+    "afterPhotos": [],
+    "catatanSesudah": "",
+    "createdAt": "2026-12-14T09:20:49.477Z",
+    "createdBy": "Habibi"
+  },
+  {
+    "id": "vlog-001",
+    "vehicleId": "veh-001",
+    "vehicleName": "TOYOTA",
+    "vehiclePlate": "B 1111 FS",
+    "borrowerName": "rosa",
+    "tanggal": "2026-12-14",
+    "waktuMulai": "16:17",
+    "waktuSelesai": "16:19",
+    "keterangan": "visit",
+    "status": "Selesai",
+    "kondisiSebelum": "Baik",
+    "beforePhotos": [
+      "/uploads/vehicles/756b14b7342e2eb4f8f619d4.png"
+    ],
+    "kondisiSesudah": "Baik",
+    "afterPhotos": [
+      "/uploads/vehicles/8aff832a91ed2971f3f818d3.png"
+    ],
+    "catatanSesudah": "baik",
+    "startedAt": "2026-12-14T09:18:55.544Z",
+    "createdAt": "2026-12-14T09:18:55.544Z",
+    "createdBy": "Habibi",
+    "finishedAt": "2026-12-14T09:20:11.559Z",
+    "updatedAt": "2026-12-14T09:20:11.559Z",
+    "updatedBy": "Habibi"
+  }
+]
