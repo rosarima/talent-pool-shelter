@@ -4,6 +4,11 @@ const users = require('./users');
 const router = express.Router();
 const attempts = new Map(); // ip -> { n, until }
 
+router.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  next();
+});
+
 async function authenticateUser(username, password) {
   const cleanUser = String(username || '').trim();
   const rawPass = String(password || '');

@@ -98,8 +98,14 @@ app.get('/uploads/:folder/:filename', requireAuthApi, async (req, res, next) => 
 app.use('/uploads', requireAuthApi, express.static(path.join(__dirname, 'uploads')));
 
 // =================== HALAMAN ===================
-const page = (file) => (req, res) => res.sendFile(path.join(__dirname, 'public', file));
-app.get('/login', (req, res, next) => req.session.user ? res.redirect('/') : page('login.html')(req, res, next));
+const page = (file) => (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  res.sendFile(path.join(__dirname, 'public', file));
+};
+app.get('/login', (req, res, next) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  return req.session.user ? res.redirect('/') : page('login.html')(req, res, next);
+});
 app.get('/', requireAuthPage, page('portal.html'));
 // Halaman rekrutmen: sisipkan dock navigasi kanan-bawah tanpa mengubah index.html
 app.get('/recruitment', requireAuthPage, (req, res) => {

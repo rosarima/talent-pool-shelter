@@ -19,6 +19,29 @@ function isSupabaseEnabled() {
   return Boolean(getSupabaseUrl() && getSupabaseKey());
 }
 
+async function resilientFetch(url, options = {}) {
+  const method = String((options && options.method) || 'GET').toUpperCase();
+  const canRetry = method === 'GET' || method === 'HEAD';
+  const maxAttempts = canRetry ? 3 : 1;
+
+  let lastErr;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await fetch(url, options);
+      if (canRetry && res.status >= 502 && res.status <= 504 && attempt < maxAttempts) {
+        await new Promise(r => setTimeout(r, 200 * attempt));
+        continue;
+      }
+      return res;
+    } catch (err) {
+      lastErr = err;
+      if (!canRetry || attempt >= maxAttempts) throw err;
+      await new Promise(r => setTimeout(r, 200 * attempt));
+    }
+  }
+  throw lastErr;
+}
+
 function getSupabase() {
   if (!isSupabaseEnabled()) return null;
   if (!cachedClient) {
@@ -26,6 +49,9 @@ function getSupabase() {
       auth: {
         persistSession: false,
         autoRefreshToken: false
+      },
+      global: {
+        fetch: resilientFetch
       }
     });
   }

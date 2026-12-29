@@ -184,13 +184,18 @@ function countUp(el, to) {
   })(t0);
 }
 
-function fetchJsonNoStore(url, retries = 1) {
+function fetchJsonNoStore(url, retries = 2) {
   return fetch(url, { cache: 'no-store', credentials: 'same-origin' })
     .then(async (r) => {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (!r.ok) {
+        const err = new Error('HTTP ' + r.status);
+        err.status = r.status;
+        throw err;
+      }
       return r.json();
     })
     .catch((err) => {
+      if (err && err.status === 401) throw err;
       if (retries > 0) {
         return new Promise(res => setTimeout(res, 350)).then(() => fetchJsonNoStore(url, retries - 1));
       }
@@ -198,16 +203,16 @@ function fetchJsonNoStore(url, retries = 1) {
     });
 }
 
-fetchJsonNoStore('/api/auth/me', 0)
+fetchJsonNoStore('/api/auth/me', 2)
   .then(j => {
     $('who').textContent = j.user.username;
     $('who2').textContent = j.user.fullName || j.user.username;
     const role = String((j.user && j.user.role) || '').toLowerCase();
     const canDirect = j.canAccessDirect !== undefined ? !!j.canAccessDirect : (role === 'operasional' || role === 'admin');
     if (canDirect) {
-      fetchJsonNoStore('/api/direct-employees').then(d => {
+      fetchJsonNoStore('/api/direct-employees', 2).then(d => {
         countUp($('nDir'), (d.data || []).length);
-      }).catch(() => { $('nDir').textContent = '0'; });
+      }).catch(() => { $('nDir').textContent = '–'; });
     } else {
       $('cardDir').classList.add('locked');
       $('dirLockBadge').classList.remove('d-none');
@@ -215,19 +220,21 @@ fetchJsonNoStore('/api/auth/me', 0)
       $('dirGo').innerHTML = '<i class="bi bi-lock"></i>';
     }
 
-    fetchJsonNoStore('/api/admins').then(adm => {
+    fetchJsonNoStore('/api/admins', 2).then(adm => {
       countUp($('nAdm'), (adm.data || []).length);
-    }).catch(() => { $('nAdm').textContent = '0'; });
+    }).catch(() => { $('nAdm').textContent = '–'; });
 
-    fetchJsonNoStore('/api/assets').then(ast => {
+    fetchJsonNoStore('/api/assets', 2).then(ast => {
       countUp($('nAst'), (ast.data || []).length);
-    }).catch(() => { $('nAst').textContent = '0'; });
+    }).catch(() => { $('nAst').textContent = '–'; });
 
-    fetchJsonNoStore('/api/applicants').then(appData => {
+    fetchJsonNoStore('/api/applicants', 2).then(appData => {
       countUp($('nApp'), appData.stats && typeof appData.stats.total === 'number' ? appData.stats.total : (appData.data || []).length);
-    }).catch(() => { $('nApp').textContent = '0'; });
+    }).catch(() => { $('nApp').textContent = '–'; });
   })
-  .catch(() => location.href = '/login');
+  .catch((err) => {
+    if (err && err.status === 401) location.href = '/login';
+  });
 
 window.addEventListener('hsi:langchange', updateClockAndGreeting);
 
