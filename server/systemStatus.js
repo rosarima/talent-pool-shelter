@@ -42,6 +42,7 @@ function formatBytes(bytes) {
 }
 
 function getStorageAndMemoryStatus() {
+  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
   const uploadsBytes = getDirSizeBytes(UPLOADS_DIR);
   const dataBytes = getDirSizeBytes(DATA_DIR);
   const appStorageBytes = uploadsBytes + dataBytes;
@@ -51,14 +52,16 @@ function getStorageAndMemoryStatus() {
   let diskUsedBytes = 0;
   let diskUsedPercent = 0;
 
-  try {
-    const stat = fs.statfsSync(ROOT_DIR);
-    const bsize = Number(stat.bsize) || 4096;
-    diskTotalBytes = Number(stat.blocks) * bsize;
-    diskFreeBytes = Number(stat.bavail !== undefined ? stat.bavail : stat.bfree) * bsize;
-    diskUsedBytes = Math.max(0, diskTotalBytes - diskFreeBytes);
-    diskUsedPercent = diskTotalBytes > 0 ? Math.min(100, Math.round((diskUsedBytes / diskTotalBytes) * 1000) / 10) : 0;
-  } catch {}
+  if (!isServerless) {
+    try {
+      const stat = fs.statfsSync(ROOT_DIR);
+      const bsize = Number(stat.bsize) || 4096;
+      diskTotalBytes = Number(stat.blocks) * bsize;
+      diskFreeBytes = Number(stat.bavail !== undefined ? stat.bavail : stat.bfree) * bsize;
+      diskUsedBytes = Math.max(0, diskTotalBytes - diskFreeBytes);
+      diskUsedPercent = diskTotalBytes > 0 ? Math.min(100, Math.round((diskUsedBytes / diskTotalBytes) * 1000) / 10) : 0;
+    } catch {}
+  }
 
   const quotaMb = parseFloat(process.env.STORAGE_QUOTA_MB || '');
   const hasQuota = Number.isFinite(quotaMb) && quotaMb > 0;
@@ -79,14 +82,13 @@ function getStorageAndMemoryStatus() {
 
   let storageLevel = 'ok';
   if (
-    effectiveStoragePercent >= 95 ||
-    (diskTotalBytes > 0 && diskFreeBytes < 100 * 1024 * 1024) ||
+    (!isServerless && (effectiveStoragePercent >= 95 || (diskTotalBytes > 0 && diskFreeBytes < 100 * 1024 * 1024))) ||
     (hasQuota && appStorageBytes >= quotaTotalBytes)
   ) {
     storageLevel = 'full';
   } else if (
-    effectiveStoragePercent >= 80 ||
-    (diskTotalBytes > 0 && diskFreeBytes < 500 * 1024 * 1024)
+    (!isServerless && (effectiveStoragePercent >= 80 || (diskTotalBytes > 0 && diskFreeBytes < 500 * 1024 * 1024))) ||
+    (hasQuota && quotaUsedPercent >= 80)
   ) {
     storageLevel = 'warning';
   }
