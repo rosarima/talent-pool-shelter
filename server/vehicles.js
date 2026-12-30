@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { isSupabaseEnabled, getSupabase, throwIfError } = require('./supabaseClient');
-const { saveUploadedFile, removeUploadedFile } = require('./fileStorage');
+const { saveUploadedFile, removeUploadedFile, getSignedUploadUrlMap } = require('./fileStorage');
 
 const router = express.Router();
 
@@ -264,11 +264,22 @@ async function enrichVehiclesAndLogs() {
 router.get('/', async (req, res) => {
   try {
     const { vehicles, logs } = await enrichVehiclesAndLogs();
+    const photoPaths = [];
+    for (const v of vehicles) {
+      if (Array.isArray(v.photos)) photoPaths.push(...v.photos);
+      else if (v.photoPath) photoPaths.push(v.photoPath);
+    }
+    for (const l of logs) {
+      if (Array.isArray(l.beforePhotos)) photoPaths.push(...l.beforePhotos);
+      if (Array.isArray(l.afterPhotos)) photoPaths.push(...l.afterPhotos);
+    }
+    const photoUrls = await getSignedUploadUrlMap('vehicles', photoPaths, 3600);
     const today = new Date().toISOString().slice(0, 10);
     res.json({
       success: true,
       vehicles,
       logs,
+      photoUrls,
       stats: {
         totalVehicles: vehicles.length,
         availableVehicles: vehicles.filter(v => v.kondisi === 'Baik' && !v.inUse).length,

@@ -10,14 +10,15 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const DATA_DIR = path.join(ROOT_DIR, 'data');
 const UPLOADS_DIR = path.join(ROOT_DIR, 'uploads');
 
-function getDirSizeBytes(dirPath) {
+function getDirSizeBytes(dirPath, ignoreDirs = new Set()) {
   let total = 0;
   try {
     const entries = fs.readdirSync(dirPath, { withFileTypes: true });
     for (const entry of entries) {
+      if (entry.isDirectory() && ignoreDirs.has(entry.name)) continue;
       const fullPath = path.join(dirPath, entry.name);
       if (entry.isDirectory()) {
-        total += getDirSizeBytes(fullPath);
+        total += getDirSizeBytes(fullPath, ignoreDirs);
       } else if (entry.isFile()) {
         try {
           total += fs.statSync(fullPath).size;
@@ -42,9 +43,15 @@ function formatBytes(bytes) {
 }
 
 function getStorageAndMemoryStatus() {
-  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  const isServerless = Boolean(
+    process.env.VERCEL ||
+    process.env.VERCEL_ENV ||
+    process.env.VERCEL_URL ||
+    process.env.NOW_REGION ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME
+  );
   const uploadsBytes = getDirSizeBytes(UPLOADS_DIR);
-  const dataBytes = getDirSizeBytes(DATA_DIR);
+  const dataBytes = getDirSizeBytes(DATA_DIR, new Set(['ocr-cache']));
   const appStorageBytes = uploadsBytes + dataBytes;
 
   let diskTotalBytes = 0;
@@ -114,6 +121,7 @@ function getStorageAndMemoryStatus() {
     isWarning: overallLevel === 'warning',
     storage: {
       level: storageLevel,
+      isServerless,
       diskTotalBytes,
       diskUsedBytes,
       diskFreeBytes,

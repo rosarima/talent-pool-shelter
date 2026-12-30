@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { isSupabaseEnabled, getSupabase, throwIfError } = require('./supabaseClient');
-const { saveUploadedFile, removeUploadedFile } = require('./fileStorage');
+const { saveUploadedFile, removeUploadedFile, getSignedUploadUrlMap } = require('./fileStorage');
 
 const router = express.Router();
 
@@ -190,7 +190,13 @@ router.get('/', async (req, res) => {
   try {
     const list = await readAll();
     const data = list.map(normalizeAsset).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-    res.json({ success: true, data });
+    const photoPaths = [];
+    for (const a of data) {
+      if (Array.isArray(a.photos)) photoPaths.push(...a.photos);
+      else if (a.photoPath) photoPaths.push(a.photoPath);
+    }
+    const photoUrls = await getSignedUploadUrlMap('assets', photoPaths, 3600);
+    res.json({ success: true, data, photoUrls });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

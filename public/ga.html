@@ -442,8 +442,9 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = (iso) => new Date(iso).toLocaleString('id-ID', {dateStyle:'medium', timeStyle:'short'});
 const modal = (id) => bootstrap.Modal.getOrCreateInstance($(id));
-let assets = [], current = null, currentFolder = null, categoryTouched = false;
+let assets = [], assetPhotoUrls = {}, current = null, currentFolder = null, categoryTouched = false;
 const DEFAULT_CATEGORIES = ['Lemari', 'Kursi', 'Meja', 'Pintu', 'Laptop', 'Lampu', 'Karpet', 'Dispenser', 'AC', 'Printer'];
+const mediaUrl = (src) => (src && assetPhotoUrls[src]) || src || '';
 
 function normalizeCat(raw, fallbackName = '') {
   const s = String(raw || '').trim().replace(/\s+/g, ' ');
@@ -610,7 +611,7 @@ function render() {
       const km = getKondisiMeta(a.kondisi);
       return `
       <div class="col"><div class="acard" role="button" tabindex="0" data-open="${esc(a.code)}">
-        <div class="ph"><img src="${esc(photos[0] || '')}" alt="${esc(a.name)}" loading="lazy">${photos.length > 1 ? `<span class="photob"><i class="bi bi-images me-1"></i>${photos.length}</span>` : ''}<span class="qtyb">${a.quantity} ${esc(unitLabel)}</span><div class="hint">${esc(hintLabel)}</div></div>
+        <div class="ph"><img src="${esc(mediaUrl(photos[0]))}" alt="${esc(a.name)}" loading="lazy" decoding="async">${photos.length > 1 ? `<span class="photob"><i class="bi bi-images me-1"></i>${photos.length}</span>` : ''}<span class="qtyb">${a.quantity} ${esc(unitLabel)}</span><div class="hint">${esc(hintLabel)}</div></div>
         <div class="p-3">
           <div class="d-flex justify-content-between align-items-center mb-1 gap-1 flex-wrap">
             <span class="code">${esc(a.code)}</span>
@@ -661,8 +662,8 @@ function render() {
   const delFolderTitle = HSI_I18N.t('ga.delFolderBtn', 'Hapus folder');
   $('list').innerHTML = '<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3">' + folders.map(f => {
     const mediaHtml = f.photos.length >= 2
-      ? `<div class="fcollage">${f.photos.slice(0, 4).map(src => `<img src="${esc(src)}" alt="${esc(f.name)}" loading="lazy">`).join('')}</div>`
-      : `<img src="${esc(f.photos[0] || '')}" alt="${esc(f.name)}" loading="lazy">`;
+      ? `<div class="fcollage">${f.photos.slice(0, 4).map(src => `<img src="${esc(mediaUrl(src))}" alt="${esc(f.name)}" loading="lazy" decoding="async">`).join('')}</div>`
+      : `<img src="${esc(mediaUrl(f.photos[0]))}" alt="${esc(f.name)}" loading="lazy" decoding="async">`;
     const condBadges = Object.entries(f.kondisiCounts).slice(0, 2).map(([k, cnt]) => {
       const km = getKondisiMeta(k);
       return `<span class="badge-kondisi ${km.cls}">${esc(km.full)} · ${cnt}</span>`;
@@ -696,7 +697,12 @@ window.addEventListener('hsi:langchange', () => {
   render();
   if (current && $('mDet').classList.contains('show')) showDetail(current);
 });
-async function load() { assets = (await api('/api/assets')).data || []; render(); }
+async function load() {
+  const j = await api('/api/assets');
+  assets = j.data || [];
+  assetPhotoUrls = j.photoUrls || {};
+  render();
+}
 $('q').addEventListener('input', render); $('kondisiFilter').addEventListener('change', render); $('sort').addEventListener('change', render);
 document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('q').focus(); } });
 $('list').addEventListener('click', e => {
@@ -951,7 +957,8 @@ $('mDet').addEventListener('hidden.bs.modal', closePhotoLightbox);
 
 function showDetail(a) {
   current = a;
-  const photos = (a.photos && a.photos.length) ? a.photos : (a.photoPath ? [a.photoPath] : []);
+  const rawPhotos = (a.photos && a.photos.length) ? a.photos : (a.photoPath ? [a.photoPath] : []);
+  const photos = rawPhotos.map(mediaUrl);
   const km = getKondisiMeta(a.kondisi);
   $('detBody').innerHTML = `<div class="row g-4 align-items-start">
     <div class="col-md-6" id="detMedia"></div>
@@ -1212,7 +1219,7 @@ function renderAddPreviews() {
 
 function renderEditPreviews() {
   const combined = [
-    ...editKeepPhotos.map((url, idx) => ({ url, kind: 'keep', idx })),
+    ...editKeepPhotos.map((url, idx) => ({ url: mediaUrl(url), kind: 'keep', idx })),
     ...editNewFiles.map((item, idx) => ({ url: item.url, kind: 'new', idx }))
   ];
   renderPreviewItems($('editPreviews'), $('ePhotoCount'), combined, (pos) => {
@@ -1308,7 +1315,9 @@ $('fAdd').addEventListener('submit', async (e) => {
     const j = await api('/api/assets', { method: 'POST', body: fd });
     if (!j.success) return err(j.message);
     modal('mAdd').hide(); clearFileItems(addFiles);
-    assets = (await api('/api/assets')).data || [];
+    const resAssets = await api('/api/assets');
+    assets = resAssets.data || [];
+    assetPhotoUrls = resAssets.photoUrls || {};
     setFolder(getCategory(j.data));
     toast(j.message);
     showDetail(j.data);
@@ -1345,7 +1354,9 @@ $('fEdit').addEventListener('submit', async (e) => {
     const j = await api(`/api/assets/${current.code}`, { method: 'PATCH', body: fd });
     if (!j.success) return err2(j.message);
     modal('mEdit').hide(); clearFileItems(editNewFiles);
-    assets = (await api('/api/assets')).data || [];
+    const resAssets = await api('/api/assets');
+    assets = resAssets.data || [];
+    assetPhotoUrls = resAssets.photoUrls || {};
     if (currentFolder) setFolder(getCategory(j.data));
     else render();
     toast(j.message);

@@ -153,6 +153,13 @@
         '<div class="hsi-st-bar" style="margin-top:4px"><div class="hsi-st-bar-fill ' + barClass(st.level) + '" style="width:' + Math.min(100, st.quotaUsedPercent || 0) + '%"></div></div>'
       : '';
 
+    var diskLineHtml = (st.isServerless || !st.diskTotalBytes)
+      ? '<div style="margin-top:6px;font-size:12px;opacity:.85">Mode: <strong>Serverless (Vercel)</strong> · Penyimpanan file di <strong>' + esc(latestData.databaseMode === 'supabase' ? 'Supabase Storage' : 'Lokal') + '</strong></div>'
+      : '<div style="display:flex;justify-content:space-between;margin-top:6px;font-size:12px;opacity:.85">' +
+        '  <span>Terpakai: <strong>' + esc(st.diskUsedText) + '</strong> / ' + esc(st.diskTotalText) + '</span>' +
+        '  <span>Sisa: <strong>' + esc(st.diskFreeText) + '</strong></span>' +
+        '</div>';
+
     body.innerHTML = warnHtml +
       '<div class="hsi-st-box">' +
       '  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
@@ -160,10 +167,7 @@
       '    <span style="font-weight:700;font-size:12px">' + esc(st.diskUsedPercent) + '% · ' + esc(statusBadgeText(st.level)) + '</span>' +
       '  </div>' +
       '  <div class="hsi-st-bar"><div class="hsi-st-bar-fill ' + barClass(st.level) + '" style="width:' + Math.min(100, st.diskUsedPercent || 0) + '%"></div></div>' +
-      '  <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:12px;opacity:.85">' +
-      '    <span>Terpakai: <strong>' + esc(st.diskUsedText) + '</strong> / ' + esc(st.diskTotalText) + '</span>' +
-      '    <span>Sisa: <strong>' + esc(st.diskFreeText) + '</strong></span>' +
-      '  </div>' +
+      diskLineHtml +
       '  <div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(148,163,184,.35);font-size:12px;opacity:.9">' +
       '    Folder Upload: <strong>' + esc(st.uploadsText) + '</strong> · Database JSON: <strong>' + esc(st.dataText) + '</strong>' +
       '  </div>' +

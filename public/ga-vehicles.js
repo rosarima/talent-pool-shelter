@@ -5,6 +5,8 @@
 
   let vehicles = [];
   let logs = [];
+  let vehiclePhotoUrls = {};
+  const mediaUrl = (src) => (src && vehiclePhotoUrls[src]) || src || '';
   let subTab = 'kondisi'; // 'kondisi' | 'jadwal' | 'pemakaian' | 'histori'
   let vehEditId = null;
   let vehKeepPhotos = [];
@@ -305,7 +307,7 @@
     box.classList.remove('d-none');
     box.innerHTML = vehKeepPhotos.map((p, idx) => `
       <div class="prev-item">
-        <img src="${esc(p)}" alt="">
+        <img src="${esc(mediaUrl(p))}" alt="" decoding="async">
         <button type="button" class="rm" data-rm-vphoto="${idx}" title="Hapus foto">&times;</button>
       </div>`).join('');
   }
@@ -360,7 +362,7 @@
   function openDetailModal(log) {
     ensureModals();
     const renderPhotoGrid = (arr, emptyText) => arr && arr.length
-      ? `<div class="row g-2">${arr.map(src => `<div class="col-6"><a href="${esc(src)}" target="_blank"><img src="${esc(src)}" class="img-fluid rounded-3 border" style="aspect-ratio:4/3;width:100%;object-fit:cover" alt=""></a></div>`).join('')}</div>`
+      ? `<div class="row g-2">${arr.map(src => `<div class="col-6"><a href="${esc(mediaUrl(src))}" target="_blank"><img src="${esc(mediaUrl(src))}" class="img-fluid rounded-3 border" style="aspect-ratio:4/3;width:100%;object-fit:cover" alt="" loading="lazy" decoding="async"></a></div>`).join('')}</div>`
       : `<div class="p-3 text-center text-secondary small border rounded-3">${esc(emptyText)}</div>`;
 
     $('vdBody').innerHTML = `
@@ -539,7 +541,7 @@
       }
       body.innerHTML = '<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">' + rows.map(v => `
         <div class="col"><div class="acard" style="cursor:default">
-          <div class="ph">${v.photoPath ? `<img src="${esc(v.photoPath)}" alt="${esc(v.name)}">` : '<div class="w-100 h-100 d-grid place-items-center text-primary fs-1"><i class="bi bi-car-front-fill"></i></div>'}
+          <div class="ph">${v.photoPath ? `<img src="${esc(mediaUrl(v.photoPath))}" alt="${esc(v.name)}" loading="lazy" decoding="async">` : '<div class="w-100 h-100 d-grid place-items-center text-primary fs-1"><i class="bi bi-car-front-fill"></i></div>'}
             <span class="photob">${esc(v.plate)}</span>
             <span class="qtyb">${v.inUse ? 'Sedang Dipakai' : 'Tersedia'}</span>
           </div>
@@ -607,7 +609,7 @@
           <div class="small mb-2"><i class="bi bi-calendar-event me-1"></i>${esc(l.tanggal)} · ${esc(l.waktuMulai)}${l.waktuSelesai ? ` – Est. ${esc(l.waktuSelesai)}` : ''}</div>
           <div class="small text-secondary mb-2">${esc(l.keterangan)}</div>
           <div class="d-flex gap-2 mb-2 flex-wrap">
-            ${(l.beforePhotos || []).slice(0, 3).map(src => `<img src="${esc(src)}" class="rounded-3 border" style="width:72px;height:54px;object-fit:cover" alt="">`).join('')}
+            ${(l.beforePhotos || []).slice(0, 3).map(src => `<img src="${esc(mediaUrl(src))}" class="rounded-3 border" style="width:72px;height:54px;object-fit:cover" alt="" loading="lazy" decoding="async">`).join('')}
           </div>
           <div class="d-flex flex-wrap gap-2 justify-content-end">
             <button type="button" class="btn btn-outline-info btn-sm" data-log-detail="${esc(l.id)}">Detail Foto</button>
@@ -760,6 +762,7 @@
     if (!j.success) return;
     vehicles = j.vehicles || [];
     logs = j.logs || [];
+    vehiclePhotoUrls = j.photoUrls || {};
     renderSection();
   }
 

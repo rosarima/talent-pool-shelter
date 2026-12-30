@@ -48,7 +48,7 @@ const directEmployeesRouter = require('./server/directEmployees');
 const { router: systemStatusRouter } = require('./server/systemStatus');
 const { isSupabaseEnabled, getSupabase, ensureStorageBucket } = require('./server/supabaseClient');
 const usersStore = require('./server/users');
-const { ALLOWED_FOLDERS, readUploadedFileBuffer, getMimeTypeFromFilename } = require('./server/fileStorage');
+const { ALLOWED_FOLDERS, readUploadedFileBuffer, getSignedUploadUrl, getMimeTypeFromFilename } = require('./server/fileStorage');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -110,6 +110,11 @@ app.get('/uploads/:folder/:filename', requireAuthApi, async (req, res, next) => 
       if (fs.existsSync(bundledTemplate)) return res.sendFile(bundledTemplate);
     }
     if (isSupabaseEnabled()) {
+      const signedUrl = await getSignedUploadUrl(folder, filename, 3600);
+      if (signedUrl) {
+        res.setHeader('Cache-Control', 'private, max-age=1800');
+        return res.redirect(302, signedUrl);
+      }
       const buf = await readUploadedFileBuffer(folder, filename);
       if (buf) {
         res.setHeader('Content-Type', getMimeTypeFromFilename(filename));
