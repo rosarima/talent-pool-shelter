@@ -9,6 +9,8 @@ function getSessionKey() {
   const rawSecret =
     process.env.SESSION_SECRET ||
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.ADMIN_PASSWORD ||
     EPHEMERAL_SECRET;
   return crypto.createHash('sha256').update(String(rawSecret)).digest();
 }

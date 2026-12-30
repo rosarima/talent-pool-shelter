@@ -8,8 +8,19 @@
   },
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!portal\\.css$|style\\.css$|theme\\.js$|i18n\\.js$|nav-dock\\.js$|site-footer\\.js$|storage-indicator\\.js$|team-members\\.js$|app\\.js$|ga-vehicles\\.js$|logo\\.jpeg$|faqih\\.jpg$|rima\\.jpg$|rosa\\.jpg$).*)",
       "destination": "/api/index"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/:file(portal\\.css|style\\.css|theme\\.js|i18n\\.js|nav-dock\\.js|site-footer\\.js|storage-indicator\\.js|team-members\\.js|app\\.js|ga-vehicles\\.js|logo\\.jpeg|faqih\\.jpg|rima\\.jpg|rosa\\.jpg)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=3600"
+        }
+      ]
     }
   ]
 }

@@ -268,8 +268,24 @@
     getLatest: function () { return latestData; }
   };
 
+  function renderPlaceholderPill() {
+    var mount = getOrCreateMount();
+    if (!mount || mount.querySelector('.hsi-st-pill')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'hsi-st-pill';
+    btn.title = tr('sys.storageTitle', 'Cek kapasitas penyimpanan & memori server');
+    btn.addEventListener('click', openModal);
+    var nextHtml = '<span class="hsi-st-dot"></span><span>Storage –</span>';
+    btn.dataset.lastHtml = nextHtml;
+    btn.innerHTML = nextHtml;
+    mount.innerHTML = '';
+    mount.appendChild(btn);
+  }
+
   function init() {
     ensureStyles();
+    renderPlaceholderPill();
     refresh();
     setInterval(function () {
       if (!document.hidden) refresh();

@@ -153,10 +153,10 @@ body>main{flex:1 0 auto;width:100%}
 @keyframes float{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-12px) rotate(var(--r,0deg))}}
 @keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(50px,-40px) scale(1.18)}}
 @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-@keyframes rise{from{opacity:.01;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes heroRise{from{opacity:.01;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes rise{from{transform:translateY(6px)}to{transform:none}}
+@keyframes heroRise{from{transform:translateY(10px)}to{transform:none}}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:.4}50%{transform:scale(1.5);opacity:1}}
-.rise{animation:rise .24s var(--ease) both;animation-delay:calc(var(--i,0)*30ms)}
+.rise{animation:rise .2s var(--ease) both}
 .shake{animation:shake .4s}
 
 @media (max-width:576px){

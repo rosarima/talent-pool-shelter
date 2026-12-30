@@ -131,6 +131,9 @@ const page = (file) => (req, res) => {
 };
 app.get('/login', (req, res, next) => {
   res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  if (req.query.reauth === '1') {
+    return page('login.html')(req, res, next);
+  }
   return req.session.user ? res.redirect('/') : page('login.html')(req, res, next);
 });
 app.get('/', requireAuthPage, page('portal.html'));
