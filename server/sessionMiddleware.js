@@ -78,13 +78,22 @@ function isSecureRequest(req) {
 }
 
 function createServerlessSession({ maxAge = DEFAULT_MAX_AGE_MS } = {}) {
-  if (!process.env.SESSION_SECRET) {
+  if (
+    !process.env.SESSION_SECRET &&
+    !process.env.SUPABASE_SERVICE_ROLE_KEY &&
+    !process.env.SUPABASE_ANON_KEY &&
+    !process.env.ADMIN_PASSWORD
+  ) {
+    console.warn('⚠️  SESSION_SECRET belum diisi di environment — sesi tidak akan bertahan antar cold start/instance serverless.');
+  } else if (!process.env.SESSION_SECRET) {
     console.warn('⚠️  SESSION_SECRET belum diisi di .env — memakai fallback secret.');
   }
 
   return function sessionMiddleware(req, res, next) {
     const cookies = parseCookies(req.headers.cookie);
-    const decoded = decryptSession(cookies[COOKIE_NAME]);
+    const rawToken = cookies[COOKIE_NAME];
+    const hadCookie = Boolean(rawToken);
+    const decoded = decryptSession(rawToken);
     const initialData = decoded ? { ...decoded } : {};
     const initialSnapshot = JSON.stringify(initialData);
 
@@ -149,6 +158,9 @@ function createServerlessSession({ maxAge = DEFAULT_MAX_AGE_MS } = {}) {
       const hasKeys = Object.keys(currentData).length > 0;
 
       if (!hasKeys && !decoded) {
+        if (hadCookie) {
+          res.clearCookie(COOKIE_NAME, baseOpts);
+        }
         return;
       }
 

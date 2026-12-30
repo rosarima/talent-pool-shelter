@@ -481,9 +481,15 @@ window.addEventListener('popstate', () => {
   render();
 });
 
+function redirectToReauth() {
+  if (window.__hsiRedirectingAuth) return;
+  window.__hsiRedirectingAuth = true;
+  location.replace('/login?reauth=1');
+}
+
 async function api(url, opt) {
-  const r = await fetch(url, opt);
-  if (r.status === 401) { location.href = '/login'; throw new Error('401'); }
+  const r = await fetch(url, { cache: 'no-store', credentials: 'same-origin', ...(opt || {}) });
+  if (r.status === 401) { redirectToReauth(); throw new Error('401'); }
   return r.json();
 }
 function toast(msg, type = 'success') {
@@ -992,8 +998,8 @@ async function downloadLabeledQr(a) {
   const btn = $('dDl');
   btn.disabled = true;
   try {
-    const res = await fetch(`/api/assets/${encodeURIComponent(a.code)}/qr`);
-    if (res.status === 401) { location.href = '/login'; return; }
+    const res = await fetch(`/api/assets/${encodeURIComponent(a.code)}/qr`, { cache: 'no-store', credentials: 'same-origin' });
+    if (res.status === 401) { redirectToReauth(); return; }
     if (!res.ok) throw new Error('QR gagal dimuat');
     const blob = await res.blob();
     const imgUrl = URL.createObjectURL(blob);

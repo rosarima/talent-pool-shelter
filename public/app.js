@@ -99,10 +99,17 @@ function showToast(message, isSuccess = true) {
   }, 4000);
 }
 
+function redirectToReauth() {
+  if (window.__hsiRedirectingAuth) return;
+  window.__hsiRedirectingAuth = true;
+  location.replace('/login?reauth=1');
+}
+
 // Check backend configuration
 async function checkConfig() {
   try {
-    const res = await fetch('/api/config');
+    const res = await fetch('/api/config', { cache: 'no-store', credentials: 'same-origin' });
+    if (res.status === 401) { redirectToReauth(); return; }
     const data = await res.json();
     if (data.targetEmail) {
       document.getElementById('integratedEmailText').textContent = data.targetEmail;
@@ -115,7 +122,8 @@ async function checkConfig() {
 // Fetch applicants from API
 async function fetchApplicants() {
   try {
-    const res = await fetch('/api/applicants');
+    const res = await fetch('/api/applicants', { cache: 'no-store', credentials: 'same-origin' });
+    if (res.status === 401) { redirectToReauth(); return; }
     const result = await res.json();
 
     if (result.success) {

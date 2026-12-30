@@ -678,10 +678,16 @@ function fmtDateTime(iso) {
   return d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
+function redirectOnce(url) {
+  if (window.__hsiRedirectingAuth) return;
+  window.__hsiRedirectingAuth = true;
+  location.replace(url);
+}
+
 async function api(url, opt) {
-  const r = await fetch(url, opt);
-  if (r.status === 401) { location.href = '/login'; throw new Error('401'); }
-  if (r.status === 403) { location.reload(); throw new Error('403'); }
+  const r = await fetch(url, { cache: 'no-store', credentials: 'same-origin', ...(opt || {}) });
+  if (r.status === 401) { redirectOnce('/login?reauth=1'); throw new Error('401'); }
+  if (r.status === 403) { redirectOnce('/'); throw new Error('403'); }
   return r.json();
 }
 
@@ -697,7 +703,7 @@ function toast(msg, type = 'success') {
 
 window.__hsiAuthPromise = fetch('/api/auth/me', { cache: 'no-store', credentials: 'same-origin' })
   .then(r => {
-    if (r.status === 401) { location.href = '/login'; return null; }
+    if (r.status === 401) { redirectOnce('/login?reauth=1'); return null; }
     return r.ok ? r.json() : null;
   })
   .then(j => { if (j && j.user) $('who').textContent = j.user.username; return j; })

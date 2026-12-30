@@ -269,6 +269,12 @@ function loadIndividualCounts(canDirect, existingCounts) {
   }
 }
 
+function redirectToReauth() {
+  if (window.__hsiRedirectingAuth) return;
+  window.__hsiRedirectingAuth = true;
+  location.replace('/login?reauth=1');
+}
+
 function loadPortal() {
   const p = fetchJsonNoStore('/api/portal/summary', 3)
     .then(summary => {
@@ -278,7 +284,7 @@ function loadPortal() {
     })
     .catch((err) => {
       if (err && err.status === 401) {
-        location.href = '/login?reauth=1';
+        redirectToReauth();
         return null;
       }
       // Fallback ke /api/auth/me + endpoint masing-masing jika summary gagal sementara
@@ -289,7 +295,7 @@ function loadPortal() {
           return me;
         })
         .catch((err2) => {
-          if (err2 && err2.status === 401) location.href = '/login?reauth=1';
+          if (err2 && err2.status === 401) redirectToReauth();
           return null;
         });
     });

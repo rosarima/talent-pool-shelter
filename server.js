@@ -129,12 +129,30 @@ const page = (file) => (req, res) => {
   res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
   res.sendFile(path.join(__dirname, 'public', file));
 };
-app.get('/login', (req, res, next) => {
-  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
-  if (req.query.reauth === '1') {
+app.get('/login', async (req, res, next) => {
+  try {
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+    if (req.query.reauth === '1') {
+      if (req.session && req.session.user) {
+        return req.session.destroy(() => page('login.html')(req, res, next));
+      }
+      return page('login.html')(req, res, next);
+    }
+    if (req.session && req.session.user) {
+      const resolved = await resolveSessionUser(req);
+      if (resolved.ok) {
+        return res.redirect('/');
+      }
+      return req.session.destroy(() => page('login.html')(req, res, next));
+    }
     return page('login.html')(req, res, next);
+  } catch (err) {
+    return next(err);
   }
-  return req.session.user ? res.redirect('/') : page('login.html')(req, res, next);
+});
+app.get('/favicon.ico', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=86400');
+  res.sendFile(path.join(__dirname, 'public', 'logo.jpeg'));
 });
 app.get('/', requireAuthPage, page('portal.html'));
 // Halaman rekrutmen: sisipkan dock navigasi kanan-bawah tanpa mengubah index.html
@@ -759,10 +777,18 @@ app.post('/api/reset-sample', async (req, res) => {
   }
 });
 
-// Fallback: URL tidak dikenal -> balik ke portal
+// Fallback: URL tidak dikenal -> 404 untuk API/asset, balik ke portal untuk halaman
 app.get('*', (req, res) => {
   res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
-  res.redirect('/');
+  if (
+    req.path.startsWith('/api/') ||
+    req.path.startsWith('/uploads/') ||
+    req.path.startsWith('/vendor/') ||
+    /\.(css|js|mjs|map|json|png|jpe?g|webp|gif|svg|ico|woff2?|ttf|pdf)$/i.test(req.path)
+  ) {
+    return res.status(404).end();
+  }
+  return res.redirect('/');
 });
 
 // Jalankan server

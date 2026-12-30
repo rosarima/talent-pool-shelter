@@ -25,9 +25,15 @@
     new bootstrap.Toast(el, { delay: 3500 }).show();
   }
 
+  function redirectToReauth() {
+    if (window.__hsiRedirectingAuth) return;
+    window.__hsiRedirectingAuth = true;
+    location.replace('/login?reauth=1');
+  }
+
   async function api(url, opt) {
-    const r = await fetch(url, opt);
-    if (r.status === 401) { location.href = '/login'; throw new Error('401'); }
+    const r = await fetch(url, { cache: 'no-store', credentials: 'same-origin', ...(opt || {}) });
+    if (r.status === 401) { redirectToReauth(); throw new Error('401'); }
     return r.json();
   }
 

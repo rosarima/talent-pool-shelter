@@ -142,10 +142,18 @@ async function hasDirectAccess(sessionUser) {
 }
 
 // Untuk halaman HTML: belum login -> redirect ke /login
-function requireAuthPage(req, res, next) {
-  if (req.session && req.session.user) return next();
-  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
-  res.redirect('/login');
+async function requireAuthPage(req, res, next) {
+  try {
+    const resolved = await resolveSessionUser(req);
+    if (resolved.ok) return next();
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+    if (resolved.reason === 'deleted') {
+      return req.session.destroy(() => res.redirect('/login?reauth=1'));
+    }
+    return res.redirect('/login');
+  } catch (err) {
+    return next(err);
+  }
 }
 
 // Untuk API & file upload: belum login -> 401
@@ -157,10 +165,17 @@ function requireAuthApi(req, res, next) {
 // Khusus halaman Karyawan Direct: hanya Divisi Operasional (& Administrator), HRD & GA ditolak (403)
 async function requireDirectAccessPage(req, res, next) {
   try {
-    if (!req.session || !req.session.user) return res.redirect('/login');
-    if (await hasDirectAccess(req.session.user)) return next();
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+    const resolved = await resolveSessionUser(req);
+    if (!resolved.ok) {
+      if (resolved.reason === 'deleted') {
+        return req.session.destroy(() => res.redirect('/login?reauth=1'));
+      }
+      return res.redirect('/login');
+    }
+    if (resolved.canAccessDirect) return next();
     const roleNames = { hrd: 'Staff HRD', ga: 'General Affair', admin: 'Administrator', operasional: 'Divisi Operasional' };
-    const effRole = await getEffectiveRole(req.session.user);
+    const effRole = String((resolved.user && resolved.user.role) || '').toLowerCase();
     const roleLabel = roleNames[effRole] || effRole || '-';
     res.status(403).type('html').send(`<!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">

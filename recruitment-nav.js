@@ -27,6 +27,6 @@
   document.body.appendChild(dock);
 
   document.getElementById('hsi-out').onclick = function () {
-    fetch('/api/auth/logout', { method: 'POST' }).finally(function () { location.href = '/login'; });
+    fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).finally(function () { location.replace('/login?reauth=1'); });
   };
 })();

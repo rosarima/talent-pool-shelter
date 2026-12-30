@@ -8,23 +8,30 @@ const DATA_FILE = path.join(DATA_DIR, 'users.json');
 
 const ALLOWED_ROLES = ['admin', 'hrd', 'ga', 'operasional'];
 
+function buildEnvSeedUser() {
+  if (!process.env.ADMIN_USER || !process.env.ADMIN_PASSWORD) return null;
+  return {
+    id: 'usr-001',
+    username: String(process.env.ADMIN_USER).trim(),
+    password: hashPassword(process.env.ADMIN_PASSWORD),
+    fullName: 'Administrator',
+    role: 'admin',
+    createdAt: new Date().toISOString()
+  };
+}
+
 function ensureDataFile() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-  if (!fs.existsSync(DATA_FILE)) {
-    const seed = [];
-    if (process.env.ADMIN_USER && process.env.ADMIN_PASSWORD) {
-      seed.push({
-        id: 'usr-001',
-        username: String(process.env.ADMIN_USER).trim(),
-        password: hashPassword(process.env.ADMIN_PASSWORD),
-        fullName: 'Administrator',
-        role: 'admin',
-        createdAt: new Date().toISOString()
-      });
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
     }
-    fs.writeFileSync(DATA_FILE, JSON.stringify(seed, null, 2), 'utf8');
+    if (!fs.existsSync(DATA_FILE)) {
+      const seedUser = buildEnvSeedUser();
+      const seed = seedUser ? [seedUser] : [];
+      fs.writeFileSync(DATA_FILE, JSON.stringify(seed, null, 2), 'utf8');
+    }
+  } catch (err) {
+    console.warn('⚠️  Tidak dapat menulis data/users.json (read-only filesystem):', err.message);
   }
 }
 
@@ -66,7 +73,8 @@ async function readAll() {
       const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
       return Array.isArray(raw) ? raw : [];
     } catch {
-      return [];
+      const seedUser = buildEnvSeedUser();
+      return seedUser ? [seedUser] : [];
     }
   }
 

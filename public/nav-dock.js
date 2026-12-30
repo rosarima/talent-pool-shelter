@@ -103,8 +103,8 @@
     out.title = outLabel;
     out.innerHTML = ICO_OUT + '<span>' + outLabel + '</span>';
     out.onclick = function () {
-      var go = function () { location.href = '/login'; };
-      fetch('/api/auth/logout', { method: 'POST' }).then(go, go);
+      var go = function () { location.replace('/login?reauth=1'); };
+      fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).then(go, go);
     };
     d.appendChild(out);
 
