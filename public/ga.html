@@ -223,20 +223,20 @@
       <h1 class="h3 fw-bold mb-1" data-i18n="ga.headTitle">General Affair · Aset &amp; Mobil</h1>
       <p class="mb-0 opacity-75" data-i18n="ga.headSub">Catat aset kantor, cetak QR, serta kelola kondisi, jadwal &amp; histori pemakaian mobil.</p>
     </div>
-    <div class="d-flex flex-wrap gap-2" id="gaAssetBannerBtns">
-      <button class="btn btn-banner-ghost" id="btnScan"><i class="bi bi-qr-code-scan me-1"></i><span data-i18n="ga.scanQr">Scan QR</span></button>
-      <button class="btn btn-banner-cta fw-semibold" id="btnAdd"><i class="bi bi-plus-lg me-1"></i><span data-i18n="ga.addAsset">Tambah aset</span></button>
+    <div class="d-flex flex-wrap gap-2 w-100 w-sm-auto" id="gaAssetBannerBtns">
+      <button class="btn btn-banner-ghost flex-fill flex-sm-grow-0" id="btnScan"><i class="bi bi-qr-code-scan me-1"></i><span data-i18n="ga.scanQr">Scan QR</span></button>
+      <button class="btn btn-banner-cta fw-semibold flex-fill flex-sm-grow-0" id="btnAdd"><i class="bi bi-plus-lg me-1"></i><span data-i18n="ga.addAsset">Tambah aset</span></button>
     </div>
   </section>
 
-  <ul class="nav nav-pills mb-3 gap-2" id="gaMainTabs" role="tablist">
-    <li class="nav-item" role="presentation">
-      <button class="nav-link active fw-semibold" id="tabBtnAssets" type="button" data-gatab="assets">
+  <ul class="nav nav-pills mb-3 gap-2 flex-wrap" id="gaMainTabs" role="tablist">
+    <li class="nav-item flex-fill flex-sm-grow-0" role="presentation">
+      <button class="nav-link active fw-semibold w-100" id="tabBtnAssets" type="button" data-gatab="assets">
         <i class="bi bi-box-seam me-1"></i>Aset Kantor
       </button>
     </li>
-    <li class="nav-item" role="presentation">
-      <button class="nav-link fw-semibold" id="tabBtnMobil" type="button" data-gatab="mobil">
+    <li class="nav-item flex-fill flex-sm-grow-0" role="presentation">
+      <button class="nav-link fw-semibold w-100" id="tabBtnMobil" type="button" data-gatab="mobil">
         <i class="bi bi-car-front-fill me-1"></i>Pemakaian Mobil
       </button>
     </li>
@@ -247,8 +247,8 @@
     <div class="col-6 col-lg-3"><div class="stat"><span class="si" style="background:#E6F1FC;color:var(--brand)"><i class="bi bi-folder2-open" id="sTypesIcon"></i></span><div><b id="sTypes">0</b><div class="small text-secondary" id="sTypesLbl" data-i18n="ga.typesLabel">jenis / folder</div></div></div></div>
     <div class="col-6 col-lg-3"><div class="stat"><span class="si" style="background:#E0F4FF;color:#0082CC"><i class="bi bi-stack"></i></span><div><b id="sUnits">0</b><div class="small text-secondary" data-i18n="ga.unitsLabel">total unit</div></div></div></div>
     <div class="col-12 col-lg-6">
-      <div class="d-flex flex-column flex-sm-row gap-2 h-100">
-        <div class="input-group flex-grow-1">
+      <div class="d-flex flex-wrap gap-2 h-100 align-items-stretch">
+        <div class="input-group flex-grow-1" style="min-width:200px">
           <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
           <input id="q" class="form-control" data-i18n-placeholder="ga.searchPh" placeholder="Cari jenis, nama, atau kode  ( / )" aria-label="Cari aset">
         </div>
@@ -974,10 +974,12 @@ function showDetail(a) {
         <dt class="col-5">${esc(HSI_I18N.t('ga.lblBy'))}</dt><dd class="col-7">${esc(a.createdBy)}</dd>
         ${a.updatedAt ? `<dt class="col-5">${esc(HSI_I18N.t('ga.lblUpdated'))}</dt><dd class="col-7">${esc(fmt(a.updatedAt))}</dd>` : ''}
       </dl>
-      <div class="det-qr-card">
-        <img class="det-qr" src="/api/assets/${esc(a.code)}/qr" alt="QR ${esc(a.code)}">
-        <div class="code" style="font-size:.76rem">${esc(a.code)}</div>
-        <div class="small fw-semibold text-center text-truncate" style="max-width:170px">${esc(a.name)}</div>
+      <div class="d-flex justify-content-center justify-content-md-start">
+        <div class="det-qr-card">
+          <img class="det-qr" src="/api/assets/${esc(a.code)}/qr" alt="QR ${esc(a.code)}">
+          <div class="code" style="font-size:.76rem">${esc(a.code)}</div>
+          <div class="small fw-semibold text-center text-truncate" style="max-width:170px">${esc(a.name)}</div>
+        </div>
       </div>
     </div></div>`;
   initDetailSlider($('detMedia'), photos, a.name);

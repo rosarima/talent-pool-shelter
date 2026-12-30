@@ -661,17 +661,17 @@
           <div class="col-6 col-lg-3"><div class="stat"><span class="si" style="background:#E0F4FF;color:#0082CC"><i class="bi bi-clock-history"></i></span><div><b id="vStatHist">0</b><div class="small text-secondary">histori pemakaian</div></div></div></div>
         </div>
         <div class="folder-bar mb-3">
-          <div class="d-flex flex-wrap gap-1" role="group" aria-label="Menu Pemakaian Mobil">
-            <button type="button" class="btn btn-sm btn-primary" data-vtab="kondisi"><i class="bi bi-car-front me-1"></i>Kondisi Mobil</button>
-            <button type="button" class="btn btn-sm btn-outline-primary" data-vtab="jadwal"><i class="bi bi-calendar-week me-1"></i>Jadwal Pemakaian</button>
-            <button type="button" class="btn btn-sm btn-outline-primary" data-vtab="pemakaian"><i class="bi bi-camera me-1"></i>Sebelum / Sesudah Pakai</button>
-            <button type="button" class="btn btn-sm btn-outline-primary" data-vtab="histori"><i class="bi bi-clock-history me-1"></i>Histori Pemakaian</button>
+          <div class="d-flex flex-wrap gap-1 w-100 w-lg-auto" role="group" aria-label="Menu Pemakaian Mobil">
+            <button type="button" class="btn btn-sm btn-primary flex-fill flex-sm-grow-0" data-vtab="kondisi"><i class="bi bi-car-front me-1"></i>Kondisi Mobil</button>
+            <button type="button" class="btn btn-sm btn-outline-primary flex-fill flex-sm-grow-0" data-vtab="jadwal"><i class="bi bi-calendar-week me-1"></i>Jadwal Pemakaian</button>
+            <button type="button" class="btn btn-sm btn-outline-primary flex-fill flex-sm-grow-0" data-vtab="pemakaian"><i class="bi bi-camera me-1"></i>Sebelum / Sesudah Pakai</button>
+            <button type="button" class="btn btn-sm btn-outline-primary flex-fill flex-sm-grow-0" data-vtab="histori"><i class="bi bi-clock-history me-1"></i>Histori Pemakaian</button>
           </div>
           <div class="d-flex flex-wrap gap-2 align-items-center w-100 w-lg-auto">
             <input id="vehSearch" class="form-control form-control-sm" style="min-width:170px;flex:1 1 200px" placeholder="Cari mobil, nama, keterangan...">
-            <button type="button" class="btn btn-outline-primary btn-sm" id="btnAddVehUnit"><i class="bi bi-plus-lg me-1"></i>Tambah Mobil</button>
-            <button type="button" class="btn btn-outline-primary btn-sm" id="btnAddVehBook"><i class="bi bi-calendar-plus me-1"></i>Buat Jadwal</button>
-            <button type="button" class="btn btn-primary btn-sm fw-semibold" id="btnStartVehUse"><i class="bi bi-play-fill me-1"></i>Mulai Pakai</button>
+            <button type="button" class="btn btn-outline-primary btn-sm flex-fill flex-sm-grow-0" id="btnAddVehUnit"><i class="bi bi-plus-lg me-1"></i>Tambah Mobil</button>
+            <button type="button" class="btn btn-outline-primary btn-sm flex-fill flex-sm-grow-0" id="btnAddVehBook"><i class="bi bi-calendar-plus me-1"></i>Buat Jadwal</button>
+            <button type="button" class="btn btn-primary btn-sm fw-semibold flex-fill flex-sm-grow-0" id="btnStartVehUse"><i class="bi bi-play-fill me-1"></i>Mulai Pakai</button>
           </div>
         </div>
         <div id="vehSubBody"></div>

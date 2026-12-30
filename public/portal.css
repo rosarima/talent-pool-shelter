@@ -88,7 +88,10 @@ body>main{flex:1 0 auto;width:100%}
 .input-group>:not(:first-child){border-top-left-radius:0;border-bottom-left-radius:0}
 .form-control:focus,.form-select:focus{border-color:#0066CC;box-shadow:0 0 0 .24rem rgba(0,102,204,.16)}
 .filter-select{width:100%}
-@media (min-width:576px){.filter-select{width:auto;min-width:168px}}
+@media (min-width:576px){.filter-select{width:auto;min-width:150px;flex:0 1 auto}}
+@media (min-width:768px){.w-md-auto{width:auto!important}}
+@media (min-width:992px){.w-lg-auto{width:auto!important}}
+.table-responsive{-webkit-overflow-scrolling:touch}
 
 /* Modal premium */
 .modal-content{
@@ -160,16 +163,25 @@ body>main{flex:1 0 auto;width:100%}
 .shake{animation:shake .4s}
 
 @media (max-width:576px){
-  .modal-body,.modal-header,.modal-footer{padding-left:1rem;padding-right:1rem}
-  .modal-footer{gap:.45rem}
-  .app-nav{min-height:54px}
+  .modal-dialog{margin:.5rem}
+  .modal-body,.modal-header,.modal-footer{padding-left:.95rem;padding-right:.95rem}
+  .modal-footer{gap:.45rem;flex-wrap:wrap}
+  .app-nav{min-height:54px;gap:.4rem .5rem}
+  .app-nav .navbar-brand{font-size:.84rem;gap:.45rem!important}
+  .app-nav-tools{gap:.35rem;max-width:100%;justify-content:flex-end}
   .nav-logo-pill{height:28px;padding:2px 6px}
   .user-pill{padding:.24rem .62rem;font-size:.78rem;max-width:130px}
   .toast-container{left:12px!important;right:12px!important;bottom:76px!important;width:auto}
   .toast-container .toast{width:100%}
+  .head{border-radius:18px;padding:1.05rem 1rem}
+  .head .h3{font-size:1.22rem}
   .stat{padding:.85rem .9rem;gap:.65rem;border-radius:15px}
   .stat .si{width:38px;height:38px;border-radius:11px;font-size:1.1rem}
   .stat b{font-size:1.35rem}
+}
+@media (max-width:420px){
+  .app-nav .navbar-brand{width:100%;justify-content:space-between}
+  .app-nav-tools{width:100%;justify-content:flex-start}
 }
 .pagination{flex-wrap:wrap;gap:2px}
 

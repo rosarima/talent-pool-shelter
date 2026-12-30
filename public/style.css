@@ -4,6 +4,10 @@ html {
   overflow-x: clip;
 }
 
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
 body {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   background-color: #f2f6fc;
@@ -211,6 +215,18 @@ button, a {
   background-color: #08142c !important;
   border-color: rgba(56, 189, 248, 0.28) !important;
   color: #e8f1fc !important;
+}
+
+@media (max-width: 640px) {
+  .stat-card {
+    padding: 0.95rem 1rem !important;
+    border-radius: 1rem !important;
+  }
+  .stat-card .stat-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.05rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

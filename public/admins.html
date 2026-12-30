@@ -40,7 +40,7 @@
   .table thead th{background:#F5F9FF;color:#4B6488;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line)}
   .table tbody tr{transition:background-color .16s ease}
   .table tbody tr:hover{background-color:#EFF6FF}
-  .uname{font-family:'IBM Plex Mono',monospace;font-size:.85rem;background:#EDF4FC;border:1px solid var(--line);padding:.16rem .55rem;border-radius:7px;display:inline-block}
+  .uname{font-family:'IBM Plex Mono',monospace;font-size:.85rem;background:#EDF4FC;border:1px solid var(--line);padding:.16rem .55rem;border-radius:7px;display:inline-block;max-width:100%;word-break:break-all}
   .adm-mcard{
     background:#fff;border:1px solid var(--line);border-radius:18px;padding:1rem;
     box-shadow:var(--shadow-sm);transition:transform .22s var(--ease),box-shadow .24s var(--ease);
@@ -75,8 +75,8 @@
       <h1 class="h3 fw-bold mb-1" data-i18n="adm.headTitle">Kelola Admin Login</h1>
       <p class="mb-0 opacity-75" data-i18n="adm.headSub">Tambahkan, ubah, atau hapus akun yang dapat masuk ke sistem PT SHELTER INDONESIA.</p>
     </div>
-    <div class="d-flex gap-2">
-      <button class="btn btn-banner-cta fw-semibold d-none" id="btnAdd"><i class="bi bi-person-plus-fill me-1"></i><span data-i18n="adm.addBtn">Tambah Akun</span></button>
+    <div class="d-flex flex-wrap gap-2 w-100 w-sm-auto">
+      <button class="btn btn-banner-cta fw-semibold d-none flex-fill flex-sm-grow-0" id="btnAdd"><i class="bi bi-person-plus-fill me-1"></i><span data-i18n="adm.addBtn">Tambah Akun</span></button>
     </div>
   </section>
 

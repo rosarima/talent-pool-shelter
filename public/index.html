@@ -38,7 +38,7 @@
         </div>
 
         <!-- Integrated Email & Action Buttons -->
-        <div class="flex flex-wrap items-center justify-end gap-2 ml-auto max-w-full">
+        <div class="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto sm:ml-auto max-w-full">
           <div data-hsi-theme-mount></div>
           <div data-hsi-lang-mount></div>
           <!-- Integrated Email Badge -->
@@ -49,7 +49,7 @@
           </div>
 
           <!-- Sync Email Button -->
-          <button id="btnSyncEmail" onclick="syncEmail()" class="inline-flex items-center gap-2 bg-[#0066CC] hover:bg-[#044494] text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition-all shadow-sm shadow-blue-600/30 active:scale-95 whitespace-nowrap">
+          <button id="btnSyncEmail" onclick="syncEmail()" class="inline-flex items-center justify-center gap-2 bg-[#0066CC] hover:bg-[#044494] text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition-all shadow-sm shadow-blue-600/30 active:scale-95 whitespace-nowrap">
             <i class="fa-solid fa-rotate" id="syncIcon"></i>
             <span data-i18n="rec.syncBtn">Tarik Email Baru</span>
           </button>
@@ -81,13 +81,13 @@
           </p>
         </div>
         <div class="flex flex-wrap gap-2 w-full lg:w-auto">
-          <button onclick="openQualificationsModal()" class="text-xs bg-white/15 hover:bg-white/25 text-white border border-white/30 px-3.5 py-2 rounded-lg font-medium transition-colors whitespace-nowrap">
+          <button onclick="openQualificationsModal()" class="flex-1 sm:flex-initial text-xs bg-white/15 hover:bg-white/25 text-white border border-white/30 px-3.5 py-2 rounded-lg font-medium transition-colors whitespace-nowrap text-center">
             <i class="fa-solid fa-list-check mr-1.5"></i> <span data-i18n="rec.hrdSpecsBtn">Kualifikasi HRD (42)</span>
           </button>
-          <button id="btnReanalyzeAll" onclick="reanalyzeAllApplicants()" class="text-xs bg-white/15 hover:bg-white/25 text-white border border-white/30 px-3.5 py-2 rounded-lg font-medium transition-colors whitespace-nowrap">
+          <button id="btnReanalyzeAll" onclick="reanalyzeAllApplicants()" class="flex-1 sm:flex-initial text-xs bg-white/15 hover:bg-white/25 text-white border border-white/30 px-3.5 py-2 rounded-lg font-medium transition-colors whitespace-nowrap text-center">
             <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> <span data-i18n="rec.reanalyzeAllBtn">Cocokkan Ulang AI</span>
           </button>
-          <button onclick="resetData()" class="text-xs bg-white/15 hover:bg-white/25 text-white border border-white/30 px-3.5 py-2 rounded-lg font-medium transition-colors whitespace-nowrap">
+          <button onclick="resetData()" class="flex-1 sm:flex-initial text-xs bg-white/15 hover:bg-white/25 text-white border border-white/30 px-3.5 py-2 rounded-lg font-medium transition-colors whitespace-nowrap text-center">
             <i class="fa-solid fa-arrow-rotate-left mr-1.5"></i> <span data-i18n="rec.resetSample">Reset Sample Data</span>
           </button>
         </div>
@@ -217,7 +217,7 @@
 
       <!-- Table Section -->
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs text-slate-600">
+        <table class="w-full min-w-[820px] text-left text-xs text-slate-600">
           <thead class="bg-slate-100/75 text-slate-700 uppercase font-semibold tracking-wider text-[11px] border-b border-slate-200">
             <tr>
               <th class="py-3.5 px-4 whitespace-nowrap" data-i18n="rec.thCandidate">Kandidat / Pelamar</th>
