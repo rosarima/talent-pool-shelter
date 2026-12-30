@@ -13,6 +13,8 @@
     var root = document.documentElement;
     root.setAttribute('data-theme', theme);
     root.setAttribute('data-bs-theme', theme);
+    root.style.backgroundColor = theme === 'dark' ? '#061024' : '#F2F6FC';
+    root.style.colorScheme = theme;
   }
 
   // Apply immediately in <head> to prevent light/dark flash
@@ -60,7 +62,11 @@
         btn.onclick = function () { setTheme(getTheme() === 'dark' ? 'light' : 'dark'); };
         mount.appendChild(btn);
       }
-      btn.innerHTML = icon + '<span>' + text + '</span>';
+      var nextHtml = icon + '<span>' + text + '</span>';
+      if (btn.dataset.hsiState !== nextHtml) {
+        btn.dataset.hsiState = nextHtml;
+        btn.innerHTML = nextHtml;
+      }
       btn.title = text;
       btn.setAttribute('aria-label', text);
     });

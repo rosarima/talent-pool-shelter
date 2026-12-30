@@ -24,7 +24,7 @@
     st.id = 'hsi-dock-css';
     st.textContent = [
       '[data-hsi-dock]{position:fixed;right:16px;bottom:16px;z-index:2147483000;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;padding:7px;',
-      'background:rgba(255,255,255,.92);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);',
+      'background:rgba(255,255,255,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);',
       'border:1px solid rgba(0,102,204,.18);border-radius:999px;box-shadow:0 14px 34px -6px rgba(4,30,99,.28);max-width:calc(100vw - 24px);transition:box-shadow .25s}',
       '[data-hsi-dock]:hover{box-shadow:0 18px 40px -6px rgba(4,30,99,.36)}',
       '[data-hsi-dock] [data-hsi]{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;font-size:12px;font-weight:600;',
@@ -80,7 +80,12 @@
       d.appendChild(a);
     });
 
-    fetch('/api/auth/me').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    var authPromise = window.__hsiAuthPromise || (window.__hsiAuthPromise = fetch('/api/auth/me', {
+      cache: 'no-store',
+      credentials: 'same-origin'
+    }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }));
+
+    Promise.resolve(authPromise).then(function (j) {
       var role = j && j.user && String(j.user.role || '').toLowerCase();
       var canDirect = j && (j.canAccessDirect !== undefined ? !!j.canAccessDirect : (role === 'operasional' || role === 'admin'));
       if (canDirect) {

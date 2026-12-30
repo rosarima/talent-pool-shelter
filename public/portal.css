@@ -14,6 +14,8 @@
 
 html{scroll-behavior:smooth;overflow-x:clip}
 body{
+  display:flex;
+  flex-direction:column;
   background:
     radial-gradient(900px 420px at 10% -10%, rgba(0,157,240,.10), transparent 60%),
     radial-gradient(760px 380px at 95% 0%, rgba(0,102,204,.08), transparent 55%),
@@ -22,6 +24,8 @@ body{
   overflow-x:clip;
   -webkit-font-smoothing:antialiased;
 }
+body>nav,body>header{flex-shrink:0}
+body>main{flex:1 0 auto;width:100%}
 
 /* Custom scrollbar */
 ::-webkit-scrollbar{width:7px;height:7px}
@@ -107,9 +111,9 @@ body{
 
 /* Sticky glass navbar */
 .app-nav{
-  background:rgba(255,255,255,.86);
-  backdrop-filter:blur(14px) saturate(160%);
-  -webkit-backdrop-filter:blur(14px) saturate(160%);
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
   border-bottom:1px solid var(--line);
   position:sticky;top:0;z-index:20;
   min-height:60px;
@@ -120,7 +124,10 @@ body{
 }
 .app-nav .navbar-brand{min-width:0;max-width:100%;font-size:clamp(.86rem,2.6vw,1rem)}
 .app-nav .navbar-brand>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.app-nav-tools{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-left:auto}
+.app-nav-tools{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-left:auto;min-height:32px}
+.app-nav-tools>[data-hsi-storage-mount],
+.app-nav-tools>[data-hsi-theme-mount],
+.app-nav-tools>[data-hsi-lang-mount]{display:inline-flex;align-items:center;min-height:28px}
 .user-pill{
   display:inline-flex;align-items:center;gap:.4rem;
   background:#EDF4FC;border:1px solid var(--line);border-radius:999px;
@@ -146,10 +153,10 @@ body{
 @keyframes float{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-12px) rotate(var(--r,0deg))}}
 @keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(50px,-40px) scale(1.18)}}
 @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes heroRise{from{opacity:0;transform:translateY(40px) skewY(3deg)}to{opacity:1;transform:translateY(0) skewY(0)}}
+@keyframes rise{from{opacity:.01;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes heroRise{from{opacity:.01;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:.4}50%{transform:scale(1.5);opacity:1}}
-.rise{animation:rise .55s var(--ease) both;animation-delay:calc(var(--i,0)*85ms)}
+.rise{animation:rise .24s var(--ease) both;animation-delay:calc(var(--i,0)*30ms)}
 .shake{animation:shake .4s}
 
 @media (max-width:576px){

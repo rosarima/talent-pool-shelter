@@ -11,13 +11,16 @@
 <link rel="stylesheet" href="/portal.css">
 <script src="/theme.js"></script>
 <style>
-  .hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(175deg,#00A3F5 0%,#0066CC 48%,#041E63 100%)}
-  .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 14s ease-in-out infinite}
-  .b1{width:420px;height:420px;background:#38D2FF;opacity:.45;top:-120px;left:-80px}
-  .b2{width:360px;height:360px;background:#00B4FF;opacity:.34;bottom:-140px;right:-60px;animation-delay:-6s}
-  .b3{width:300px;height:300px;background:#073694;opacity:.42;top:40%;left:45%;animation-delay:-10s}
-  .grid-bg{position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.14) 1px,transparent 0) 0 0/24px 24px}
-  .hero>*:not(.blob):not(.grid-bg){position:relative;z-index:1}
+  .hero{
+    position:relative;overflow:hidden;color:#fff;
+    background:
+      radial-gradient(460px 360px at 14% 12%, rgba(56,210,255,.32), transparent 70%),
+      radial-gradient(400px 320px at 88% 84%, rgba(0,180,255,.26), transparent 70%),
+      radial-gradient(320px 280px at 52% 48%, rgba(7,54,148,.34), transparent 72%),
+      linear-gradient(175deg,#00A3F5 0%,#0066CC 48%,#041E63 100%);
+  }
+  .grid-bg{position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.14) 1px,transparent 0) 0 0/24px 24px;pointer-events:none}
+  .hero>*:not(.grid-bg){position:relative;z-index:1}
 
   /* Hero Center Text */
   .hero-center{text-align:center;width:100%}
@@ -86,7 +89,7 @@
 <main class="container-fluid p-0">
 <div class="row g-0 min-vh-100">
   <section class="col-lg-7 hero d-none d-lg-flex flex-column align-items-center justify-content-center p-5">
-    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid-bg"></div>
+    <div class="grid-bg"></div>
 
     <div class="hero-center" aria-hidden="false">
       <div class="hero-title-wrap">
@@ -140,6 +143,7 @@
 </main>
 <script src="/i18n.js"></script>
 <script>
+if (window.HSI_I18N) HSI_I18N.applyDom();
 const $ = (id) => document.getElementById(id);
 if ($('loginYear')) $('loginYear').textContent = new Date().getFullYear();
 
@@ -172,7 +176,7 @@ $('f').addEventListener('submit', async (e) => {
   const m = $('m'); m.classList.add('d-none');
   $('b').disabled = true; $('sp').classList.remove('d-none');
   try {
-    const r = await fetch('/api/auth/login', { method: 'POST', headers: {'Content-Type': 'application/json'},
+    const r = await fetch('/api/auth/login', { method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({ username: $('u').value.trim(), password: $('p').value }) });
     const j = await r.json();
     if (j.success) { $('b').innerHTML = '<i class="bi bi-check2-circle me-2"></i>' + HSI_I18N.t('login.success'); return location.href = '/'; }

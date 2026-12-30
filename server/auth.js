@@ -78,32 +78,55 @@ router.post('/login', async (req, res) => {
 
 router.post('/logout', (req, res) => {
   req.session.destroy(() => {
-    res.clearCookie('connect.sid');
     res.json({ success: true });
   });
 });
 
+const DIRECT_ALLOWED_ROLES = ['operasional', 'admin'];
+
+function canRoleAccessDirect(role) {
+  return DIRECT_ALLOWED_ROLES.includes(String(role || '').toLowerCase());
+}
+
+/**
+ * Refresh the authenticated session user from storage without repeating lookups.
+ * Falls back to the signed session payload only if storage fails transiently.
+ */
+async function resolveSessionUser(req) {
+  if (!req.session || !req.session.user) return { ok: false, reason: 'unauthenticated' };
+  const sessionUser = req.session.user;
+  if (sessionUser.id && sessionUser.id !== 'env-admin') {
+    try {
+      const fresh = await users.findById(sessionUser.id);
+      if (!fresh) {
+        return { ok: false, reason: 'deleted' };
+      }
+      const sanitized = users.sanitizeUser(fresh);
+      req.session.user = sanitized;
+      return { ok: true, user: sanitized, canAccessDirect: canRoleAccessDirect(sanitized.role) };
+    } catch (err) {
+      console.warn('⚠️  Gagal menyegarkan profil user sesi, memakai data sesi sementara:', err.message);
+    }
+  }
+  return { ok: true, user: sessionUser, canAccessDirect: canRoleAccessDirect(sessionUser.role) };
+}
+
 router.get('/me', async (req, res) => {
   try {
-    if (!req.session.user) return res.status(401).json({ success: false });
-    if (req.session.user.id && req.session.user.id !== 'env-admin') {
-      const fresh = await users.findById(req.session.user.id);
-      if (!fresh) {
+    const resolved = await resolveSessionUser(req);
+    if (!resolved.ok) {
+      if (resolved.reason === 'deleted') {
         return req.session.destroy(() => {
-          res.clearCookie('connect.sid');
           res.status(401).json({ success: false });
         });
       }
-      req.session.user = users.sanitizeUser(fresh);
+      return res.status(401).json({ success: false });
     }
-    const canAccessDirect = await hasDirectAccess(req.session.user);
-    res.json({ success: true, user: req.session.user, canAccessDirect });
+    res.json({ success: true, user: resolved.user, canAccessDirect: resolved.canAccessDirect });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
-
-const DIRECT_ALLOWED_ROLES = ['operasional', 'admin'];
 
 async function getEffectiveRole(sessionUser) {
   if (!sessionUser) return null;
@@ -121,6 +144,7 @@ async function hasDirectAccess(sessionUser) {
 // Untuk halaman HTML: belum login -> redirect ke /login
 function requireAuthPage(req, res, next) {
   if (req.session && req.session.user) return next();
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
   res.redirect('/login');
 }
 
@@ -182,5 +206,6 @@ module.exports = {
   requireDirectAccessPage,
   requireDirectAccessApi,
   hasDirectAccess,
-  getEffectiveRole
+  getEffectiveRole,
+  resolveSessionUser
 };

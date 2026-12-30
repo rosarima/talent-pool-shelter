@@ -706,13 +706,13 @@ function toast(msg, type = 'success') {
   new bootstrap.Toast(el, { delay: 3200 }).show();
 }
 
-fetch('/api/auth/me', { cache: 'no-store' })
+window.__hsiAuthPromise = fetch('/api/auth/me', { cache: 'no-store', credentials: 'same-origin' })
   .then(r => {
     if (r.status === 401) { location.href = '/login'; return null; }
     return r.ok ? r.json() : null;
   })
-  .then(j => { if (j && j.user) $('who').textContent = j.user.username; })
-  .catch(() => {});
+  .then(j => { if (j && j.user) $('who').textContent = j.user.username; return j; })
+  .catch(() => null);
 
 function displayDept(e) {
   return String((e && (e.departemen || e.jabatan)) || '').trim();

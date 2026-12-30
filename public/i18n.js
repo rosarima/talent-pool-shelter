@@ -751,6 +751,10 @@
     renderSwitches: renderSwitches
   };
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyDom);
-  else applyDom();
+  if (document.readyState === 'loading') {
+    if (document.body) applyDom();
+    document.addEventListener('DOMContentLoaded', applyDom);
+  } else {
+    applyDom();
+  }
 })();

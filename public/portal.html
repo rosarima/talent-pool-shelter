@@ -14,20 +14,20 @@
   .welcome{
     position:relative;overflow:hidden;color:#fff;border-radius:24px;
     padding:clamp(1.5rem,3.5vw,2.4rem) clamp(1.35rem,3.5vw,2.4rem) 6rem;
-    background:linear-gradient(135deg,#041E63 0%,#0058BD 52%,#009DF0 100%);
+    background:
+      radial-gradient(420px 260px at 92% -10%, rgba(56,210,255,.36), transparent 70%),
+      radial-gradient(320px 220px at 40% 115%, rgba(0,82,204,.42), transparent 70%),
+      linear-gradient(135deg,#041E63 0%,#0058BD 52%,#009DF0 100%);
     box-shadow:0 22px 44px -16px rgba(4,30,99,.45);
     border:1px solid rgba(255,255,255,.16);
   }
-  .welcome .blob{position:absolute;border-radius:50%;filter:blur(60px);animation:drift 14s ease-in-out infinite}
-  .welcome .w1{width:320px;height:320px;background:#38D2FF;right:-60px;top:-100px;opacity:.55}
-  .welcome .w2{width:240px;height:240px;background:#0052CC;left:35%;bottom:-130px;opacity:.45;animation-delay:-7s}
-  .welcome .grid-bg{position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.14) 1px,transparent 0) 0 0/22px 22px}
-  .welcome>*:not(.blob):not(.grid-bg){position:relative;z-index:1}
+  .welcome .grid-bg{position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.14) 1px,transparent 0) 0 0/22px 22px;pointer-events:none}
+  .welcome>*:not(.grid-bg){position:relative;z-index:1}
   .clock-box{
-    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
-    backdrop-filter:blur(8px);border-radius:16px;padding:.75rem 1rem;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);
+    border-radius:16px;padding:.75rem 1rem;
   }
-  .clock{font-family:'IBM Plex Mono',monospace;font-size:clamp(1.35rem,2.8vw,1.85rem);font-weight:600;line-height:1}
+  .clock{font-family:'IBM Plex Mono',monospace;font-size:clamp(1.35rem,2.8vw,1.85rem);font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
   .choices{margin-top:-4.2rem;position:relative;z-index:2}
   .choice{
     display:flex;flex-direction:column;height:100%;background:#fff;
@@ -49,7 +49,7 @@
     display:inline-flex;align-items:center;gap:.35rem;font-size:.72rem;font-weight:700;
     padding:.22rem .6rem;border-radius:999px;background:#FEE2E2;color:#B91C1C;border:1px solid #FCA5A5;
   }
-  .num{font-size:2.2rem;font-weight:700;line-height:1;letter-spacing:-.02em}
+  .num{font-size:2.2rem;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .go{
     width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
     background:#E6F1FC;color:#0066CC;transition:transform .25s var(--ease),background-color .2s,color .2s;
@@ -93,7 +93,7 @@
 
 <main class="container py-3 py-sm-4 pb-5 mb-4" style="max-width:1080px">
   <section class="welcome">
-    <div class="blob w1"></div><div class="blob w2"></div><div class="grid-bg"></div>
+    <div class="grid-bg"></div>
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
       <div>
         <p class="mb-1 opacity-75 small" id="date"></p>
@@ -157,6 +157,7 @@
 
 <script src="/i18n.js"></script>
 <script>
+if (window.HSI_I18N) HSI_I18N.applyDom();
 const $ = (id) => document.getElementById(id);
 
 // sapaan + jam
@@ -175,12 +176,23 @@ setInterval(() => {
 }, 1000);
 
 function countUp(el, to) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || to < 2) return el.textContent = to;
+  if (!el) return;
+  const target = Number(to);
+  if (!Number.isFinite(target)) {
+    el.textContent = '–';
+    return;
+  }
+  if (el._rafId) cancelAnimationFrame(el._rafId);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || target < 2) {
+    el.textContent = String(target);
+    return;
+  }
   const t0 = performance.now();
   (function step(t) {
-    const p = Math.min((t - t0) / 700, 1);
-    el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
-    if (p < 1) requestAnimationFrame(step);
+    const p = Math.min((t - t0) / 450, 1);
+    el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+    if (p < 1) el._rafId = requestAnimationFrame(step);
+    else el._rafId = 0;
   })(t0);
 }
 
@@ -195,47 +207,98 @@ function fetchJsonNoStore(url, retries = 2) {
       return r.json();
     })
     .catch((err) => {
-      if (err && err.status === 401) throw err;
+      if (err && (err.status === 401 || err.status === 403)) throw err;
       if (retries > 0) {
-        return new Promise(res => setTimeout(res, 350)).then(() => fetchJsonNoStore(url, retries - 1));
+        return new Promise(res => setTimeout(res, 400)).then(() => fetchJsonNoStore(url, retries - 1));
       }
       throw err;
     });
 }
 
-fetchJsonNoStore('/api/auth/me', 2)
-  .then(j => {
-    $('who').textContent = j.user.username;
-    $('who2').textContent = j.user.fullName || j.user.username;
-    const role = String((j.user && j.user.role) || '').toLowerCase();
-    const canDirect = j.canAccessDirect !== undefined ? !!j.canAccessDirect : (role === 'operasional' || role === 'admin');
-    if (canDirect) {
-      fetchJsonNoStore('/api/direct-employees', 2).then(d => {
-        countUp($('nDir'), (d.data || []).length);
-      }).catch(() => { $('nDir').textContent = '–'; });
-    } else {
-      $('cardDir').classList.add('locked');
-      $('dirLockBadge').classList.remove('d-none');
-      $('nDir').innerHTML = '<i class="bi bi-lock-fill fs-3 text-danger"></i>';
-      $('dirGo').innerHTML = '<i class="bi bi-lock"></i>';
-    }
+function applyUserSession(j) {
+  if (!j || !j.user) return false;
+  $('who').textContent = j.user.username;
+  $('who2').textContent = j.user.fullName || j.user.username;
+  const role = String((j.user && j.user.role) || '').toLowerCase();
+  const canDirect = j.canAccessDirect !== undefined ? !!j.canAccessDirect : (role === 'operasional' || role === 'admin');
+  if (!canDirect) {
+    $('cardDir').classList.add('locked');
+    $('dirLockBadge').classList.remove('d-none');
+    $('nDir').innerHTML = '<i class="bi bi-lock-fill fs-3 text-danger"></i>';
+    $('dirGo').innerHTML = '<i class="bi bi-lock"></i>';
+  }
+  return canDirect;
+}
 
+function loadIndividualCounts(canDirect, existingCounts) {
+  const counts = existingCounts || {};
+
+  if (canDirect) {
+    if (typeof counts.directEmployees === 'number') {
+      countUp($('nDir'), counts.directEmployees);
+    } else {
+      fetchJsonNoStore('/api/direct-employees', 2).then(d => {
+        const val = d.stats && typeof d.stats.total === 'number' ? d.stats.total : (d.data || []).length;
+        countUp($('nDir'), val);
+      }).catch(() => { $('nDir').textContent = '–'; });
+    }
+  }
+
+  if (typeof counts.admins === 'number') {
+    countUp($('nAdm'), counts.admins);
+  } else {
     fetchJsonNoStore('/api/admins', 2).then(adm => {
       countUp($('nAdm'), (adm.data || []).length);
     }).catch(() => { $('nAdm').textContent = '–'; });
+  }
 
+  if (typeof counts.assets === 'number') {
+    countUp($('nAst'), counts.assets);
+  } else {
     fetchJsonNoStore('/api/assets', 2).then(ast => {
       countUp($('nAst'), (ast.data || []).length);
     }).catch(() => { $('nAst').textContent = '–'; });
+  }
 
+  if (typeof counts.applicants === 'number') {
+    countUp($('nApp'), counts.applicants);
+  } else {
     fetchJsonNoStore('/api/applicants', 2).then(appData => {
       countUp($('nApp'), appData.stats && typeof appData.stats.total === 'number' ? appData.stats.total : (appData.data || []).length);
     }).catch(() => { $('nApp').textContent = '–'; });
-  })
-  .catch((err) => {
-    if (err && err.status === 401) location.href = '/login';
-  });
+  }
+}
 
+function loadPortal() {
+  const p = fetchJsonNoStore('/api/portal/summary', 3)
+    .then(summary => {
+      const canDirect = applyUserSession(summary);
+      loadIndividualCounts(canDirect, summary.counts || {});
+      return summary;
+    })
+    .catch((err) => {
+      if (err && err.status === 401) {
+        location.href = '/login';
+        return null;
+      }
+      // Fallback ke /api/auth/me + endpoint masing-masing jika summary gagal sementara
+      return fetchJsonNoStore('/api/auth/me', 2)
+        .then(me => {
+          const canDirect = applyUserSession(me);
+          loadIndividualCounts(canDirect, {});
+          return me;
+        })
+        .catch((err2) => {
+          if (err2 && err2.status === 401) location.href = '/login';
+          return null;
+        });
+    });
+
+  // Bagikan promise sesi ke nav-dock.js agar tidak memanggil /api/auth/me dua kali
+  window.__hsiAuthPromise = p;
+}
+
+loadPortal();
 window.addEventListener('hsi:langchange', updateClockAndGreeting);
 
 </script>

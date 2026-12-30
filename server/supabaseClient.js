@@ -23,11 +23,21 @@ async function resilientFetch(url, options = {}) {
   const method = String((options && options.method) || 'GET').toUpperCase();
   const canRetry = method === 'GET' || method === 'HEAD';
   const maxAttempts = canRetry ? 3 : 1;
+  const timeoutMs = 12000;
 
   let lastErr;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const parentSignal = options && options.signal;
+    const onParentAbort = () => controller.abort();
+    if (parentSignal) {
+      if (parentSignal.aborted) controller.abort();
+      else parentSignal.addEventListener('abort', onParentAbort, { once: true });
+    }
+
     try {
-      const res = await fetch(url, options);
+      const res = await fetch(url, { ...options, signal: controller.signal });
       if (canRetry && res.status >= 502 && res.status <= 504 && attempt < maxAttempts) {
         await new Promise(r => setTimeout(r, 200 * attempt));
         continue;
@@ -35,8 +45,11 @@ async function resilientFetch(url, options = {}) {
       return res;
     } catch (err) {
       lastErr = err;
-      if (!canRetry || attempt >= maxAttempts) throw err;
+      if (!canRetry || (parentSignal && parentSignal.aborted) || attempt >= maxAttempts) throw err;
       await new Promise(r => setTimeout(r, 200 * attempt));
+    } finally {
+      clearTimeout(timer);
+      if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
     }
   }
   throw lastErr;

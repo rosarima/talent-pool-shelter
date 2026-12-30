@@ -27,9 +27,8 @@
       '.hsi-st-dot{width:8px;height:8px;border-radius:50%;flex:none;background:#10B981}',
       '.hsi-st-pill.is-warning{background:#FEF3C7;border-color:#F59E0B;color:#92400E}',
       '.hsi-st-pill.is-warning .hsi-st-dot{background:#F59E0B}',
-      '.hsi-st-pill.is-full{background:#FEE2E2;border-color:#EF4444;color:#991B1B;animation:hsiStPulse 1.6s ease-in-out infinite}',
+      '.hsi-st-pill.is-full{background:#FEE2E2;border-color:#EF4444;color:#991B1B;box-shadow:0 0 0 2px rgba(220,38,38,.18)}',
       '.hsi-st-pill.is-full .hsi-st-dot{background:#DC2626}',
-      '@keyframes hsiStPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.38)}50%{box-shadow:0 0 0 6px rgba(220,38,38,0)}}',
       '[data-theme="dark"] .hsi-st-pill{background:#11264D;border-color:rgba(56,189,248,.32);color:#E8F1FC}',
       '[data-theme="dark"] .hsi-st-pill.is-warning{background:rgba(245,158,11,.2);border-color:rgba(252,211,77,.45);color:#FCD34D}',
       '[data-theme="dark"] .hsi-st-pill.is-full{background:rgba(220,38,38,.25);border-color:rgba(248,113,113,.55);color:#FCA5A5}',
@@ -241,12 +240,16 @@
       : data.isWarning
         ? 'Hampir Penuh (' + st.effectivePercent + '%)'
         : 'Storage ' + st.effectivePercent + '%';
-    btn.innerHTML = '<span class="hsi-st-dot"></span><span>' + esc(label) + '</span>' +
+    var nextHtml = '<span class="hsi-st-dot"></span><span>' + esc(label) + '</span>' +
       '<span class="hsi-st-txt-extra" style="opacity:.75">· RAM ' + esc(mem.usedPercent) + '%</span>';
+    if (btn.dataset.lastHtml !== nextHtml) {
+      btn.dataset.lastHtml = nextHtml;
+      btn.innerHTML = nextHtml;
+    }
   }
 
   function refresh() {
-    return fetch('/api/system/storage-status')
+    return fetch('/api/system/storage-status', { cache: 'no-store', credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j || !j.success || !j.data) return null;
@@ -268,7 +271,9 @@
   function init() {
     ensureStyles();
     refresh();
-    setInterval(refresh, POLL_MS);
+    setInterval(function () {
+      if (!document.hidden) refresh();
+    }, POLL_MS);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

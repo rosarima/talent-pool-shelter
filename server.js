@@ -18,18 +18,36 @@ const {
   deleteCustomQualification,
   formatQualificationSummary
 } = require('./server/qualifications');
-const { extractTextFromBuffer } = require('./server/pdfExtractor');
-const { syncEmailsFromGmail, formatDateIndo } = require('./server/emailService');
+const { extractTextFromBuffer } = (() => {
+  return {
+    extractTextFromBuffer: (...args) => require('./server/pdfExtractor').extractTextFromBuffer(...args)
+  };
+})();
+function formatDateIndo(dateObj) {
+  try {
+    const d = new Date(dateObj);
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = months[d.getMonth()];
+    const year = d.getFullYear();
+    const hours = String(d.getHours()).padStart(2, '0');
+    const minutes = String(d.getMinutes()).padStart(2, '0');
+    return `${day} ${month} ${year}, ${hours}:${minutes} WIB`;
+  } catch {
+    return String(dateObj);
+  }
+}
 const crypto = require('crypto');
 const fs = require('fs');
 const { createServerlessSession } = require('./server/sessionMiddleware');
-const { router: authRouter, requireAuthPage, requireAuthApi, requireDirectAccessPage, requireDirectAccessApi } = require('./server/auth');
+const { router: authRouter, requireAuthPage, requireAuthApi, requireDirectAccessPage, requireDirectAccessApi, resolveSessionUser } = require('./server/auth');
 const assetsRouter = require('./server/assets');
 const vehiclesRouter = require('./server/vehicles');
 const adminsRouter = require('./server/admins');
 const directEmployeesRouter = require('./server/directEmployees');
 const { router: systemStatusRouter } = require('./server/systemStatus');
-const { isSupabaseEnabled, ensureStorageBucket } = require('./server/supabaseClient');
+const { isSupabaseEnabled, getSupabase, ensureStorageBucket } = require('./server/supabaseClient');
+const usersStore = require('./server/users');
 const { ALLOWED_FOLDERS, readUploadedFileBuffer, getMimeTypeFromFilename } = require('./server/fileStorage');
 
 const app = express();
@@ -57,7 +75,16 @@ app.use((req, res, next) => {
 });
 
 // Serve frontend static files (index:false -> "/" ditangani route di bawah)
-app.use(express.static(path.join(__dirname, 'public'), { index: false }));
+app.use(express.static(path.join(__dirname, 'public'), {
+  index: false,
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    } else {
+      res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=3600');
+    }
+  }
+}));
 app.use('/vendor/pdfjs', express.static(path.join(__dirname, 'node_modules', 'pdfjs-dist', 'legacy', 'build')));
 app.use('/vendor/pdfjs/cmaps', express.static(path.join(__dirname, 'node_modules', 'pdfjs-dist', 'cmaps')));
 app.use('/vendor/pdfjs/standard_fonts', express.static(path.join(__dirname, 'node_modules', 'pdfjs-dist', 'standard_fonts')));
@@ -127,6 +154,80 @@ app.use('/api/vehicles', vehiclesRouter);
 app.use('/api/admins', adminsRouter);
 app.use('/api/direct-employees', directEmployeesRouter);
 app.use('/api/system', systemStatusRouter);
+
+/**
+ * Helper baca jumlah baris tabel Supabase via HEAD count (ringan & tidak terkena batas 1000 baris).
+ */
+async function countSupabaseTable(tableName) {
+  const supabase = getSupabase();
+  const { count, error } = await supabase
+    .from(tableName)
+    .select('*', { count: 'exact', head: true });
+  if (error) throw error;
+  return typeof count === 'number' ? count : 0;
+}
+
+function readJsonArrayLength(filePath) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    return Array.isArray(parsed) ? parsed.length : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * GET /api/portal/summary
+ * Ringkasan akun login & total semua modul untuk halaman Portal dalam 1 request ringan.
+ */
+app.get('/api/portal/summary', async (req, res) => {
+  try {
+    const resolved = await resolveSessionUser(req);
+    if (!resolved.ok) {
+      if (resolved.reason === 'deleted') {
+        return req.session.destroy(() => {
+          res.status(401).json({ success: false, message: 'Sesi habis. Silakan login lagi.' });
+        });
+      }
+      return res.status(401).json({ success: false, message: 'Sesi habis. Silakan login lagi.' });
+    }
+
+    const useSupabase = isSupabaseEnabled();
+    const settledVal = (r) => (r && r.status === 'fulfilled' && typeof r.value === 'number' ? r.value : null);
+
+    const tasks = useSupabase
+      ? [
+          countSupabaseTable('applicants'),
+          countSupabaseTable('assets'),
+          countSupabaseTable('users'),
+          resolved.canAccessDirect ? countSupabaseTable('direct_employees') : Promise.resolve(null)
+        ]
+      : [
+          storage.getApplicants().then(list => (Array.isArray(list) ? list.length : 0)),
+          Promise.resolve(readJsonArrayLength(path.join(__dirname, 'data', 'assets.json'))),
+          usersStore.readAll().then(list => (Array.isArray(list) ? list.length : 0)),
+          resolved.canAccessDirect
+            ? Promise.resolve(readJsonArrayLength(path.join(__dirname, 'data', 'direct-employees.json')))
+            : Promise.resolve(null)
+        ];
+
+    const [appRes, astRes, admRes, dirRes] = await Promise.allSettled(tasks);
+
+    res.json({
+      success: true,
+      user: resolved.user,
+      canAccessDirect: resolved.canAccessDirect,
+      counts: {
+        applicants: settledVal(appRes),
+        assets: settledVal(astRes),
+        admins: settledVal(admRes),
+        directEmployees: resolved.canAccessDirect ? settledVal(dirRes) : null
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
 
 // =================== API ENDPOINTS ===================
 
@@ -374,6 +475,7 @@ app.post('/api/sync-email', async (req, res) => {
       pass: password
     } : null;
 
+    const { syncEmailsFromGmail } = require('./server/emailService');
     const result = await syncEmailsFromGmail(customConfig);
     const applicants = await storage.getApplicants();
     res.json({
@@ -655,7 +757,10 @@ app.post('/api/reset-sample', async (req, res) => {
 });
 
 // Fallback: URL tidak dikenal -> balik ke portal
-app.get('*', (req, res) => res.redirect('/'));
+app.get('*', (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  res.redirect('/');
+});
 
 // Jalankan server
 async function startServer() {
