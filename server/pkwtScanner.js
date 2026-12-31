@@ -371,7 +371,7 @@ function extractNarrativeContractDates(text) {
     }
   }
 
-  const dojMatch = text.match(new RegExp(`(?:mulai\\s+bekerja|tanggal\\s+masuk|mulai\\s+masuk|bergabung)\\s*(?:sejak|pada|per|terhitung)?\\s*(?:tanggal|tgl\\.?)?\\s*[:\\-]?\\s*${dateTok}`, 'i'));
+  const dojMatch = text.match(new RegExp(`(?:mulai\\s+bekerja|mulai\\s+kerja|tanggal\\s+masuk|tgl\\.?\\s*masuk|mulai\\s+masuk|bergabung(?:\\s+dengan\\s+perusahaan)?|diterima\\s+bekerja|efektif\\s+bekerja|pertama\\s+kali\\s+(?:masuk|bekerja)|aktif\\s+bekerja|terhitung\\s+mulai\\s+tanggal|\\btmt\\b)\\s*(?:sejak|pada|per|terhitung)?\\s*(?:tanggal|tgl\\.?)?\\s*[:\\-]?\\s*${dateTok}`, 'i'));
   if (dojMatch) {
     result.doj = parseIndoDateToYmd(dojMatch[1]);
   }
@@ -382,6 +382,109 @@ function extractNarrativeContractDates(text) {
   }
 
   return result;
+}
+
+/**
+ * Ambil blok baris identitas PIHAK PERTAMA (untuk membaca Instansi / Site Unit / Bisnis Unit).
+ */
+function extractFirstPartyLines(lines) {
+  const p1MarkerRe = /\bpihak\s*(?:ke\s*[-]?\s*)?(?:pertama|satu|1|i)\b/i;
+  const p2MarkerRe = /\bpihak\s*(?:ke\s*[-]?\s*)?(?:dua|2|ii)\b/i;
+  const disebutP1Re = /(?:selanjutnya|yang(?:\s+selanjutnya)?|untuk\s+selanjutnya)?\s*(?:disebut|selaku)(?:\s+(?:sebagai|dengan))?\s+pihak\s*(?:ke\s*[-]?\s*)?(?:pertama|satu|1|i)\b/i;
+  const pasalOrBodyRe = /^(?:pasal\s*\d+|bahwa\s+berdasar|demikian\s+perjanjian|atas\s+dasar\s+uraian)/i;
+
+  const bodyStartIdx = lines.findIndex(l => pasalOrBodyRe.test(stripListMarker(l)));
+  const headerArea = bodyStartIdx > 0 ? lines.slice(0, bodyStartIdx) : lines.slice(0, 35);
+
+  let endIdx = -1;
+  for (let i = 0; i < headerArea.length; i++) {
+    const isDirect = disebutP1Re.test(headerArea[i]);
+    const isWrapped = !isDirect && i > 0 && p1MarkerRe.test(headerArea[i]) && !disebutP1Re.test(headerArea[i - 1])
+      && disebutP1Re.test(`${headerArea[i - 1]} ${headerArea[i]}`);
+    if (isDirect || isWrapped) {
+      endIdx = i;
+      break;
+    }
+  }
+
+  if (endIdx === -1) {
+    for (let i = 0; i < headerArea.length; i++) {
+      if (!p2MarkerRe.test(headerArea[i])) continue;
+      const isIntroBoth = p1MarkerRe.test(headerArea[i]) && /\b(?:antara|oleh|dengan|dan|maka|sepakat)\b/i.test(headerArea[i]);
+      if (!isIntroBoth && i > 0) {
+        endIdx = i - 1;
+        break;
+      }
+    }
+  }
+
+  if (endIdx === -1) return [];
+
+  let startIdx = 0;
+  for (let i = 0; i < endIdx; i++) {
+    if (!p1MarkerRe.test(headerArea[i])) continue;
+    const isIntroBoth = p2MarkerRe.test(headerArea[i]) && /\b(?:antara|oleh|dengan|dan|maka|sepakat)\b/i.test(headerArea[i]);
+    if (!isIntroBoth) {
+      startIdx = i;
+      break;
+    }
+  }
+
+  return headerArea.slice(startIdx, endIdx + 1);
+}
+
+/**
+ * Ekstrak Instansi / Perusahaan pada blok PIHAK PERTAMA untuk Site Unit / Bisnis Unit.
+ */
+function extractFirstPartyInstitution(p1Lines, fullText = '') {
+  const SEP = '(?:\\s*[:;=!\\-–—]\\s*|\\s{2,})';
+  if (Array.isArray(p1Lines) && p1Lines.length > 0) {
+    let inst = extractLabeledValue(p1Lines, [
+      new RegExp(`^(?:nama\\s*instansi|instansi|site\\s*unit|bisnis\\s*unit|business\\s*unit|unit\\s*bisnis|unit\\s*kerja|nama\\s*perusahaan|perusahaan|lembaga|organisasi|badan\\s*usaha)${SEP}(.+)$`, 'i')
+    ]);
+    if (inst) {
+      return inst
+        .replace(/\s*,?\s*(?:yang\s+)?(?:berkedudukan|beralamat|selanjutnya\s+disebut).*$/i, '')
+        .trim();
+    }
+
+    const p1Text = p1Lines.join('\n');
+    const orgMatch =
+      p1Text.match(/(?:bertindak\s+(?:untuk\s+dan\s+)?atas\s+nama|atas\s+nama|mewakili|dari\s+instansi|instansi)\s+((?:PT|CV|UD|PD|YAYASAN|KOPERASI|PERUM)\.?\s+[A-Z0-9][A-Za-z0-9\s.&'-]{2,70}?)(?=\s*(?:,|\n|berkedudukan|beralamat|yang\s+selanjutnya|selanjutnya|dengan\b|$))/i)
+      || p1Text.match(/\b((?:PT|CV|UD|PD|YAYASAN|KOPERASI|PERUM)\.?\s+[A-Z0-9][A-Za-z0-9\s.&'-]{2,70}?)(?=\s*(?:,|\n|berkedudukan|beralamat|yang\s+selanjutnya|selanjutnya\s+disebut|$))/i);
+    if (orgMatch) return cleanValue(orgMatch[1]);
+  }
+
+  // Fallback jika header Pihak Pertama tidak terisolasi rapi
+  const fallbackMatch = fullText.match(/(?:^|\n)\s*(?:nama\s*)?instansi\s*[:;=!\-–—]\s*([^\n,;]{2,80})/i);
+  if (fallbackMatch) return cleanValue(fallbackMatch[1]);
+  return '';
+}
+
+/**
+ * Ambil isi Pasal 1 (keseluruhan) atau poin tertentu (mis. 'a' atau 'c').
+ */
+function extractPasal1Section(text) {
+  const s = String(text || '');
+  const m = s.match(/(?:^|\n)\s*pasal\s*1\b([\s\S]*?)(?=(?:\n\s*pasal\s*2\b|$))/i);
+  return m ? m[1] : '';
+}
+
+function extractPasal1Clause(text, letter) {
+  const pasal1 = extractPasal1Section(text);
+  if (!pasal1) return '';
+  const l = String(letter || '').toLowerCase();
+  const startRe = new RegExp(`(?:^|\\n)\\s*\\(?${l}\\)?[.)]\\s+([\\s\\S]*)`, 'i');
+  const startMatch = pasal1.match(startRe);
+  if (!startMatch) return '';
+
+  const tail = startMatch[1];
+  const nextChar = String.fromCharCode(l.charCodeAt(0) + 1);
+  // Stop pada poin berikutnya (b./c./d. atau (2))
+  const stopRe = new RegExp(`(?:\\n|\\s{2,})(?:\\(?[${nextChar}-z]\\)?[.)]\\s+|\\(?\\d{1,2}\\)?[.)]\\s+|pasal\\s*\\d+\\b)`, 'i');
+  const stopMatch = tail.match(stopRe);
+  const body = stopMatch ? tail.slice(0, stopMatch.index) : tail;
+  return body.replace(/\s+/g, ' ').trim();
 }
 
 function parsePkwtText(rawText) {
@@ -519,7 +622,7 @@ function parsePkwtText(rawText) {
 
   // 7. Tanggal Masuk (DOJ)
   const dojRaw = extractLabeledValue(lines, [
-    new RegExp(`^(?:tanggal\\s*masuk|tgl\\.?\\s*masuk|mulai\\s*bekerja|tanggal\\s*bergabung|doj|date\\s*of\\s*joining)${SEP}(.+)$`, 'i')
+    new RegExp(`^(?:tanggal\\s*masuk|tgl\\.?\\s*masuk|mulai\\s*bekerja|mulai\\s*kerja|tanggal\\s*mulai\\s*kerja|tgl\\.?\\s*mulai\\s*kerja|tanggal\\s*bergabung|tgl\\.?\\s*bergabung|mulai\\s*aktif|tanggal\\s*efektif|tgl\\.?\\s*efektif|tanggal\\s*diterima|tgl\\.?\\s*diterima|tmt|doj|date\\s*of\\s*join(?:ing)?|join\\s*date|entry\\s*date|hire\\s*date)${SEP}(.+)$`, 'i')
   ]);
   let doj = parseIndoDateToYmd(dojRaw);
 
@@ -546,45 +649,101 @@ function parsePkwtText(rawText) {
   if (!kontrakMulai && narrative.kontrakMulai) kontrakMulai = narrative.kontrakMulai;
   if (!kontrakBerakhir && narrative.kontrakBerakhir) kontrakBerakhir = narrative.kontrakBerakhir;
   if (!doj && narrative.doj) doj = narrative.doj;
+  if (!doj && kontrakMulai) doj = kontrakMulai;
 
-  // 10. Site Unit / Bisnis Unit
-  const bisnisUnit = extractLabeledValue(lines, [
-    new RegExp(`^(?:site\\s*unit|bisnis\\s*unit|business\\s*unit|unit\\s*bisnis|unit\\s*kerja|bu)${SEP}(.+)$`, 'i')
-  ]);
+  // 10. Site Unit / Bisnis Unit (diambil dari Instansi pada PIHAK PERTAMA)
+  const p1Lines = extractFirstPartyLines(lines);
+  let bisnisUnit = extractFirstPartyInstitution(p1Lines, text);
+  if (!bisnisUnit) {
+    bisnisUnit = extractLabeledValue(lines, [
+      new RegExp(`^(?:site\\s*unit|bisnis\\s*unit|business\\s*unit|unit\\s*bisnis|unit\\s*kerja|bu)${SEP}(.+)$`, 'i')
+    ]);
+  }
 
-  // 11. Site Bisnis
-  let siteBisnis = extractLabeledValue(lines, [
-    new RegExp(`^(?:site\\s*bisnis|nama\\s*site|lokasi\\s*penempatan|lokasi\\s*kerja|tempat\\s*kerja|penempatan|area\\s*kerja|project|proyek|site)${SEP}(.+)$`, 'i')
-  ]);
+  // 11. Site Bisnis (prioritas: Pasal 1 poin c bagian "bersedia ditugaskan di ...")
+  const pasal1Section = extractPasal1Section(text);
+  const pasal1C = extractPasal1Clause(text, 'c');
+  const assignedRe = /bersedia\s+(?:untuk\s+)?ditugaskan\s+(?:di|pada)\s+((?:(?:PT|CV|UD|PD)\.\s*)?[^\n.,;]{2,90}?)(?=\s+(?:dan\s*\/?\s*atau|atau|serta|untuk|dengan|dalam|yang|selama|apabila|sewaktu[\s\-]?waktu|sesuai|pihak\s+pertama)\b|\s*[,.;]|\s*$)/i;
+  let siteBisnis = '';
+  if (pasal1C) {
+    const mc = pasal1C.match(assignedRe);
+    if (mc) siteBisnis = cleanValue(mc[1]);
+  }
+  if (!siteBisnis && pasal1Section) {
+    const mp = pasal1Section.replace(/\s+/g, ' ').match(assignedRe);
+    if (mp) siteBisnis = cleanValue(mp[1]);
+  }
   if (!siteBisnis) {
-    const placeMatch = text.match(/(?:bersedia\s+ditugaskan\s+(?:di|pada)|ditugaskan\s+(?:di|pada)|ditempatkan\s+(?:di|pada)|lokasi\s+(?:kerja|penempatan)\s+di)\s+([^\n.,;]{3,80}?)(?=\s+(?:dan\s*\/?\s*atau|serta|untuk|dengan|dalam|yang|,|\.|;|\n|$))/i)
+    const placeMatch = text.replace(/\s+/g, ' ').match(assignedRe);
+    if (placeMatch) siteBisnis = cleanValue(placeMatch[1]);
+  }
+  if (!siteBisnis) {
+    siteBisnis = extractLabeledValue(lines, [
+      new RegExp(`^(?:site\\s*bisnis|nama\\s*site|lokasi\\s*penempatan|lokasi\\s*kerja|tempat\\s*kerja|penempatan|area\\s*kerja|project|proyek|site)${SEP}(.+)$`, 'i')
+    ]);
+  }
+  if (!siteBisnis) {
+    const placeMatch = text.match(/(?:ditugaskan\s+(?:di|pada)|ditempatkan\s+(?:di|pada)|lokasi\s+(?:kerja|penempatan)\s+di)\s+([^\n.,;]{3,80}?)(?=\s+(?:dan\s*\/?\s*atau|serta|untuk|dengan|dalam|yang|,|\.|;|\n|$))/i)
       || text.match(/pekerjaan[^.\n]{0,60}?\bdari\s+(PT\.?\s+[A-Z0-9][A-Za-z0-9\s.&'-]{2,60}?)(?=\s+(?:dengan\s+pihak|yang|,|\n|$))/i);
     if (placeMatch) siteBisnis = cleanValue(placeMatch[1]);
   }
 
-  // 12. Departemen
-  let departemen = extractLabeledValue(lines, [
-    new RegExp(`^(?:departemen|department|divisi|bagian)${SEP}(.+)$`, 'i')
-  ]);
+  // 12. Posisi (prioritas utama: Pasal 1 poin a pada frasa "Mengikatkan diri sebagai Karyawan ... di posisi ...")
+  const pasal1A = extractPasal1Clause(text, 'a');
+  const posStop = '(?=\\s+(?:yang\\b|di\\s+pt\\b|pada\\s+pt\\b|di\\s+site\\b|di\\s+klien\\b|di\\s+perusahaan\\b|di\\s+lokasi\\b|untuk\\b|dengan\\b|sesuai\\b|dan\\s+(?:memahami|siap|bersedia|menjalankan|tunduk|patuh|wajib)\\b)|\\s*[,.;]|\\s*$)';
+  const mengikatPosRe = new RegExp(`mengikatkan\\s+diri\\s+sebagai\\s+karyawan[\\s\\S]{0,120}?\\b(?:d[il]|pada)\\s+pos[i1l]s[i1l]\\s*[:;=!\\-]?\\s*([A-Za-z0-9][A-Za-z0-9\\s/&().-]{1,60}?)${posStop}`, 'i');
+  const diPosisiRe = new RegExp(`\\b(?:d[il]|pada)\\s+pos[i1l]s[i1l]\\s*[:;=!\\-]?\\s*([A-Za-z0-9][A-Za-z0-9\\s/&().-]{1,60}?)${posStop}`, 'i');
+
+  let jabatan = '';
+  const flatPasal1 = pasal1Section ? pasal1Section.replace(/\s+/g, ' ') : '';
+  const flatText = text.replace(/\s+/g, ' ');
+
+  // Prioritas 1: "Mengikatkan diri sebagai Karyawan ... di posisi ..." (di Pasal 1 poin a -> Pasal 1 -> dokumen penuh)
+  const mMengikat =
+    (pasal1A && pasal1A.match(mengikatPosRe))
+    || (flatPasal1 && flatPasal1.match(mengikatPosRe))
+    || flatText.match(mengikatPosRe);
+  if (mMengikat) {
+    jabatan = cleanValue(mMengikat[1]);
+  }
+
+  // Prioritas 2: frasa lain di Pasal 1 poin a
+  if (!jabatan && pasal1A) {
+    const posA =
+      pasal1A.match(diPosisiRe)
+      || pasal1A.match(new RegExp(`\\b(?:pos[i1l]s[i1l]\\s*(?:\\/\\s*jabatan)?|jabatan\\s*(?:\\/\\s*posisi)?)\\s*[:;=!\\-]\\s*([A-Za-z0-9][A-Za-z0-9\\s/&().-]{1,60}?)${posStop}`, 'i'))
+      || pasal1A.match(new RegExp(`(?:\\b(?:dengan|memegang)\\s+jabatan(?:\\s+sebagai)?|\\b(?:dipekerjakan|ditugaskan|bekerja|menjabat|ditempatkan|diangkat)\\s+sebagai\\s+(?!karyawan\\b|pihak\\b|tenaga\\s+kerja\\b|pekerja\\b))\\s*[:\\-]?\\s*([A-Za-z0-9][A-Za-z0-9\\s/&().-]{1,60}?)${posStop}`, 'i'));
+    if (posA) jabatan = cleanValue(posA[1]);
+  }
+
+  let departemen = jabatan;
+  if (!departemen) {
+    departemen = extractLabeledValue(lines, [
+      new RegExp(`^(?:departemen|department|divisi|bagian)${SEP}(.+)$`, 'i')
+    ]);
+  }
   if (!departemen) {
     const deptMatch = text.match(/(?:pada\s+(?:departemen|divisi|bagian)|sebagai\s+[^.\n]{2,40}\s+di\s+(?:departemen|divisi|bagian))\s+([^\n.,;]{2,50})/i);
     if (deptMatch) departemen = cleanValue(deptMatch[1]);
   }
 
-  // 13. Informasi Tambahan PKWT (Jabatan dari Pihak Kedua / Pasal, No HP, Nama Perusahaan, Durasi, Wilayah KTP)
+  // 13. Informasi Tambahan PKWT (Fallback Jabatan/Posisi, No HP, Nama Perusahaan, Durasi, Wilayah KTP)
   const safeText = safeLines.join('\n');
-  let jabatan = extractLabeledValue(p2Lines, [
-    new RegExp(`^(?:jabatan\\s*(?:\\/\\s*posisi)?|pos[i1l]s[i1l]\\s*(?:\\/\\s*jabatan)?|posisi\\s*pekerjaan|pekerjaan)${SEP}(.+)$`, 'i')
-  ]) || extractLabeledValue(safeLines, [
-    new RegExp(`^(?:jabatan\\s*(?:\\/\\s*posisi)?|pos[i1l]s[i1l]\\s*(?:\\/\\s*jabatan)?|posisi\\s*pekerjaan)${SEP}(.+)$`, 'i')
-  ], { pickLast: true });
+  if (!jabatan) {
+    jabatan = extractLabeledValue(p2Lines, [
+      new RegExp(`^(?:jabatan\\s*(?:\\/\\s*posisi)?|pos[i1l]s[i1l]\\s*(?:\\/\\s*jabatan)?|posisi\\s*pekerjaan|pekerjaan)${SEP}(.+)$`, 'i')
+    ]) || extractLabeledValue(safeLines, [
+      new RegExp(`^(?:jabatan\\s*(?:\\/\\s*posisi)?|pos[i1l]s[i1l]\\s*(?:\\/\\s*jabatan)?|posisi\\s*pekerjaan)${SEP}(.+)$`, 'i')
+    ], { pickLast: true });
+  }
   if (!jabatan) {
     const jabSearch = safeText || text;
-    const jabMatch = jabSearch.match(/(?:\b(?:d[il]|pada)\s*pos[i1l]s[i1l]|\b(?:dengan|memegang)\s+jabatan(?:\s+sebagai)?|\b(?:dipekerjakan|ditugaskan|bekerja|menjabat)\s+sebagai\s+(?!karyawan\b|pihak\b|tenaga\s+kerja\b))\s*[:\-]?\s*([A-Za-z0-9][A-Za-z0-9\s/&().-]{1,50}?)(?=\s+(?:yang\b|di\s+pt\b|pada\s+pt\b|di\s+klien\b|di\s+site\b|untuk\b|dengan\b|sesuai\b|dan\s+(?:memahami|siap|bersedia)|,|\.|;|\n|$))/i)
-      || text.match(/(?:\b(?:d[il]|pada)\s*pos[i1l]s[i1l])\s*[:\-]?\s*([A-Za-z0-9][A-Za-z0-9\s/&().-]{1,50}?)(?=\s+(?:yang\b|di\s+pt\b|pada\s+pt\b|,|\.|;|\n|$))/i);
+    const jabMatch = jabSearch.match(diPosisiRe)
+      || jabSearch.match(new RegExp(`(?:\\b(?:dengan|memegang)\\s+jabatan(?:\\s+sebagai)?|\\b(?:dipekerjakan|ditugaskan|bekerja|menjabat)\\s+sebagai\\s+(?!karyawan\\b|pihak\\b|tenaga\\s+kerja\\b))\\s*[:\\-]?\\s*([A-Za-z0-9][A-Za-z0-9\\s/&().-]{1,60}?)${posStop}`, 'i'))
+      || flatText.match(diPosisiRe);
     if (jabMatch) jabatan = cleanValue(jabMatch[1]);
   }
-  if (!departemen && jabatan) departemen = jabatan;
+  if (jabatan) departemen = jabatan;
 
   const noHpRaw = extractLabeledValue(p2Lines, [
     new RegExp(`^(?:no\\.?\\s*hp|no\\.?\\s*telp|no\\.?\\s*telepon|nomor\\s*(?:hp|telepon)|whatsapp|wa)${SEP}(.+)$`, 'i')
@@ -643,7 +802,7 @@ const PKWT_FIELD_LABELS = [
   { key: 'kontrakBerakhir', label: 'Tanggal Berakhir Periode Kontrak', type: 'date' },
   { key: 'bisnisUnit', label: 'Site Unit / Bisnis Unit', type: 'text' },
   { key: 'siteBisnis', label: 'Site Bisnis', type: 'text' },
-  { key: 'departemen', label: 'Departemen', type: 'text' }
+  { key: 'departemen', label: 'Posisi', type: 'text' }
 ];
 
 function toStructuredJson(ext) {
@@ -821,9 +980,12 @@ async function extractWithGeminiGenAI(mediaInputs, timeoutMs = 45000) {
     '2. Jika tempat dan tanggal lahir ditulis satu baris (mis. "Tempat/Tgl Lahir: Bandung, 12 Agustus 1995"), pisahkan menjadi tempat_lahir ("Bandung") dan tanggal_lahir ("1995-08-12").',
     '3. Konversi semua tanggal Indonesia ("1 Agustus 2026", "01-08-2026", dll.) ke format YYYY-MM-DD.',
     '4. Jika ada NIK dengan spasi/titik (mis. "3273 2720 1187 0002"), gabungkan menjadi 16 digit angka tanpa spasi.',
-    '5. nama_perusahaan adalah nama perusahaan pemberi kerja / PIHAK PERTAMA (mis. "PT SHELTER INDONESIA GEMILANG" pada kalimat "Mengikatkan diri sebagai Karyawan PT ..."), sedangkan site_bisnis adalah nama klien/lokasi penempatan (mis. "ditugaskan di PT KUSUMO DEWI ABADI"), dan jabatan adalah posisi kerja (mis. "di posisi Mekanik").',
-    '6. Kembalikan null untuk setiap field yang TIDAK ditemukan atau tidak terbaca jelas. DILARANG mengarang atau menebak nilai.',
-    '7. jenis_kelamin hanya boleh "Laki-laki", "Perempuan", atau null.'
+    '5. bisnis_unit diambil dari nama Instansi / perusahaan pada bagian PIHAK PERTAMA (mis. "Instansi: PT SHELTER INDONESIA GEMILANG").',
+    '6. jabatan dan departemen (Posisi) diambil dari Pasal 1 poin a pada frasa "Mengikatkan diri sebagai Karyawan ... di posisi ..." (ambil hanya nama posisinya).',
+    '7. site_bisnis diambil dari Pasal 1 poin c pada kalimat "bersedia ditugaskan di ..." (mis. "PT WAHANA DUTA JAYA RUCIKA").',
+    '8. tanggal_masuk (DOJ) diambil dari tanggal mulai bekerja / tanggal masuk / TMT; jika tidak tertulis terpisah, gunakan tanggal mulai kontrak.',
+    '9. Kembalikan null untuk setiap field yang TIDAK ditemukan atau tidak terbaca jelas. DILARANG mengarang atau menebak nilai.',
+    '10. jenis_kelamin hanya boleh "Laki-laki", "Perempuan", atau null.'
   ].join('\n');
 
   const parts = [{ text: prompt }];

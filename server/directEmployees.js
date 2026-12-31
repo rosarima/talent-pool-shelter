@@ -13,6 +13,19 @@ const {
 const { scanPkwtFile, validatePkwtExtraction, ScanServiceError, PdfReadError } = require('./pkwtScanner');
 const { isSupabaseEnabled, getSupabase, throwIfError } = require('./supabaseClient');
 const { saveUploadedFile, removeUploadedFile } = require('./fileStorage');
+const {
+  MAX_IMPORT_FILE_BYTES,
+  MAX_IMPORT_ROWS,
+  VALID_CONTRACT_STATUS,
+  VALID_BUSINESS_UNITS,
+  normalizeContractStatusStrict,
+  normalizeDefaultBisnisUnit,
+  validateExcelUploadFile,
+  validateEmployeeInput,
+  parseAndValidateExcelBuffer,
+  buildImportTemplateBuffer,
+  getColumnGuide
+} = require('./directEmployeeImport');
 
 const router = express.Router();
 
@@ -38,14 +51,21 @@ const DOC_EXT = {
   'application/pdf': '.pdf'
 };
 
-const VALID_CONTRACT_STATUS = ['Aktif', 'Kontrak Habis', 'Cut Off'];
 const DEFAULT_DEPTS = ['Operasional', 'Labour Supply', 'Security', 'Cleaning Service', 'Driver & Logistik'];
 
 function normalizeContractStatus(status) {
-  const s = String(status || '').trim();
-  if (s === 'Kontrak Habis') return 'Kontrak Habis';
-  if (s === 'Cut Off') return 'Cut Off';
-  return 'Aktif';
+  const res = normalizeContractStatusStrict(status);
+  return VALID_CONTRACT_STATUS.includes(res.value) ? res.value : 'Aktif';
+}
+
+function normalizeEmploymentStatus(val, fallbackContractStatus = 'Aktif') {
+  const s = String(val || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+  if (s === 'active' || s === 'aktif') return 'Active';
+  if (s === 'non active' || s === 'nonactive' || s === 'non aktif' || s === 'inactive' || s === 'nonaktif') {
+    return 'Non Active';
+  }
+  const contractSt = normalizeContractStatus(fallbackContractStatus);
+  return contractSt === 'Habis' ? 'Non Active' : 'Active';
 }
 
 function readLocalAll() {
@@ -172,16 +192,129 @@ async function readDepts() {
 
 async function addDeptIfMissing(name) {
   if (!name) return;
+  await addDeptsIfMissing([name]);
+}
+
+async function addDeptsIfMissing(names) {
+  const unique = [];
+  const seenInput = new Set();
+  for (const raw of (Array.isArray(names) ? names : [])) {
+    const clean = String(raw || '').trim();
+    if (!clean) continue;
+    const low = clean.toLowerCase();
+    if (seenInput.has(low)) continue;
+    seenInput.add(low);
+    unique.push(clean);
+  }
+  if (!unique.length) return;
+
   const depts = await readDepts();
-  if (depts.some(d => d.toLowerCase() === name.toLowerCase())) return;
+  const existingSet = new Set(depts.map(d => d.toLowerCase()));
+  const missing = unique.filter(n => !existingSet.has(n.toLowerCase()));
+  if (!missing.length) return;
+
   if (!isSupabaseEnabled()) {
-    depts.push(name);
-    writeLocalDepts(depts);
+    writeLocalDepts([...depts, ...missing]);
     return;
   }
   const supabase = getSupabase();
-  const { error } = await supabase.from('direct_departments').upsert({ name }, { onConflict: 'name' });
+  const { error } = await supabase
+    .from('direct_departments')
+    .upsert(missing.map(name => ({ name })), { onConflict: 'name' });
   throwIfError(error, 'Gagal menambah departemen');
+}
+
+/**
+ * Ambil seluruh key unik (id, employeeId, nikKtp, fullName) dari Supabase secara terpaginasi
+ * agar pengecekan duplikat tetap akurat meski jumlah karyawan > 1.000 baris.
+ */
+async function readAllEmployeeKeys() {
+  if (!isSupabaseEnabled()) {
+    return readLocalAll().map(e => ({
+      id: e.id,
+      employeeId: e.employeeId || '',
+      nikKtp: String(e.nikKtp || ''),
+      fullName: e.fullName || ''
+    }));
+  }
+  const supabase = getSupabase();
+  const pageSize = 1000;
+  const all = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await supabase
+      .from('direct_employees')
+      .select('id, employee_id, nik_ktp, full_name')
+      .order('id', { ascending: true })
+      .range(from, from + pageSize - 1);
+    throwIfError(error, 'Gagal memeriksa data karyawan existing');
+    const batch = data || [];
+    for (const r of batch) {
+      all.push({
+        id: r.id,
+        employeeId: r.employee_id || '',
+        nikKtp: String(r.nik_ktp || ''),
+        fullName: r.full_name || ''
+      });
+    }
+    if (batch.length < pageSize) break;
+  }
+  return all;
+}
+
+function getMaxEmpIdNumber(list) {
+  return list.reduce((m, e) => {
+    const match = /^emp-(\d+)$/.exec(String(e.id || ''));
+    return match ? Math.max(m, parseInt(match[1], 10)) : m;
+  }, 0);
+}
+
+function buildEmployeeRecord(fields, id, username, now, action = 'Data Karyawan Ditambahkan', extraNote = '') {
+  const siteNote = `Site: ${fields.siteBisnis}${fields.jabatan ? ` • Posisi: ${fields.jabatan}` : ''}`;
+  const statusKontrak = fields.statusKontrak || 'Aktif';
+  const statusKepegawaian = normalizeEmploymentStatus(fields.statusKepegawaian, statusKontrak);
+  return {
+    id,
+    employeeId: fields.employeeId || '',
+    nikKtp: fields.nikKtp,
+    fullName: fields.fullName,
+    branch: fields.branch || '',
+    bisnisUnit: fields.bisnisUnit || '',
+    siteBisnis: fields.siteBisnis,
+    jabatan: fields.jabatan || '',
+    departemen: fields.departemen || '',
+    kotaKtp: fields.kotaKtp || '',
+    kecamatanKtp: fields.kecamatanKtp || '',
+    desaKtp: fields.desaKtp || '',
+    tempatLahir: fields.tempatLahir || '',
+    tanggalLahir: fields.tanggalLahir || '',
+    jenisKelamin: fields.jenisKelamin || '',
+    statusKontrak,
+    statusPtkp: fields.statusPtkp || '',
+    doj: fields.doj || '',
+    tandaTangan: fields.tandaTangan || '',
+    kontrakMulai: fields.kontrakMulai || '',
+    kontrakBerakhir: fields.kontrakBerakhir || '',
+    noHp: fields.noHp || '',
+    alamat: fields.alamat || '',
+    docs: {
+      pkwt: null,
+      bpjsKesehatan: null,
+      bpjsKetenagakerjaan: null,
+      signature: null,
+      lainnya: [],
+      statusKepegawaian
+    },
+    history: [
+      {
+        date: now,
+        action,
+        note: extraNote ? `${siteNote} • ${extraNote}` : siteNote,
+        by: username
+      }
+    ],
+    createdAt: now,
+    createdBy: username
+  };
 }
 
 function computeCompleteness(emp) {
@@ -220,6 +353,8 @@ function normalizeEmployee(emp) {
     lainnya: Array.isArray(docs.lainnya) ? docs.lainnya : []
   };
   const statusKontrak = normalizeContractStatus(emp.statusKontrak);
+  const rawEmpStatus = emp.statusKepegawaian !== undefined ? emp.statusKepegawaian : docs.statusKepegawaian;
+  const statusKepegawaian = normalizeEmploymentStatus(rawEmpStatus, statusKontrak);
   const completeness = computeCompleteness({ ...emp, docs: normalizedDocs });
   const tandaTangan = String(emp.tandaTangan || (normalizedDocs.signature && normalizedDocs.signature.path) || '').trim();
   const doj = parseValidYmd(emp.doj) || '';
@@ -227,6 +362,7 @@ function normalizeEmployee(emp) {
   return {
     ...emp,
     statusKontrak,
+    statusKepegawaian,
     statusPtkp: String(emp.statusPtkp || '').trim(),
     tempatLahir: String(emp.tempatLahir || '').trim(),
     tanggalLahir,
@@ -252,6 +388,39 @@ const uploadDoc = multer({
   limits: { fileSize: 15 * 1024 * 1024 },
   fileFilter: (req, file, cb) => cb(null, !!DOC_EXT[file.mimetype])
 }).single('file');
+
+const uploadExcel = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_IMPORT_FILE_BYTES, files: 1 }
+}).single('file');
+
+function handleExcelUpload(req, res, handler) {
+  uploadExcel(req, res, async (err) => {
+    if (err) {
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        return res.status(400).json({
+          success: false,
+          message: `Ukuran file terlalu besar. Maksimal ${Math.round(MAX_IMPORT_FILE_BYTES / (1024 * 1024))} MB.`
+        });
+      }
+      return res.status(400).json({
+        success: false,
+        message: `Gagal membaca file unggahan: ${err.message || 'kesalahan server'}`
+      });
+    }
+    const fileCheck = validateExcelUploadFile(req.file);
+    if (!fileCheck.ok) {
+      return res.status(400).json({ success: false, message: fileCheck.message });
+    }
+    try {
+      await handler(req, res);
+    } catch (procErr) {
+      const msg = procErr && procErr.message ? procErr.message : 'Gagal memproses file Excel.';
+      const isUserInputErr = /Header kolom|Sheet Excel|File Excel|Tidak ada baris|Jumlah baris|tidak memiliki sheet/i.test(msg);
+      return res.status(isUserInputErr ? 400 : 500).json({ success: false, message: msg });
+    }
+  });
+}
 
 function isAllowedScanFile(file) {
   if (!file) return false;
@@ -293,7 +462,8 @@ router.get('/', async (req, res) => {
     const incomplete = list.filter(e => !e.completeness.isComplete).length;
     const complete = list.length - incomplete;
     const activeContract = list.filter(e => e.statusKontrak === 'Aktif').length;
-    const expiredContract = list.filter(e => e.statusKontrak === 'Kontrak Habis').length;
+    const expiringContract = list.filter(e => e.statusKontrak === 'Mendekati').length;
+    const expiredContract = list.filter(e => e.statusKontrak === 'Habis').length;
 
     res.json({
       success: true,
@@ -304,6 +474,7 @@ router.get('/', async (req, res) => {
         incomplete,
         complete,
         activeContract,
+        expiringContract,
         expiredContract
       }
     });
@@ -425,89 +596,28 @@ router.post('/contracts/renew', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const b = req.body || {};
-    const fullName = String(b.fullName || '').trim();
-    const nikKtp = String(b.nikKtp || '').trim();
-    const employeeId = String(b.employeeId || '').trim();
-    const branch = String(b.branch || '').trim();
-    const bisnisUnit = String(b.bisnisUnit || '').trim();
-    const siteBisnis = String(b.siteBisnis || '').trim();
-    const jabatan = String(b.jabatan || '').trim();
-    const departemen = String(b.departemen || '').trim();
-    const kotaKtp = String(b.kotaKtp || '').trim();
-    const kecamatanKtp = String(b.kecamatanKtp || '').trim();
-    const desaKtp = String(b.desaKtp || '').trim();
-    const statusKontrak = VALID_CONTRACT_STATUS.includes(String(b.statusKontrak || '').trim())
-      ? String(b.statusKontrak).trim()
-      : 'Aktif';
-    const statusPtkp = String(b.statusPtkp || '').trim();
-    const tempatLahir = String(b.tempatLahir || '').trim();
-    const tanggalLahir = parseValidYmd(b.tanggalLahir) || '';
-    const jenisKelamin = String(b.jenisKelamin || '').trim();
-    const doj = parseValidYmd(b.doj) || '';
-    const tandaTangan = String(b.tandaTangan || '').trim();
-    const kontrakMulai = parseValidYmd(b.kontrakMulai) || '';
-    const kontrakBerakhir = parseValidYmd(b.kontrakBerakhir) || '';
-    const noHp = String(b.noHp || '').trim();
-    const alamat = String(b.alamat || '').trim();
+    const { data: fields } = validateEmployeeInput(b, { strictImport: false });
 
-    if (!fullName || fullName.length > 120) {
+    if (!fields.fullName || fields.fullName.length > 120) {
       return res.status(400).json({ success: false, message: 'Nama lengkap wajib diisi (maks. 120 karakter).' });
     }
-    if (!nikKtp || !/^\d{8,20}$/.test(nikKtp)) {
+    if (!fields.nikKtp || !/^\d{8,20}$/.test(fields.nikKtp)) {
       return res.status(400).json({ success: false, message: 'NIK KTP wajib diisi berupa 8–20 digit angka.' });
     }
-    if (!siteBisnis) {
+    if (!fields.siteBisnis) {
       return res.status(400).json({ success: false, message: 'Site Bisnis wajib diisi.' });
     }
 
     const list = await readAll();
-    if (list.some(e => String(e.nikKtp) === nikKtp)) {
-      return res.status(409).json({ success: false, message: `NIK KTP ${nikKtp} sudah terdaftar.` });
+    if (list.some(e => String(e.nikKtp) === fields.nikKtp)) {
+      return res.status(409).json({ success: false, message: `NIK KTP ${fields.nikKtp} sudah terdaftar.` });
     }
 
     const now = new Date().toISOString();
-    const created = {
-      id: nextId(list),
-      employeeId,
-      nikKtp,
-      fullName,
-      branch,
-      bisnisUnit,
-      siteBisnis,
-      jabatan,
-      departemen,
-      kotaKtp,
-      kecamatanKtp,
-      desaKtp,
-      tempatLahir,
-      tanggalLahir,
-      jenisKelamin,
-      statusKontrak,
-      statusPtkp,
-      doj,
-      tandaTangan,
-      kontrakMulai,
-      kontrakBerakhir,
-      noHp,
-      alamat,
-      docs: {
-        pkwt: null,
-        bpjsKesehatan: null,
-        bpjsKetenagakerjaan: null,
-        signature: null,
-        lainnya: []
-      },
-      history: [
-        {
-          date: now,
-          action: 'Data Karyawan Ditambahkan',
-          note: `Site: ${siteBisnis}${jabatan ? ` • Jabatan: ${jabatan}` : ''}`,
-          by: req.session.user.username
-        }
-      ],
-      createdAt: now,
-      createdBy: req.session.user.username
-    };
+    if (b.statusKepegawaian !== undefined) {
+      fields.statusKepegawaian = normalizeEmploymentStatus(b.statusKepegawaian, fields.statusKontrak);
+    }
+    const created = buildEmployeeRecord(fields, nextId(list), req.session.user.username, now, 'Data Karyawan Ditambahkan');
 
     if (!isSupabaseEnabled()) {
       list.unshift(created);
@@ -518,18 +628,275 @@ router.post('/', async (req, res) => {
       throwIfError(insErr, 'Gagal menambah karyawan direct');
     }
 
-    if (departemen) {
-      await addDeptIfMissing(departemen);
+    if (fields.departemen) {
+      await addDeptIfMissing(fields.departemen);
     }
 
     res.status(201).json({
       success: true,
-      message: `Karyawan "${fullName}" berhasil ditambahkan.`,
+      message: `Karyawan "${fields.fullName}" berhasil ditambahkan.`,
       data: normalizeEmployee(created)
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
+});
+
+// ================= IMPORT DATA KARYAWAN DARI EXCEL =================
+
+// GET /api/direct-employees/import/columns
+router.get('/import/columns', (req, res) => {
+  res.json({
+    success: true,
+    maxFileBytes: MAX_IMPORT_FILE_BYTES,
+    maxRows: MAX_IMPORT_ROWS,
+    businessUnits: VALID_BUSINESS_UNITS,
+    columns: getColumnGuide()
+  });
+});
+
+// GET /api/direct-employees/import/template
+router.get('/import/template', (req, res) => {
+  try {
+    const buffer = buildImportTemplateBuffer();
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename="template-import-karyawan-direct.xlsx"');
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(buffer);
+  } catch (err) {
+    res.status(500).json({ success: false, message: `Gagal membuat template Excel: ${err.message}` });
+  }
+});
+
+// POST /api/direct-employees/import/preview
+router.post('/import/preview', (req, res) => {
+  handleExcelUpload(req, res, async () => {
+    const rawBu = String((req.body && req.body.bisnisUnit) || '').trim();
+    const defaultBisnisUnit = normalizeDefaultBisnisUnit(rawBu);
+    if (rawBu && !defaultBisnisUnit) {
+      return res.status(400).json({
+        success: false,
+        message: `Bisnis Unit "${rawBu}" tidak valid. Pilih salah satu: ${VALID_BUSINESS_UNITS.join(', ')}.`
+      });
+    }
+    const existingKeys = await readAllEmployeeKeys();
+    const parsed = parseAndValidateExcelBuffer(req.file.buffer, existingKeys, { defaultBisnisUnit });
+    res.json({
+      success: true,
+      fileName: req.file.originalname,
+      storageMode: isSupabaseEnabled() ? 'supabase' : 'json',
+      ...parsed
+    });
+  });
+});
+
+// POST /api/direct-employees/import/commit
+router.post('/import/commit', (req, res) => {
+  handleExcelUpload(req, res, async () => {
+    const rawBu = String((req.body && req.body.bisnisUnit) || '').trim();
+    const defaultBisnisUnit = normalizeDefaultBisnisUnit(rawBu);
+    if (rawBu && !defaultBisnisUnit) {
+      return res.status(400).json({
+        success: false,
+        message: `Bisnis Unit "${rawBu}" tidak valid. Pilih salah satu: ${VALID_BUSINESS_UNITS.join(', ')}.`
+      });
+    }
+    const existingKeys = await readAllEmployeeKeys();
+    const parsed = parseAndValidateExcelBuffer(req.file.buffer, existingKeys, { defaultBisnisUnit });
+    const username = req.session.user.username;
+    const now = new Date().toISOString();
+
+    const imported = [];
+    const duplicates = [];
+    const failed = [];
+    const toInsert = [];
+
+    let seq = getMaxEmpIdNumber(existingKeys);
+
+    for (const row of parsed.rows) {
+      if (row.status === 'invalid') {
+        failed.push({
+          sheetName: row.sheetName || '',
+          rowNumber: row.rowNumber,
+          nikKtp: row.data.nikKtp || '',
+          employeeId: row.data.employeeId || '',
+          fullName: row.data.fullName || '',
+          reason: row.errors.join(' ')
+        });
+        continue;
+      }
+      if (row.status === 'duplicate') {
+        duplicates.push({
+          sheetName: row.sheetName || '',
+          rowNumber: row.rowNumber,
+          nikKtp: row.data.nikKtp || '',
+          employeeId: row.data.employeeId || '',
+          fullName: row.data.fullName || '',
+          reason: row.duplicateReasons.join(' ')
+        });
+        continue;
+      }
+
+      seq += 1;
+      const newId = `emp-${String(seq).padStart(3, '0')}`;
+      const record = buildEmployeeRecord(
+        row.data,
+        newId,
+        username,
+        now,
+        'Import Data Excel',
+        `File: ${req.file.originalname} (sheet ${row.sheetName || '-'}, baris ${row.rowNumber})`
+      );
+      toInsert.push({ sheetName: row.sheetName || '', rowNumber: row.rowNumber, record });
+    }
+
+    if (toInsert.length > 0) {
+      if (!isSupabaseEnabled()) {
+        const currentList = readLocalAll();
+        const existingNik = new Set(currentList.map(e => String(e.nikKtp || '').trim()));
+        const existingEmpId = new Set(
+          currentList.map(e => String(e.employeeId || '').trim().toLowerCase()).filter(Boolean)
+        );
+        const insertedLocal = [];
+        for (const item of toInsert) {
+          const rec = item.record;
+          const empIdLow = String(rec.employeeId || '').trim().toLowerCase();
+          if (existingNik.has(rec.nikKtp)) {
+            duplicates.push({
+              sheetName: item.sheetName,
+              rowNumber: item.rowNumber,
+              nikKtp: rec.nikKtp,
+              employeeId: rec.employeeId,
+              fullName: rec.fullName,
+              reason: `NIK KTP ${rec.nikKtp} sudah terdaftar.`
+            });
+            continue;
+          }
+          if (empIdLow && existingEmpId.has(empIdLow)) {
+            duplicates.push({
+              sheetName: item.sheetName,
+              rowNumber: item.rowNumber,
+              nikKtp: rec.nikKtp,
+              employeeId: rec.employeeId,
+              fullName: rec.fullName,
+              reason: `ID Karyawan ${rec.employeeId} sudah terdaftar.`
+            });
+            continue;
+          }
+          insertedLocal.push(rec);
+          existingNik.add(rec.nikKtp);
+          if (empIdLow) existingEmpId.add(empIdLow);
+          imported.push({
+            sheetName: item.sheetName,
+            rowNumber: item.rowNumber,
+            id: rec.id,
+            nikKtp: rec.nikKtp,
+            employeeId: rec.employeeId,
+            fullName: rec.fullName,
+            siteBisnis: rec.siteBisnis
+          });
+        }
+        if (insertedLocal.length > 0) {
+          writeLocalAll([...insertedLocal.reverse(), ...currentList]);
+        }
+      } else {
+        const supabase = getSupabase();
+        const CHUNK_SIZE = 50;
+        for (let i = 0; i < toInsert.length; i += CHUNK_SIZE) {
+          const chunk = toInsert.slice(i, i + CHUNK_SIZE);
+          const rowsPayload = chunk.map(item => employeeToRow(item.record));
+          const { error: batchErr } = await supabase.from('direct_employees').insert(rowsPayload);
+
+          if (!batchErr) {
+            for (const item of chunk) {
+              imported.push({
+                sheetName: item.sheetName,
+                rowNumber: item.rowNumber,
+                id: item.record.id,
+                nikKtp: item.record.nikKtp,
+                employeeId: item.record.employeeId,
+                fullName: item.record.fullName,
+                siteBisnis: item.record.siteBisnis
+              });
+            }
+          } else {
+            // Fallback per baris agar baris valid lain tetap tersimpan dan baris bermasalah terlaporkan akurat
+            for (const item of chunk) {
+              const { error: singleErr } = await supabase
+                .from('direct_employees')
+                .insert(employeeToRow(item.record));
+              if (!singleErr) {
+                imported.push({
+                  sheetName: item.sheetName,
+                  rowNumber: item.rowNumber,
+                  id: item.record.id,
+                  nikKtp: item.record.nikKtp,
+                  employeeId: item.record.employeeId,
+                  fullName: item.record.fullName,
+                  siteBisnis: item.record.siteBisnis
+                });
+              } else {
+                const isUniqueConflict = singleErr.code === '23505'
+                  || /duplicate key|unique constraint/i.test(String(singleErr.message || ''));
+                if (isUniqueConflict) {
+                  duplicates.push({
+                    sheetName: item.sheetName,
+                    rowNumber: item.rowNumber,
+                    nikKtp: item.record.nikKtp,
+                    employeeId: item.record.employeeId,
+                    fullName: item.record.fullName,
+                    reason: `NIK KTP ${item.record.nikKtp} atau ID sudah terdaftar di database (dilewati).`
+                  });
+                } else {
+                  failed.push({
+                    sheetName: item.sheetName,
+                    rowNumber: item.rowNumber,
+                    nikKtp: item.record.nikKtp,
+                    employeeId: item.record.employeeId,
+                    fullName: item.record.fullName,
+                    reason: singleErr.message || 'Gagal menyimpan baris ke Supabase.'
+                  });
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Sinkronkan departemen baru dari baris yang berhasil diimport
+      const importedDepts = imported
+        .map(imp => toInsert.find(t => t.rowNumber === imp.rowNumber)?.record?.departemen || '')
+        .filter(Boolean);
+      if (importedDepts.length > 0) {
+        try {
+          await addDeptsIfMissing(importedDepts);
+        } catch (deptErr) {
+          console.warn('⚠️  Gagal sinkronisasi departemen hasil import Excel:', deptErr.message);
+        }
+      }
+    }
+
+    const total = parsed.summary.total;
+    const msg = `Import selesai: ${imported.length} berhasil, ${duplicates.length} duplikat dilewati, ${failed.length} gagal dari total ${total} baris.`;
+
+    res.json({
+      success: true,
+      message: msg,
+      fileName: req.file.originalname,
+      storageMode: isSupabaseEnabled() ? 'supabase' : 'json',
+      summary: {
+        total,
+        imported: imported.length,
+        skippedDuplicate: duplicates.length,
+        failed: failed.length
+      },
+      results: {
+        imported,
+        duplicates,
+        failed
+      }
+    });
+  });
 });
 
 // PATCH /api/direct-employees/:id
@@ -556,16 +923,24 @@ router.patch('/:id', async (req, res) => {
     }
 
     const nextStatus = b.statusKontrak !== undefined
-      ? (VALID_CONTRACT_STATUS.includes(String(b.statusKontrak).trim()) ? String(b.statusKontrak).trim() : prev.statusKontrak)
-      : prev.statusKontrak;
+      ? normalizeContractStatus(b.statusKontrak)
+      : normalizeContractStatus(prev.statusKontrak);
+
+    const prevDocs = prev.docs && typeof prev.docs === 'object' ? prev.docs : {};
+    const prevEmpStatus = normalizeEmploymentStatus(prevDocs.statusKepegawaian, prev.statusKontrak);
+    const nextEmpStatus = b.statusKepegawaian !== undefined
+      ? normalizeEmploymentStatus(b.statusKepegawaian, nextStatus)
+      : prevEmpStatus;
+    const nextDocs = { ...prevDocs, statusKepegawaian: nextEmpStatus };
 
     const nextDept = b.departemen !== undefined ? String(b.departemen).trim() : (prev.departemen || '');
     const now = new Date().toISOString();
     const changes = [];
+    if (nextEmpStatus !== prevEmpStatus) changes.push(`Status kepegawaian: ${prevEmpStatus} → ${nextEmpStatus}`);
     if (nextStatus !== prev.statusKontrak) changes.push(`Status kontrak: ${prev.statusKontrak} → ${nextStatus}`);
     if (siteBisnis !== prev.siteBisnis) changes.push(`Site: ${prev.siteBisnis || '-'} → ${siteBisnis || '-'}`);
     if ((b.jabatan !== undefined ? String(b.jabatan).trim() : prev.jabatan) !== prev.jabatan) {
-      changes.push(`Jabatan: ${prev.jabatan || '-'} → ${String(b.jabatan).trim() || '-'}`);
+      changes.push(`Posisi: ${prev.jabatan || '-'} → ${String(b.jabatan).trim() || '-'}`);
     }
 
     const history = Array.isArray(prev.history) ? [...prev.history] : [];
@@ -600,6 +975,7 @@ router.patch('/:id', async (req, res) => {
       kontrakBerakhir: b.kontrakBerakhir !== undefined ? (parseValidYmd(b.kontrakBerakhir) || '') : (prev.kontrakBerakhir || ''),
       noHp: b.noHp !== undefined ? String(b.noHp).trim() : (prev.noHp || ''),
       alamat: b.alamat !== undefined ? String(b.alamat).trim() : (prev.alamat || ''),
+      docs: nextDocs,
       history: history.slice(0, 50),
       updatedAt: now,
       updatedBy: req.session.user.username

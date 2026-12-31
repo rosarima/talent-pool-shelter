@@ -48,6 +48,76 @@
     color:#0077CC;font-weight:700;text-decoration:none;cursor:pointer;background:none;border:0;padding:0;text-align:left;
   }
   .emp-name-link:hover{text-decoration:underline;color:#004C99}
+  .emp-name-wrap{display:inline-flex;align-items:center;gap:.45rem}
+  .emp-dot{
+    width:9px;height:9px;border-radius:50%;flex-shrink:0;display:inline-block;
+  }
+  .emp-dot-active{background:#16A34A;box-shadow:0 0 0 3px rgba(22,163,74,.18)}
+  .emp-dot-inactive{background:#DC2626;box-shadow:0 0 0 3px rgba(220,38,38,.18)}
+  .dir-table tbody tr.emp-row-inactive > td{opacity:.74;transition:opacity .15s}
+  .dir-table tbody tr.emp-row-inactive:hover > td{opacity:1}
+  .emp-dot-legend{display:inline-flex;align-items:center;gap:.7rem;font-size:.75rem;color:#64748B}
+  .emp-dot-legend-item{display:inline-flex;align-items:center;gap:.32rem}
+  .emp-status-toggle{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+  .emp-status-opt{position:relative;margin:0;cursor:pointer}
+  .emp-status-opt input{position:absolute;opacity:0;pointer-events:none}
+  .emp-status-pill{
+    display:flex;align-items:center;justify-content:center;gap:.45rem;
+    padding:.38rem .75rem;border-radius:999px;border:1.5px solid #CBD5E1;
+    background:#F8FAFC;color:#475569;font-size:.8rem;font-weight:600;
+    transition:all .18s ease;user-select:none;min-height:31px;
+  }
+  .emp-status-pill:hover{border-color:#94A3B8;background:#F1F5F9}
+  .emp-status-radio{
+    width:16px;height:16px;border-radius:50%;border:2px solid #94A3B8;
+    display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+    transition:all .18s ease;background:#fff;
+  }
+  .emp-status-radio::after{
+    content:"";width:8px;height:8px;border-radius:50%;transform:scale(0);
+    transition:transform .16s cubic-bezier(.34,1.56,.64,1);
+  }
+  .emp-status-opt input[value="Active"]:checked + .emp-status-pill{
+    background:linear-gradient(180deg,#ECFDF5,#D1FAE5);
+    border-color:#16A34A;color:#065F46;
+    box-shadow:0 0 0 3px rgba(22,163,74,.14),0 2px 6px rgba(22,163,74,.15);
+  }
+  .emp-status-opt input[value="Active"]:checked + .emp-status-pill .emp-status-radio{
+    border-color:#16A34A;background:#fff;
+  }
+  .emp-status-opt input[value="Active"]:checked + .emp-status-pill .emp-status-radio::after{
+    background:#16A34A;transform:scale(1);
+  }
+  .emp-status-opt input[value="Non Active"]:checked + .emp-status-pill{
+    background:linear-gradient(180deg,#FEF2F2,#FEE2E2);
+    border-color:#DC2626;color:#991B1B;
+    box-shadow:0 0 0 3px rgba(220,38,38,.14),0 2px 6px rgba(220,38,38,.15);
+  }
+  .emp-status-opt input[value="Non Active"]:checked + .emp-status-pill .emp-status-radio{
+    border-color:#DC2626;background:#fff;
+  }
+  .emp-status-opt input[value="Non Active"]:checked + .emp-status-pill .emp-status-radio::after{
+    background:#DC2626;transform:scale(1);
+  }
+  .emp-status-opt input:focus-visible + .emp-status-pill{outline:2px solid #0066CC;outline-offset:2px}
+  .emp-modal-header{justify-content:space-between;gap:.75rem}
+  .emp-modal-header .modal-title{margin-bottom:0;min-width:0}
+  .emp-modal-header-actions{display:flex;align-items:center;gap:.65rem;margin-left:auto;flex-shrink:0}
+  .emp-modal-header-actions .btn-close{margin:0}
+  #mConfirmEmpStatus{z-index:1065}
+  .modal-backdrop.confirm-emp-backdrop{z-index:1060}
+  .status-confirm-icon{
+    width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
+    font-size:1.55rem;margin:0 auto .8rem;
+  }
+  .status-confirm-icon.to-active{background:#DCFCE7;color:#16A34A;box-shadow:0 0 0 6px rgba(22,163,74,.12)}
+  .status-confirm-icon.to-inactive{background:#FEE2E2;color:#DC2626;box-shadow:0 0 0 6px rgba(220,38,38,.12)}
+  .status-change-pill{
+    display:inline-flex;align-items:center;gap:.35rem;padding:.22rem .65rem;
+    border-radius:999px;font-size:.78rem;font-weight:700;
+  }
+  .status-change-pill.is-active{background:#ECFDF5;color:#047857;border:1px solid #6EE7B7}
+  .status-change-pill.is-inactive{background:#FEF2F2;color:#B91C1C;border:1px solid #FCA5A5}
   .doc-miss{color:#DC2626;font-weight:500;line-height:1.45}
   .doc-ok{color:#059669;font-weight:500;line-height:1.45}
   .doc-link{
@@ -89,6 +159,24 @@
     padding:.3rem .8rem;font-size:.86rem;font-weight:600;color:#0F1E36;
   }
   .hist-item{border-left:3px solid var(--brand);padding:.4rem 0 .4rem .85rem;margin-bottom:.75rem}
+  .imp-dropzone{
+    border:2px dashed #93C5FD;border-radius:12px;background:#F8FBFF;padding:1.35rem 1rem;
+    text-align:center;cursor:pointer;transition:border-color .15s,background-color .15s;
+  }
+  .imp-dropzone:hover,.imp-dropzone.imp-dragover{border-color:#0066CC;background:#EFF6FF}
+  .imp-stat-card{
+    border:1px solid var(--line);border-radius:10px;padding:.65rem .8rem;background:#F8FAFC;text-align:center;
+  }
+  .imp-stat-card .imp-stat-num{font-size:1.3rem;font-weight:700;line-height:1.2}
+  .imp-stat-card.imp-valid{background:#ECFDF5;border-color:#A7F3D0;color:#065F46}
+  .imp-stat-card.imp-invalid{background:#FEF2F2;border-color:#FECACA;color:#991B1B}
+  .imp-stat-card.imp-dup{background:#FFFBEB;border-color:#FDE68A;color:#92400E}
+  .imp-preview-table{font-size:.76rem;margin-bottom:0}
+  .imp-preview-table thead th{position:sticky;top:0;z-index:2;background:#F4F8FD;color:#1E3A5F;white-space:nowrap}
+  .imp-preview-table tr.imp-row-invalid>td{background:#FEF2F2}
+  .imp-preview-table tr.imp-row-dup>td{background:#FFFBEB}
+  .imp-preview-scroll{max-height:360px;overflow:auto}
+  .imp-guide-table{font-size:.75rem;margin-bottom:0}
   @media (max-width:575.98px){
     .dir-head{padding:.8rem .95rem}
     .dir-head .btn{flex:1 1 auto}
@@ -104,6 +192,32 @@
   [data-theme="dark"] .dir-table thead tr.search-row th{background:#0D1F40}
   [data-theme="dark"] .dir-table tbody tr:hover{background:rgba(0,157,240,.12)}
   [data-theme="dark"] .emp-name-link{color:#60B8FF}
+  [data-theme="dark"] .emp-dot-active{background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.22)}
+  [data-theme="dark"] .emp-dot-inactive{background:#EF4444;box-shadow:0 0 0 3px rgba(239,68,68,.24)}
+  [data-theme="dark"] .emp-dot-legend{color:#94A3B8}
+  [data-theme="dark"] .emp-status-pill{background:#0D1F40;border-color:#334E7A;color:#CBD5E1}
+  [data-theme="dark"] .emp-status-pill:hover{background:#132B56;border-color:#4A6B9C}
+  [data-theme="dark"] .emp-status-radio{background:#08142C;border-color:#4A6B9C}
+  [data-theme="dark"] .emp-status-opt input[value="Active"]:checked + .emp-status-pill{
+    background:rgba(22,163,74,.22);border-color:#22C55E;color:#86EFAC;
+    box-shadow:0 0 0 3px rgba(34,197,94,.2);
+  }
+  [data-theme="dark"] .emp-status-opt input[value="Active"]:checked + .emp-status-pill .emp-status-radio{
+    border-color:#22C55E;background:#08142C;
+  }
+  [data-theme="dark"] .emp-status-opt input[value="Active"]:checked + .emp-status-pill .emp-status-radio::after{background:#22C55E}
+  [data-theme="dark"] .emp-status-opt input[value="Non Active"]:checked + .emp-status-pill{
+    background:rgba(220,38,38,.22);border-color:#EF4444;color:#FCA5A5;
+    box-shadow:0 0 0 3px rgba(239,68,68,.2);
+  }
+  [data-theme="dark"] .emp-status-opt input[value="Non Active"]:checked + .emp-status-pill .emp-status-radio{
+    border-color:#EF4444;background:#08142C;
+  }
+  [data-theme="dark"] .emp-status-opt input[value="Non Active"]:checked + .emp-status-pill .emp-status-radio::after{background:#EF4444}
+  [data-theme="dark"] .status-confirm-icon.to-active{background:rgba(22,163,74,.22);color:#4ADE80}
+  [data-theme="dark"] .status-confirm-icon.to-inactive{background:rgba(220,38,38,.22);color:#F87171}
+  [data-theme="dark"] .status-change-pill.is-active{background:rgba(16,185,129,.2);color:#6EE7B7;border-color:rgba(110,231,183,.38)}
+  [data-theme="dark"] .status-change-pill.is-inactive{background:rgba(220,38,38,.2);color:#FCA5A5;border-color:rgba(248,113,113,.38)}
   [data-theme="dark"] .doc-miss,[data-theme="dark"] .st-habis{color:#FCA5A5}
   [data-theme="dark"] .doc-ok,[data-theme="dark"] .st-aktif{color:#6EE7B7}
   [data-theme="dark"] .st-cutoff{color:#FCD34D}
@@ -114,6 +228,17 @@
   [data-theme="dark"] .doc-preview-box{background:#08142C;border-color:var(--line)}
   [data-theme="dark"] .doc-preview-body{background:#061024}
   [data-theme="dark"] .user-pill{background:#11264D;color:#E8F1FC}
+  [data-theme="dark"] .imp-dropzone{background:#0D1F40;border-color:rgba(96,165,250,.45);color:#E8F1FC}
+  [data-theme="dark"] .imp-dropzone:hover,[data-theme="dark"] .imp-dropzone.imp-dragover{background:#132B56;border-color:#38BDF8}
+  [data-theme="dark"] .imp-stat-card{background:#0D1F40;border-color:var(--line);color:#E8F1FC}
+  [data-theme="dark"] .imp-stat-card.imp-valid{background:rgba(16,185,129,.18);border-color:rgba(110,231,183,.35);color:#6EE7B7}
+  [data-theme="dark"] .imp-stat-card.imp-invalid{background:rgba(220,38,38,.18);border-color:rgba(248,113,113,.35);color:#FCA5A5}
+  [data-theme="dark"] .imp-stat-card.imp-dup{background:rgba(245,158,11,.18);border-color:rgba(252,211,77,.35);color:#FCD34D}
+  [data-theme="dark"] .imp-preview-table{color:#E8F1FC;--bs-table-bg:transparent;--bs-table-color:#E8F1FC}
+  [data-theme="dark"] .imp-preview-table thead th{background:#11264D;color:#93C5FD;border-color:var(--line)}
+  [data-theme="dark"] .imp-preview-table tr.imp-row-invalid>td{background:rgba(220,38,38,.14);color:#FECACA}
+  [data-theme="dark"] .imp-preview-table tr.imp-row-dup>td{background:rgba(245,158,11,.14);color:#FDE68A}
+  [data-theme="dark"] .imp-guide-table{color:#E8F1FC;--bs-table-bg:transparent;--bs-table-color:#E8F1FC}
 </style>
 </head>
 <body data-i18n-title="dir.pageTitle">
@@ -148,15 +273,15 @@
         <button type="button" class="btn btn-primary btn-sm" id="btnAddEmp">
           <i class="bi bi-person-plus-fill me-1"></i><span data-i18n="dir.addBtn">Tambah Karyawan</span>
         </button>
+        <button type="button" class="btn btn-outline-success btn-sm fw-semibold" id="btnImportExcel">
+          <i class="bi bi-file-earmark-arrow-up me-1"></i><span data-i18n="dir.importBtn">Import Excel</span>
+        </button>
         <button type="button" class="btn btn-info btn-sm text-white fw-semibold" id="btnScanPkwt">
           <i class="bi bi-camera me-1"></i><span>Scan Foto PKWT</span>
         </button>
         <a href="/daftar-kontrak-habis" class="btn btn-warning btn-sm" id="btnContractList">
           <i class="bi bi-calendar-x me-1"></i><span data-i18n="dir.expiredListBtn">Daftar Kontrak Habis</span>
         </a>
-        <button type="button" class="btn btn-outline-secondary btn-sm" id="btnDepts">
-          <i class="bi bi-building me-1"></i><span data-i18n="dir.deptBtn">Kelola Departemen</span>
-        </button>
         <div class="btn-group">
           <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
             <i class="bi bi-download me-1"></i><span data-i18n="dir.exportBtn">Export</span>
@@ -183,11 +308,66 @@
     <div class="dir-table-wrap">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 small">
         <div class="d-flex align-items-center gap-2 flex-wrap">
-          <span id="entriesInfo" class="text-secondary">Showing 0 to 0 of 0 entries</span>
+          <span class="emp-dot-legend" aria-label="Keterangan status kepegawaian">
+            <span class="fw-semibold">Status Kepegawaian:</span>
+            <span class="emp-dot-legend-item"><span class="emp-dot emp-dot-active"></span>Active</span>
+            <span class="emp-dot-legend-item"><span class="emp-dot emp-dot-inactive"></span>Non Active</span>
+          </span>
           <button type="button" class="btn btn-outline-danger btn-sm d-none" id="btnBulkDel">
             <i class="bi bi-trash3 me-1"></i><span id="bulkDelTxt">Hapus terpilih (0)</span>
           </button>
         </div>
+      </div>
+
+      <div class="table-responsive border rounded-3">
+        <table class="table table-bordered align-middle dir-table">
+          <thead>
+            <tr>
+              <th class="text-center" style="width:36px"><input type="checkbox" class="form-check-input" id="chkAll" aria-label="Pilih semua"></th>
+              <th class="sortable" data-sort="employeeId">ID Karyawan <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
+              <th class="sortable" data-sort="nikKtp">NIK KTP <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
+              <th class="sortable" data-sort="fullName">Nama Lengkap <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
+              <th class="sortable" data-sort="bisnisUnit">Bisnis Unit <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
+              <th class="sortable" data-sort="siteBisnis">Site Bisnis <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
+              <th class="sortable" data-sort="departemen">Posisi <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
+              <th class="sortable" data-sort="completeness">Kelengkapan Dokumen <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
+              <th class="sortable" data-sort="statusKontrak">Status Kontrak <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
+              <th class="text-center">#</th>
+            </tr>
+            <tr class="search-row">
+              <th></th>
+              <th><input class="form-control form-control-sm col-search" data-col="employeeId" placeholder="Cari ID Kary..."></th>
+              <th><input class="form-control form-control-sm col-search" data-col="nikKtp" placeholder="Cari NIK KTP"></th>
+              <th><input class="form-control form-control-sm col-search" data-col="fullName" placeholder="Cari Nama..."></th>
+              <th><input class="form-control form-control-sm col-search" data-col="bisnisUnit" placeholder="Cari Bisn..."></th>
+              <th><input class="form-control form-control-sm col-search" data-col="siteBisnis" placeholder="Cari Site..."></th>
+              <th><input class="form-control form-control-sm col-search" data-col="departemen" placeholder="Cari Posisi..."></th>
+              <th>
+                <select class="form-select form-select-sm" id="colComp">
+                  <option value="">Semua</option>
+                  <option value="incomplete">Belum Lengkap</option>
+                  <option value="complete">Sudah Lengkap</option>
+                </select>
+              </th>
+              <th>
+                <select class="form-select form-select-sm" id="colContract">
+                  <option value="">Semua</option>
+                  <option value="Aktif">Aktif</option>
+                  <option value="Mendekati">Mendekati</option>
+                  <option value="Habis">Habis</option>
+                </select>
+              </th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr><td colspan="10" class="text-center py-5 text-secondary">Memuat data karyawan...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 small">
+        <span id="entriesInfo" class="text-secondary">Showing 0 to 0 of 0 entries</span>
         <div class="d-flex align-items-center gap-2">
           <span class="text-secondary">Show</span>
           <select id="pageSize" class="form-select form-select-sm" style="width:auto">
@@ -202,53 +382,6 @@
           <ul class="pagination pagination-sm mb-0" id="pager"></ul>
         </nav>
       </div>
-
-      <div class="table-responsive border rounded-3">
-        <table class="table table-bordered align-middle dir-table">
-          <thead>
-            <tr>
-              <th class="text-center" style="width:36px"><input type="checkbox" class="form-check-input" id="chkAll" aria-label="Pilih semua"></th>
-              <th class="sortable" data-sort="employeeId">ID Karyawan <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
-              <th class="sortable" data-sort="nikKtp">NIK KTP <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
-              <th class="sortable" data-sort="fullName">Nama Lengkap <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
-              <th class="sortable" data-sort="bisnisUnit">Bisnis Unit <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
-              <th class="sortable" data-sort="siteBisnis">Site Bisnis <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
-              <th class="sortable" data-sort="departemen">Departemen <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
-              <th class="sortable" data-sort="completeness">Kelengkapan Dokumen <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
-              <th class="sortable" data-sort="statusKontrak">Status Kontrak <i class="bi bi-arrow-down-up small opacity-50 ms-1"></i></th>
-              <th class="text-center">#</th>
-            </tr>
-            <tr class="search-row">
-              <th></th>
-              <th><input class="form-control form-control-sm col-search" data-col="employeeId" placeholder="Cari ID Kary..."></th>
-              <th><input class="form-control form-control-sm col-search" data-col="nikKtp" placeholder="Cari NIK KTP"></th>
-              <th><input class="form-control form-control-sm col-search" data-col="fullName" placeholder="Cari Nama..."></th>
-              <th><input class="form-control form-control-sm col-search" data-col="bisnisUnit" placeholder="Cari Bisn..."></th>
-              <th><input class="form-control form-control-sm col-search" data-col="siteBisnis" placeholder="Cari Site..."></th>
-              <th><input class="form-control form-control-sm col-search" data-col="departemen" placeholder="Cari Dept..."></th>
-              <th>
-                <select class="form-select form-select-sm" id="colComp">
-                  <option value="">Semua</option>
-                  <option value="incomplete">Belum Lengkap</option>
-                  <option value="complete">Sudah Lengkap</option>
-                </select>
-              </th>
-              <th>
-                <select class="form-select form-select-sm" id="colContract">
-                  <option value="">Semua</option>
-                  <option value="Aktif">Aktif</option>
-                  <option value="Kontrak Habis">Kontrak Habis</option>
-                  <option value="Cut Off">Cut Off</option>
-                </select>
-              </th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="tbody">
-            <tr><td colspan="10" class="text-center py-5 text-secondary">Memuat data karyawan...</td></tr>
-          </tbody>
-        </table>
-      </div>
     </div>
   </section>
 </main>
@@ -259,10 +392,10 @@
 <div class="modal fade" id="mEmp" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-lg">
     <form class="modal-content" id="fEmp" novalidate>
-      <div class="modal-header">
+      <div class="modal-header emp-modal-header">
         <h2 class="modal-title h5" id="mEmpTitle"><i class="bi bi-person-plus me-2 text-primary"></i>Tambah Karyawan Direct</h2>
-        <div class="d-flex align-items-center gap-2">
-          <button type="button" class="btn btn-outline-info btn-sm" id="btnEmpScanPkwt"><i class="bi bi-camera me-1"></i>Scan Foto PKWT</button>
+        <div class="emp-modal-header-actions">
+          <button type="button" class="btn btn-outline-info btn-sm text-nowrap" id="btnEmpScanPkwt"><i class="bi bi-camera me-1"></i>Scan Foto PKWT</button>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
         </div>
       </div>
@@ -296,10 +429,29 @@
             <label for="eSite" class="form-label fw-semibold small">Site Bisnis <span class="text-danger">*</span></label>
             <input id="eSite" class="form-control form-control-sm" placeholder="mis. TAKA GEODRIL BANDUNG" required>
           </div>
-          <div class="col-md-12">
-            <label for="eDept" class="form-label fw-semibold small">Departemen</label>
-            <input id="eDept" list="deptList" class="form-control form-control-sm" placeholder="Pilih atau ketik departemen">
+          <div class="col-md-7">
+            <label for="eDept" class="form-label fw-semibold small">Posisi</label>
+            <input id="eDept" list="deptList" class="form-control form-control-sm" placeholder="Pilih atau ketik posisi">
             <datalist id="deptList"></datalist>
+          </div>
+          <div class="col-md-5">
+            <span class="form-label fw-semibold small d-block">Status Kepegawaian</span>
+            <div class="emp-status-toggle" role="radiogroup" aria-label="Status Kepegawaian">
+              <label class="emp-status-opt">
+                <input type="radio" name="eEmpStatus" id="eEmpStatusActive" value="Active" checked>
+                <span class="emp-status-pill">
+                  <span class="emp-status-radio"></span>
+                  <span>Active</span>
+                </span>
+              </label>
+              <label class="emp-status-opt">
+                <input type="radio" name="eEmpStatus" id="eEmpStatusInactive" value="Non Active">
+                <span class="emp-status-pill">
+                  <span class="emp-status-radio"></span>
+                  <span>Non Active</span>
+                </span>
+              </label>
+            </div>
           </div>
           <div class="col-md-4">
             <label for="eKota" class="form-label fw-semibold small">Kota/Kabupaten KTP</label>
@@ -317,8 +469,8 @@
             <label for="eStatus" class="form-label fw-semibold small">Status Kontrak</label>
             <select id="eStatus" class="form-select form-select-sm">
               <option value="Aktif">Aktif</option>
-              <option value="Kontrak Habis">Kontrak Habis</option>
-              <option value="Cut Off">Cut Off</option>
+              <option value="Mendekati">Mendekati</option>
+              <option value="Habis">Habis</option>
             </select>
           </div>
           <div class="col-md-4">
@@ -487,26 +639,6 @@
   </div>
 </div>
 
-<!-- Modal Kelola Departemen -->
-<div class="modal fade" id="mDept" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 class="modal-title h5"><i class="bi bi-building me-2 text-primary"></i>Kelola Departemen</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-      </div>
-      <div class="modal-body">
-        <form id="fDept" class="input-group input-group-sm mb-3">
-          <input id="deptInput" class="form-control" maxlength="60" placeholder="Nama departemen baru..." required>
-          <button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg me-1"></i>Tambah</button>
-        </form>
-        <div id="deptErr" class="alert alert-danger py-2 mb-2 d-none small"></div>
-        <div id="deptWrap" class="list-group list-group-flush border rounded-3"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- Modal Scan Kamera / Upload PKWT -->
 <div class="modal fade" id="mScanPkwt" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -576,18 +708,53 @@
             <div class="col-md-6"><label class="form-label mb-0 text-secondary">Nama Lengkap <span class="text-danger">*</span></label><input id="scName" class="form-control form-control-sm"></div>
             <div class="col-md-6"><label class="form-label mb-0 text-secondary">NIK KTP <span class="text-danger">*</span></label><input id="scNik" class="form-control form-control-sm mono" maxlength="16"></div>
             <div class="col-md-4"><label class="form-label mb-0 text-secondary">Tempat Lahir</label><input id="scTempat" class="form-control form-control-sm"></div>
-            <div class="col-md-4"><label class="form-label mb-0 text-secondary">Tanggal Lahir</label><input id="scTglLahir" type="date" class="form-control form-control-sm"></div>
+            <div class="col-md-4">
+              <label for="scTglLahir" class="form-label mb-0 text-secondary text-nowrap">Tanggal Lahir</label>
+              <div class="input-group input-group-sm">
+                <input id="scTglLahir" type="text" class="form-control form-control-sm mono" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric">
+                <button type="button" class="btn btn-outline-secondary" id="scTglLahirPickBtn" title="Pilih dari kalender" aria-label="Pilih tanggal lahir">
+                  <i class="bi bi-calendar3"></i>
+                </button>
+              </div>
+              <input id="scTglLahirPicker" type="date" class="position-absolute opacity-0 pe-none" style="width:0;height:0" tabindex="-1" aria-hidden="true">
+            </div>
             <div class="col-md-4"><label class="form-label mb-0 text-secondary">Jenis Kelamin</label>
               <select id="scJk" class="form-select form-select-sm"><option value="">-</option><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select>
             </div>
             <div class="col-md-12"><label class="form-label mb-0 text-secondary">Alamat</label><input id="scAlamat" class="form-control form-control-sm"></div>
-            <div class="col-md-4"><label class="form-label mb-0 text-secondary">Tanggal Masuk (DOJ)</label><input id="scDoj" type="date" class="form-control form-control-sm"></div>
-            <div class="col-md-4"><label class="form-label mb-0 text-secondary">Mulai Periode Kontrak</label><input id="scMulai" type="date" class="form-control form-control-sm"></div>
-            <div class="col-md-4"><label class="form-label mb-0 text-secondary">Berakhir Periode Kontrak</label><input id="scAkhir" type="date" class="form-control form-control-sm"></div>
+            <div class="col-md-4">
+              <label for="scDoj" class="form-label mb-0 text-secondary text-nowrap">Tanggal Masuk (DOJ)</label>
+              <div class="input-group input-group-sm">
+                <input id="scDoj" type="text" class="form-control form-control-sm mono" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric">
+                <button type="button" class="btn btn-outline-secondary" id="scDojPickBtn" title="Pilih dari kalender" aria-label="Pilih tanggal masuk">
+                  <i class="bi bi-calendar3"></i>
+                </button>
+              </div>
+              <input id="scDojPicker" type="date" class="position-absolute opacity-0 pe-none" style="width:0;height:0" tabindex="-1" aria-hidden="true">
+            </div>
+            <div class="col-md-4">
+              <label for="scMulai" class="form-label mb-0 text-secondary text-nowrap">Mulai Periode Kontrak</label>
+              <div class="input-group input-group-sm">
+                <input id="scMulai" type="text" class="form-control form-control-sm mono" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric">
+                <button type="button" class="btn btn-outline-secondary" id="scMulaiPickBtn" title="Pilih dari kalender" aria-label="Pilih mulai periode kontrak">
+                  <i class="bi bi-calendar3"></i>
+                </button>
+              </div>
+              <input id="scMulaiPicker" type="date" class="position-absolute opacity-0 pe-none" style="width:0;height:0" tabindex="-1" aria-hidden="true">
+            </div>
+            <div class="col-md-4">
+              <label for="scAkhir" class="form-label mb-0 text-secondary text-nowrap">Berakhir Periode Kontrak</label>
+              <div class="input-group input-group-sm">
+                <input id="scAkhir" type="text" class="form-control form-control-sm mono" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric">
+                <button type="button" class="btn btn-outline-secondary" id="scAkhirPickBtn" title="Pilih dari kalender" aria-label="Pilih berakhir periode kontrak">
+                  <i class="bi bi-calendar3"></i>
+                </button>
+              </div>
+              <input id="scAkhirPicker" type="date" class="position-absolute opacity-0 pe-none" style="width:0;height:0" tabindex="-1" aria-hidden="true">
+            </div>
             <div class="col-md-6"><label class="form-label mb-0 text-secondary">Site Unit / Bisnis Unit</label><input id="scBu" class="form-control form-control-sm"></div>
             <div class="col-md-6"><label class="form-label mb-0 text-secondary">Site Bisnis</label><input id="scSite" class="form-control form-control-sm"></div>
-            <div class="col-md-6"><label class="form-label mb-0 text-secondary">Departemen</label><input id="scDept" class="form-control form-control-sm"></div>
-            <div class="col-md-6"><label class="form-label mb-0 text-secondary">Perusahaan (PKWT)</label><input id="scCompany" class="form-control form-control-sm"></div>
+            <div class="col-md-12"><label class="form-label mb-0 text-secondary">Posisi</label><input id="scDept" class="form-control form-control-sm"></div>
           </div>
           <details id="scanRawDetails" class="mt-2 small d-none">
             <summary class="text-secondary" style="cursor:pointer">Lihat teks mentah hasil pembacaan (OCR / PDF)</summary>
@@ -645,6 +812,288 @@
   </div>
 </div>
 
+<!-- Modal Import Data Karyawan dari Excel -->
+<div class="modal fade" id="mImportExcel" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5"><i class="bi bi-file-earmark-excel-fill me-2 text-success"></i>Import Data Karyawan (Excel)</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Langkah 1: Upload & Template -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div class="small text-secondary">
+            Unggah file Excel <strong>(.xlsx atau .xls)</strong> maks. <strong>4 MB</strong> dan <strong>2.500 baris</strong> total dari semua sheet.
+            Jika file memiliki banyak sheet tanpa kolom <strong>Site Bisnis</strong>, seluruh sheet akan dibaca dan <strong>nama sheet otomatis menjadi Site Bisnis</strong>.
+            Data duplikat berdasarkan <strong>NIK KTP</strong> atau <strong>ID Karyawan</strong> otomatis dilewati dan tidak menimpa data lama.
+          </div>
+          <a href="/api/direct-employees/import/template" class="btn btn-outline-success btn-sm flex-shrink-0" id="btnImpTemplate">
+            <i class="bi bi-download me-1"></i>Download Template Excel
+          </a>
+        </div>
+
+        <details class="border rounded-3 p-2 mb-3 small" id="impGuideDetails">
+          <summary class="fw-semibold text-primary" style="cursor:pointer">
+            <i class="bi bi-info-circle me-1"></i>Lihat Format &amp; Panduan Kolom Excel
+          </summary>
+          <div class="mt-2">
+            <p class="mb-2 text-secondary">
+              Kolom bertanda <span class="text-danger fw-bold">*</span> wajib diisi pada setiap baris.
+              Anda juga dapat langsung menggunakan file Excel hasil <strong>Export</strong> dari halaman Karyawan Direct.
+              Simpan kolom <strong>NIK KTP</strong>, <strong>ID Karyawan</strong>, dan <strong>No. HP</strong> dengan format <em>Text</em> agar angka tidak berubah.
+            </p>
+            <div class="table-responsive border rounded-2" style="max-height:220px;overflow:auto">
+              <table class="table table-sm table-bordered mb-0 imp-guide-table">
+                <thead>
+                  <tr>
+                    <th>Nama Kolom</th>
+                    <th>Status</th>
+                    <th>Format &amp; Aturan</th>
+                    <th>Contoh</th>
+                  </tr>
+                </thead>
+                <tbody id="impGuideBody">
+                  <tr><td colspan="4" class="text-center text-secondary py-2">Memuat panduan kolom...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <div class="imp-dropzone mb-3" id="impDropzone" role="button" tabindex="0" aria-label="Pilih file Excel">
+          <input type="file" id="impFileInput" class="d-none" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+          <i class="bi bi-cloud-arrow-up fs-1 text-primary d-block mb-1"></i>
+          <div class="fw-semibold" id="impDropTitle">Klik untuk memilih file Excel atau tarik file ke sini</div>
+          <div class="small text-secondary" id="impDropSub">Format yang didukung: .xlsx, .xls (maks. 4 MB)</div>
+          <div class="mt-2 d-none" id="impFileChip">
+            <span class="badge text-bg-primary px-3 py-2 fw-normal">
+              <i class="bi bi-file-earmark-excel me-1"></i><span id="impFileName">-</span> (<span id="impFileSize">-</span>)
+            </span>
+            <button type="button" class="btn btn-link btn-sm text-danger text-decoration-none ms-1" id="impClearFile">Ganti file</button>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+          <div style="min-width:240px;max-width:340px;flex:1 1 240px">
+            <label for="impBisnisUnit" class="form-label small fw-semibold mb-1">
+              <i class="bi bi-building me-1 text-primary"></i>Bisnis Unit untuk File Ini
+            </label>
+            <select id="impBisnisUnit" class="form-select form-select-sm">
+              <option value="">-- Ikuti kolom Excel / Kosong --</option>
+              <option value="SIG">SIG</option>
+              <option value="GSU">GSU</option>
+              <option value="RCI">RCI</option>
+            </select>
+            <div class="form-text small mt-1">Jika dipilih, semua baris Excel otomatis terisi Bisnis Unit tersebut.</div>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-primary btn-sm px-3" id="btnImpPreview" disabled>
+              <span class="spinner-border spinner-border-sm me-1 d-none" id="impPreviewSp"></span>
+              <i class="bi bi-table me-1"></i>Baca &amp; Preview Data
+            </button>
+          </div>
+        </div>
+
+        <div id="impErr" class="alert alert-danger py-2 small d-none" role="alert"></div>
+
+        <!-- Langkah 2: Preview Data -->
+        <div id="impPreviewSection" class="d-none">
+          <hr class="my-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <h3 class="h6 fw-bold mb-0"><i class="bi bi-eye me-1 text-primary"></i>Preview Data Import</h3>
+            <span class="small text-secondary" id="impSheetMeta">-</span>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6 col-md-3">
+              <div class="imp-stat-card">
+                <div class="imp-stat-num" id="impStatTotal">0</div>
+                <div class="small">Total Baris</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="imp-stat-card imp-valid">
+                <div class="imp-stat-num" id="impStatValid">0</div>
+                <div class="small">Valid (Siap Import)</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="imp-stat-card imp-invalid">
+                <div class="imp-stat-num" id="impStatInvalid">0</div>
+                <div class="small">Tidak Valid</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="imp-stat-card imp-dup">
+                <div class="imp-stat-num" id="impStatDup">0</div>
+                <div class="small">Duplikat (Dilewati)</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="impAutoSiteInfo" class="alert alert-success py-2 small d-none mb-2"></div>
+          <div id="impColWarn" class="alert alert-warning py-2 small d-none mb-2"></div>
+          <div id="impColInfo" class="alert alert-info py-2 small d-none mb-2"></div>
+          <div id="impSkippedInfo" class="alert alert-secondary py-2 small d-none mb-2"></div>
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <div class="btn-group btn-group-sm" role="group" aria-label="Filter status preview" id="impFilterGroup">
+                <button type="button" class="btn btn-outline-secondary active" data-impfilter="all">Semua (<span id="impFAll">0</span>)</button>
+                <button type="button" class="btn btn-outline-success" data-impfilter="valid">Valid (<span id="impFValid">0</span>)</button>
+                <button type="button" class="btn btn-outline-danger" data-impfilter="invalid">Tidak Valid (<span id="impFInvalid">0</span>)</button>
+                <button type="button" class="btn btn-outline-warning" data-impfilter="duplicate">Duplikat (<span id="impFDup">0</span>)</button>
+              </div>
+              <select id="impSheetFilter" class="form-select form-select-sm d-none" style="width:auto;min-width:150px" aria-label="Filter sheet Excel">
+                <option value="">Semua Sheet</option>
+              </select>
+            </div>
+            <span class="small text-secondary" id="impFilterCount"></span>
+          </div>
+
+          <div class="table-responsive border rounded-3 imp-preview-scroll">
+            <table class="table table-sm table-bordered align-middle imp-preview-table">
+              <thead>
+                <tr>
+                  <th>Sheet</th>
+                  <th class="text-center">Baris</th>
+                  <th>Status</th>
+                  <th style="min-width:220px">Keterangan / Validasi</th>
+                  <th>ID Karyawan</th>
+                  <th>NIK KTP</th>
+                  <th style="min-width:150px">Nama Lengkap</th>
+                  <th>Branch</th>
+                  <th>Bisnis Unit</th>
+                  <th style="min-width:150px">Site Bisnis</th>
+                  <th>Posisi</th>
+                  <th>Jabatan</th>
+                  <th>Status Kontrak</th>
+                  <th>Mulai Kontrak</th>
+                  <th>Akhir Kontrak</th>
+                  <th>DOJ</th>
+                  <th>PTKP</th>
+                  <th>Tempat, Tgl Lahir</th>
+                  <th>JK</th>
+                  <th>No. HP</th>
+                  <th>Wilayah KTP</th>
+                  <th style="min-width:180px">Alamat KTP</th>
+                </tr>
+              </thead>
+              <tbody id="impPreviewBody"></tbody>
+            </table>
+          </div>
+          <div class="small text-secondary mt-2" id="impTruncNote"></div>
+        </div>
+
+        <!-- Langkah 3: Ringkasan Hasil Import -->
+        <div id="impResultSection" class="d-none">
+          <hr class="my-3">
+          <div class="alert alert-success mb-3" id="impResultAlert">
+            <div class="fw-bold mb-1"><i class="bi bi-check-circle-fill me-1"></i>Proses Import Selesai</div>
+            <div class="small" id="impResultMsg">-</div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6 col-md-3">
+              <div class="imp-stat-card">
+                <div class="imp-stat-num" id="impResTotal">0</div>
+                <div class="small">Total Data Excel</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="imp-stat-card imp-valid">
+                <div class="imp-stat-num" id="impResImported">0</div>
+                <div class="small">Berhasil Diimport</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="imp-stat-card imp-dup">
+                <div class="imp-stat-num" id="impResDup">0</div>
+                <div class="small">Duplikat Dilewati</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="imp-stat-card imp-invalid">
+                <div class="imp-stat-num" id="impResFailed">0</div>
+                <div class="small">Gagal Disimpan</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="impResFailWrap" class="d-none mb-3">
+            <div class="fw-bold small text-danger mb-1"><i class="bi bi-x-circle me-1"></i>Rincian Baris Gagal / Tidak Valid:</div>
+            <div class="table-responsive border rounded-2" style="max-height:180px;overflow:auto">
+              <table class="table table-sm table-bordered mb-0 imp-guide-table">
+                <thead><tr><th>Sheet</th><th>Baris</th><th>NIK KTP</th><th>Nama</th><th>Alasan</th></tr></thead>
+                <tbody id="impResFailBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="impResDupWrap" class="d-none mb-3">
+            <div class="fw-bold small text-warning-emphasis mb-1"><i class="bi bi-exclamation-triangle me-1"></i>Rincian Baris Duplikat (Dilewati):</div>
+            <div class="table-responsive border rounded-2" style="max-height:180px;overflow:auto">
+              <table class="table table-sm table-bordered mb-0 imp-guide-table">
+                <thead><tr><th>Sheet</th><th>Baris</th><th>NIK KTP</th><th>ID Karyawan</th><th>Nama</th><th>Alasan</th></tr></thead>
+                <tbody id="impResDupBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="impResOkWrap" class="d-none">
+            <details class="small">
+              <summary class="fw-semibold text-success" style="cursor:pointer">Lihat daftar baris yang berhasil diimport</summary>
+              <div class="table-responsive border rounded-2 mt-2" style="max-height:180px;overflow:auto">
+                <table class="table table-sm table-bordered mb-0 imp-guide-table">
+                  <thead><tr><th>Sheet</th><th>Baris</th><th>ID Sistem</th><th>NIK KTP</th><th>Nama</th><th>Site Bisnis</th></tr></thead>
+                  <tbody id="impResOkBody"></tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer justify-content-between">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-primary btn-sm d-none" id="btnImpReset">
+            <i class="bi bi-arrow-repeat me-1"></i>Upload File Lain
+          </button>
+          <button type="button" class="btn btn-success btn-sm px-3 d-none" id="btnImpCommit">
+            <span class="spinner-border spinner-border-sm me-1 d-none" id="impCommitSp"></span>
+            <i class="bi bi-cloud-arrow-up-fill me-1"></i><span id="impCommitTxt">Import Semua Data</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Konfirmasi Perubahan Status Kepegawaian -->
+<div class="modal fade" id="mConfirmEmpStatus" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered modal-sm" style="max-width:390px">
+    <div class="modal-content">
+      <div class="modal-body text-center p-4">
+        <div class="status-confirm-icon to-inactive" id="csIcon"><i class="bi bi-exclamation-circle-fill"></i></div>
+        <h2 class="h6 fw-bold mb-2">Konfirmasi Perubahan Status</h2>
+        <p class="small text-secondary mb-3" id="csMessage">
+          Apakah Anda yakin ingin mengubah status kepegawaian karyawan ini?
+        </p>
+        <div class="d-inline-flex align-items-center justify-content-center gap-2 mb-3">
+          <span class="status-change-pill is-active" id="csFromBadge"></span>
+          <i class="bi bi-arrow-right text-secondary"></i>
+          <span class="status-change-pill is-inactive" id="csToBadge"></span>
+        </div>
+        <div class="d-flex justify-content-center gap-2 mt-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm px-4" id="csNoBtn" data-bs-dismiss="modal">Tidak</button>
+          <button type="button" class="btn btn-danger btn-sm px-4 fw-semibold" id="csYesBtn">Ya</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Konfirmasi Hapus -->
 <div class="modal fade" id="mDel" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-sm">
@@ -677,6 +1126,8 @@ let employees = [];
 let departments = [];
 let selectedIds = new Set();
 let editingId = null;
+let editingInitialEmpStatus = 'Active';
+let pendingEmpSavePayload = null;
 let docEmpId = null;
 let pendingDelFn = null;
 let sortCol = '';
@@ -766,13 +1217,13 @@ function getFilteredRows() {
 }
 
 function statusClass(st) {
-  if (st === 'Kontrak Habis') return 'st-habis';
-  if (st === 'Cut Off') return 'st-cutoff';
+  if (st === 'Habis' || st === 'Kontrak Habis') return 'st-habis';
+  if (st === 'Mendekati' || st === 'Cut Off') return 'st-cutoff';
   return 'st-aktif';
 }
 function contractSelectCls(st) {
-  if (st === 'Kontrak Habis') return 'cs-habis';
-  if (st === 'Cut Off') return 'cs-cutoff';
+  if (st === 'Habis' || st === 'Kontrak Habis') return 'cs-habis';
+  if (st === 'Mendekati' || st === 'Cut Off') return 'cs-cutoff';
   return 'cs-aktif';
 }
 
@@ -847,12 +1298,21 @@ function render() {
         ).join(', ')}</div>`
       : '';
     const st = e.statusKontrak || 'Aktif';
+    const empStatus = e.statusKepegawaian || ((st === 'Habis' || st === 'Kontrak Habis' || st === 'Cut Off') ? 'Non Active' : 'Active');
+    const isActive = empStatus === 'Active';
+    const dotCls = isActive ? 'emp-dot-active' : 'emp-dot-inactive';
+    const dotLabel = isActive ? 'Active' : 'Non Active';
     return `
-    <tr>
+    <tr class="${isActive ? '' : 'emp-row-inactive'}">
       <td class="text-center"><input type="checkbox" class="form-check-input row-chk" data-id="${esc(e.id)}" ${selectedIds.has(e.id) ? 'checked' : ''}></td>
       <td class="mono">${esc(e.employeeId || '')}</td>
       <td class="mono">${esc(e.nikKtp)}</td>
-      <td><button type="button" class="emp-name-link" data-view="${esc(e.id)}">${esc(e.fullName)}</button></td>
+      <td>
+        <span class="emp-name-wrap">
+          <span class="emp-dot ${dotCls}" title="${dotLabel}" aria-label="Status kepegawaian: ${dotLabel}"></span>
+          <button type="button" class="emp-name-link" data-view="${esc(e.id)}">${esc(e.fullName)}</button>
+        </span>
+      </td>
       <td>${esc(e.bisnisUnit)}</td>
       <td>${esc(e.siteBisnis)}</td>
       <td>${esc(displayDept(e))}</td>
@@ -860,8 +1320,8 @@ function render() {
       <td>
         <select class="form-select form-select-sm contract-sel ${contractSelectCls(st)}" data-contract-id="${esc(e.id)}" aria-label="Status Kontrak">
           <option value="Aktif" ${st === 'Aktif' ? 'selected' : ''}>Aktif</option>
-          <option value="Kontrak Habis" ${st === 'Kontrak Habis' ? 'selected' : ''}>Kontrak Habis</option>
-          <option value="Cut Off" ${st === 'Cut Off' ? 'selected' : ''}>Cut Off</option>
+          <option value="Mendekati" ${st === 'Mendekati' ? 'selected' : ''}>Mendekati</option>
+          <option value="Habis" ${st === 'Habis' ? 'selected' : ''}>Habis</option>
         </select>
       </td>
       <td>
@@ -990,6 +1450,13 @@ function openEmpModal(emp = null, keepPendingPkwt = false) {
   $('eBu').value = emp ? (emp.bisnisUnit || '') : 'SIG';
   $('eSite').value = emp ? (emp.siteBisnis || '') : '';
   $('eDept').value = emp ? displayDept(emp) : '';
+  const empStatusVal = emp
+    ? (emp.statusKepegawaian || (((emp.statusKontrak || 'Aktif') === 'Habis' || emp.statusKontrak === 'Kontrak Habis' || emp.statusKontrak === 'Cut Off') ? 'Non Active' : 'Active'))
+    : 'Active';
+  editingInitialEmpStatus = empStatusVal;
+  pendingEmpSavePayload = null;
+  $('eEmpStatusActive').checked = empStatusVal !== 'Non Active';
+  $('eEmpStatusInactive').checked = empStatusVal === 'Non Active';
   $('eKota').value = emp ? (emp.kotaKtp || '') : '';
   $('eKec').value = emp ? (emp.kecamatanKtp || '') : '';
   $('eDesa').value = emp ? (emp.desaKtp || '') : '';
@@ -1006,34 +1473,7 @@ function openEmpModal(emp = null, keepPendingPkwt = false) {
   modal('mEmp').show();
 }
 
-$('btnAddEmp').addEventListener('click', () => openEmpModal(null));
-$('fEmp').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  $('eErr').classList.add('d-none');
-  const payload = {
-    employeeId: $('eEmpId').value.trim(),
-    nikKtp: $('eNik').value.trim(),
-    fullName: $('eName').value.trim(),
-    branch: $('eBranch').value.trim(),
-    bisnisUnit: $('eBu').value.trim(),
-    siteBisnis: $('eSite').value.trim(),
-    jabatan: $('eDept').value.trim(),
-    departemen: $('eDept').value.trim(),
-    kotaKtp: $('eKota').value.trim(),
-    kecamatanKtp: $('eKec').value.trim(),
-    desaKtp: $('eDesa').value.trim(),
-    tempatLahir: $('eTempatLahir').value.trim(),
-    tanggalLahir: $('eTglLahir').value,
-    jenisKelamin: $('eJk').value,
-    statusKontrak: $('eStatus').value,
-    statusPtkp: $('ePtkp').value,
-    doj: $('eDoj').value,
-    kontrakMulai: $('eMulai').value,
-    kontrakBerakhir: $('eAkhir').value,
-    noHp: $('eHp').value.trim(),
-    alamat: $('eAlamat').value.trim()
-  };
-
+async function saveEmployeePayload(payload) {
   $('eSaveBtn').disabled = true; $('eSp').classList.remove('d-none');
   try {
     const j = await api(editingId ? `/api/direct-employees/${encodeURIComponent(editingId)}` : '/api/direct-employees', {
@@ -1070,6 +1510,79 @@ $('fEmp').addEventListener('submit', async (e) => {
   } finally {
     $('eSaveBtn').disabled = false; $('eSp').classList.add('d-none');
   }
+}
+
+function showConfirmEmpStatusModal(fullName, fromStatus, toStatus, payload) {
+  pendingEmpSavePayload = payload;
+  const toActive = toStatus === 'Active';
+  const fromActive = fromStatus === 'Active';
+  $('csIcon').className = `status-confirm-icon ${toActive ? 'to-active' : 'to-inactive'}`;
+  $('csIcon').innerHTML = toActive
+    ? '<i class="bi bi-check-circle-fill"></i>'
+    : '<i class="bi bi-exclamation-circle-fill"></i>';
+  $('csMessage').innerHTML = `Apakah Anda yakin ingin mengubah status kepegawaian <strong>${esc(fullName || 'karyawan ini')}</strong> dari <strong>${esc(fromStatus)}</strong> menjadi <strong>${esc(toStatus)}</strong>?`;
+  $('csFromBadge').className = `status-change-pill ${fromActive ? 'is-active' : 'is-inactive'}`;
+  $('csFromBadge').innerHTML = `<span class="emp-dot ${fromActive ? 'emp-dot-active' : 'emp-dot-inactive'}"></span>${esc(fromStatus)}`;
+  $('csToBadge').className = `status-change-pill ${toActive ? 'is-active' : 'is-inactive'}`;
+  $('csToBadge').innerHTML = `<span class="emp-dot ${toActive ? 'emp-dot-active' : 'emp-dot-inactive'}"></span>${esc(toStatus)}`;
+  $('csYesBtn').className = `btn btn-sm px-4 fw-semibold ${toActive ? 'btn-success' : 'btn-danger'}`;
+  modal('mConfirmEmpStatus').show();
+}
+
+$('mConfirmEmpStatus').addEventListener('shown.bs.modal', () => {
+  const backs = document.querySelectorAll('.modal-backdrop');
+  if (backs.length > 1) backs[backs.length - 1].classList.add('confirm-emp-backdrop');
+});
+$('mConfirmEmpStatus').addEventListener('hidden.bs.modal', () => {
+  if ($('mEmp').classList.contains('show')) {
+    document.body.classList.add('modal-open');
+  }
+});
+$('csNoBtn').addEventListener('click', () => {
+  pendingEmpSavePayload = null;
+});
+$('csYesBtn').addEventListener('click', async () => {
+  const payload = pendingEmpSavePayload;
+  pendingEmpSavePayload = null;
+  modal('mConfirmEmpStatus').hide();
+  if (payload) await saveEmployeePayload(payload);
+});
+
+$('btnAddEmp').addEventListener('click', () => openEmpModal(null));
+$('fEmp').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('eErr').classList.add('d-none');
+  const payload = {
+    employeeId: $('eEmpId').value.trim(),
+    nikKtp: $('eNik').value.trim(),
+    fullName: $('eName').value.trim(),
+    branch: $('eBranch').value.trim(),
+    bisnisUnit: $('eBu').value.trim(),
+    siteBisnis: $('eSite').value.trim(),
+    jabatan: $('eDept').value.trim(),
+    departemen: $('eDept').value.trim(),
+    kotaKtp: $('eKota').value.trim(),
+    kecamatanKtp: $('eKec').value.trim(),
+    desaKtp: $('eDesa').value.trim(),
+    tempatLahir: $('eTempatLahir').value.trim(),
+    tanggalLahir: $('eTglLahir').value,
+    jenisKelamin: $('eJk').value,
+    statusKontrak: $('eStatus').value,
+    statusKepegawaian: $('eEmpStatusInactive').checked ? 'Non Active' : 'Active',
+    statusPtkp: $('ePtkp').value,
+    doj: $('eDoj').value,
+    kontrakMulai: $('eMulai').value,
+    kontrakBerakhir: $('eAkhir').value,
+    noHp: $('eHp').value.trim(),
+    alamat: $('eAlamat').value.trim()
+  };
+
+  if (editingId && payload.statusKepegawaian !== editingInitialEmpStatus) {
+    showConfirmEmpStatusModal(payload.fullName, editingInitialEmpStatus, payload.statusKepegawaian, payload);
+    return;
+  }
+
+  await saveEmployeePayload(payload);
 });
 
 // Upload / Edit / Lihat Doc modal
@@ -1361,13 +1874,16 @@ $('docList').addEventListener('click', async e => {
 function openViewModal(id) {
   const emp = employees.find(x => x.id === id);
   if (!emp) return;
+  const empStatus = emp.statusKepegawaian || (((emp.statusKontrak || 'Aktif') === 'Habis' || emp.statusKontrak === 'Kontrak Habis' || emp.statusKontrak === 'Cut Off') ? 'Non Active' : 'Active');
+  const isActive = empStatus === 'Active';
+  const empStatusLabel = isActive ? 'Active' : 'Non Active';
   $('viewBody').innerHTML = `
     <div class="row g-3 small">
       <div class="col-md-6">
         <dl class="row mb-0">
           <dt class="col-5 text-secondary">ID Karyawan</dt><dd class="col-7 mono">${esc(emp.employeeId || '-')}</dd>
           <dt class="col-5 text-secondary">NIK KTP</dt><dd class="col-7 mono">${esc(emp.nikKtp)}</dd>
-          <dt class="col-5 text-secondary">Nama Lengkap</dt><dd class="col-7 fw-bold">${esc(emp.fullName)}</dd>
+          <dt class="col-5 text-secondary">Nama Lengkap</dt><dd class="col-7 fw-bold"><span class="emp-name-wrap"><span class="emp-dot ${isActive ? 'emp-dot-active' : 'emp-dot-inactive'}" title="${empStatusLabel}"></span><span>${esc(emp.fullName)}</span></span></dd>
           <dt class="col-5 text-secondary">Tempat, Tgl Lahir</dt><dd class="col-7">${esc([emp.tempatLahir, emp.tanggalLahir].filter(Boolean).join(', ') || '-')}</dd>
           <dt class="col-5 text-secondary">Jenis Kelamin</dt><dd class="col-7">${esc(emp.jenisKelamin || '-')}</dd>
           <dt class="col-5 text-secondary">No. HP</dt><dd class="col-7">${esc(emp.noHp || '-')}</dd>
@@ -1380,9 +1896,10 @@ function openViewModal(id) {
           <dt class="col-5 text-secondary">Branch</dt><dd class="col-7">${esc(emp.branch || '-')}</dd>
           <dt class="col-5 text-secondary">Bisnis Unit</dt><dd class="col-7">${esc(emp.bisnisUnit || '-')}</dd>
           <dt class="col-5 text-secondary">Site Bisnis</dt><dd class="col-7 fw-semibold">${esc(emp.siteBisnis || '-')}</dd>
-          <dt class="col-5 text-secondary">Departemen</dt><dd class="col-7">${esc(displayDept(emp) || '-')}</dd>
+          <dt class="col-5 text-secondary">Posisi</dt><dd class="col-7">${esc(displayDept(emp) || '-')}</dd>
           <dt class="col-5 text-secondary">Status PTKP</dt><dd class="col-7">${esc(emp.statusPtkp || '-')}</dd>
           <dt class="col-5 text-secondary">DOJ</dt><dd class="col-7">${esc(emp.doj && emp.doj !== '1970-01-01' ? emp.doj : '-')}</dd>
+          <dt class="col-5 text-secondary">Status Kepegawaian</dt><dd class="col-7 fw-semibold ${isActive ? 'st-aktif' : 'st-habis'}">${esc(empStatusLabel)}</dd>
           <dt class="col-5 text-secondary">Status Kontrak</dt><dd class="col-7 ${statusClass(emp.statusKontrak)}">${esc(emp.statusKontrak)}</dd>
           <dt class="col-5 text-secondary">Periode Kontrak</dt><dd class="col-7">${esc(emp.kontrakMulai || '-')} s/d ${esc(emp.kontrakBerakhir || '-')}</dd>
         </dl>
@@ -1472,50 +1989,6 @@ $('tbody').addEventListener('click', e => {
     const emp = employees.find(x => x.id === del.dataset.del);
     if (emp) askDeleteOne(emp);
   }
-});
-
-// Kelola Departemen modal
-function renderDeptList() {
-  $('deptWrap').innerHTML = departments.length
-    ? departments.map(d => `
-      <div class="list-group-item d-flex justify-content-between align-items-center py-2">
-        <span class="small fw-semibold">${esc(d)}</span>
-        <button type="button" class="btn btn-outline-danger btn-sm" data-deldept="${esc(d)}"><i class="bi bi-trash3"></i></button>
-      </div>`).join('')
-    : '<div class="p-3 text-center text-secondary small">Belum ada departemen.</div>';
-}
-$('btnDepts').addEventListener('click', () => {
-  $('deptErr').classList.add('d-none');
-  $('deptInput').value = '';
-  renderDeptList();
-  modal('mDept').show();
-});
-$('fDept').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  $('deptErr').classList.add('d-none');
-  const name = $('deptInput').value.trim();
-  if (!name) return;
-  const j = await api('/api/direct-employees/departments', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name })
-  });
-  if (!j.success) { $('deptErr').textContent = j.message; $('deptErr').classList.remove('d-none'); return; }
-  departments = j.data || [];
-  $('deptInput').value = '';
-  renderDeptList();
-  populateDeptOptions();
-  toast(j.message);
-});
-$('deptWrap').addEventListener('click', async e => {
-  const b = e.target.closest('[data-deldept]');
-  if (!b) return;
-  const j = await api(`/api/direct-employees/departments/${encodeURIComponent(b.dataset.deldept)}`, { method: 'DELETE' });
-  if (!j.success) return toast(j.message, 'danger');
-  departments = j.data || [];
-  renderDeptList();
-  populateDeptOptions();
-  toast(j.message);
 });
 
 // Export Excel (.xlsx)
@@ -1739,6 +2212,446 @@ function downloadExcel(rows, filename) {
 $('btnExpAll').addEventListener('click', () => downloadExcel(getFilteredRows(), 'karyawan-direct.xlsx'));
 $('btnExpInc').addEventListener('click', () => downloadExcel(getFilteredRows().filter(e => !getDocSummary(e).isComplete), 'karyawan-direct-belum-lengkap.xlsx'));
 
+// ================= IMPORT DATA KARYAWAN DARI EXCEL =================
+let impSelectedFile = null;
+let impPreviewRows = [];
+let impFilter = 'all';
+let impSheetFilterVal = '';
+let impGuideLoaded = false;
+
+function formatBytesShort(bytes) {
+  if (!bytes) return '0 KB';
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function resetImportModalState() {
+  impSelectedFile = null;
+  impPreviewRows = [];
+  impFilter = 'all';
+  impSheetFilterVal = '';
+  $('impFileInput').value = '';
+  $('impBisnisUnit').value = '';
+  $('impFileChip').classList.add('d-none');
+  $('impDropTitle').textContent = 'Klik untuk memilih file Excel atau tarik file ke sini';
+  $('impDropSub').textContent = 'Format yang didukung: .xlsx, .xls (maks. 4 MB)';
+  $('btnImpPreview').disabled = true;
+  $('impErr').classList.add('d-none');
+  $('impPreviewSection').classList.add('d-none');
+  $('impResultSection').classList.add('d-none');
+  $('btnImpCommit').classList.add('d-none');
+  $('btnImpReset').classList.add('d-none');
+  $('impAutoSiteInfo').classList.add('d-none');
+  $('impColWarn').classList.add('d-none');
+  $('impColInfo').classList.add('d-none');
+  $('impSkippedInfo').classList.add('d-none');
+  $('impSheetFilter').classList.add('d-none');
+  $('impSheetFilter').innerHTML = '<option value="">Semua Sheet</option>';
+  $('impPreviewBody').innerHTML = '';
+  $('impTruncNote').textContent = '';
+  document.querySelectorAll('#impFilterGroup [data-impfilter]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.impfilter === 'all');
+  });
+}
+
+function setImportFile(file) {
+  $('impErr').classList.add('d-none');
+  $('impResultSection').classList.add('d-none');
+  $('impPreviewSection').classList.add('d-none');
+  $('btnImpCommit').classList.add('d-none');
+  $('btnImpReset').classList.add('d-none');
+  impPreviewRows = [];
+
+  if (!file) {
+    resetImportModalState();
+    return;
+  }
+
+  const lower = String(file.name || '').toLowerCase();
+  if (!lower.endsWith('.xlsx') && !lower.endsWith('.xls')) {
+    impSelectedFile = null;
+    $('btnImpPreview').disabled = true;
+    $('impFileChip').classList.add('d-none');
+    $('impErr').textContent = 'Format file tidak didukung. Pilih file Excel dengan ekstensi .xlsx atau .xls.';
+    $('impErr').classList.remove('d-none');
+    return;
+  }
+  if (file.size > 4 * 1024 * 1024) {
+    impSelectedFile = null;
+    $('btnImpPreview').disabled = true;
+    $('impFileChip').classList.add('d-none');
+    $('impErr').textContent = 'Ukuran file terlalu besar. Maksimal 4 MB.';
+    $('impErr').classList.remove('d-none');
+    return;
+  }
+
+  impSelectedFile = file;
+  $('impFileName').textContent = file.name;
+  $('impFileSize').textContent = formatBytesShort(file.size);
+  $('impFileChip').classList.remove('d-none');
+  $('impDropTitle').textContent = 'File siap dibaca:';
+  $('impDropSub').textContent = 'Klik "Baca & Preview Data" untuk memeriksa isi file sebelum disimpan.';
+  $('btnImpPreview').disabled = false;
+}
+
+async function loadImportGuide() {
+  if (impGuideLoaded) return;
+  try {
+    const j = await api('/api/direct-employees/import/columns');
+    if (j.success && Array.isArray(j.columns)) {
+      $('impGuideBody').innerHTML = j.columns.map(c => `
+        <tr>
+          <td class="fw-semibold">${esc(c.header)}</td>
+          <td>${c.required ? '<span class="badge text-bg-danger">Wajib</span>' : '<span class="badge text-bg-secondary">Opsional</span>'}</td>
+          <td>${esc(c.format)}</td>
+          <td class="mono">${esc(c.example)}</td>
+        </tr>`).join('');
+      impGuideLoaded = true;
+    }
+  } catch {
+    $('impGuideBody').innerHTML = '<tr><td colspan="4" class="text-center text-danger py-2">Gagal memuat panduan kolom.</td></tr>';
+  }
+}
+
+function renderImportPreviewTable() {
+  const bySheet = impSheetFilterVal
+    ? impPreviewRows.filter(r => r.sheetName === impSheetFilterVal)
+    : impPreviewRows;
+  const filtered = impFilter === 'all'
+    ? bySheet
+    : bySheet.filter(r => r.status === impFilter);
+  const MAX_RENDER = 300;
+  const shown = filtered.slice(0, MAX_RENDER);
+
+  $('impFilterCount').textContent = `Menampilkan ${shown.length} dari ${filtered.length} baris`;
+  if (!shown.length) {
+    $('impPreviewBody').innerHTML = '<tr><td colspan="22" class="text-center py-4 text-secondary">Tidak ada baris dengan filter ini.</td></tr>';
+    $('impTruncNote').textContent = '';
+    return;
+  }
+
+  $('impPreviewBody').innerHTML = shown.map(r => {
+    const d = r.data || {};
+    const rowCls = r.status === 'invalid' ? 'imp-row-invalid' : (r.status === 'duplicate' ? 'imp-row-dup' : '');
+    let badge = '<span class="badge text-bg-success">Valid</span>';
+    let note = '<span class="text-success">Siap diimport</span>';
+    if (r.status === 'invalid') {
+      badge = '<span class="badge text-bg-danger">Tidak Valid</span>';
+      note = `<span class="text-danger fw-semibold">${esc((r.errors || []).join(' '))}</span>`;
+    } else if (r.status === 'duplicate') {
+      badge = '<span class="badge text-bg-warning text-dark">Duplikat</span>';
+      note = `<span class="fw-semibold">${esc((r.duplicateReasons || []).join(' '))}</span>`;
+    }
+    const ttl = [d.tempatLahir, d.tanggalLahir].filter(Boolean).join(', ');
+    const wilayah = [d.desaKtp, d.kecamatanKtp, d.kotaKtp].filter(Boolean).join(', ');
+    const siteHtml = d.siteBisnis
+      ? `${esc(d.siteBisnis)}${r.siteFromSheet ? ' <span class="badge text-bg-light border text-secondary fw-normal" title="Diambil otomatis dari nama sheet">sheet</span>' : ''}`
+      : '-';
+    const buHtml = d.bisnisUnit
+      ? `${esc(d.bisnisUnit)}${r.buFromDropdown ? ' <span class="badge text-bg-light border text-secondary fw-normal" title="Diisi dari pilihan dropdown Bisnis Unit">pilihan</span>' : ''}`
+      : '-';
+    return `
+      <tr class="${rowCls}">
+        <td class="text-nowrap fw-semibold">${esc(r.sheetName || '-')}</td>
+        <td class="text-center mono">${esc(r.rowNumber)}</td>
+        <td>${badge}</td>
+        <td>${note}</td>
+        <td class="mono">${esc(d.employeeId || '-')}</td>
+        <td class="mono">${esc(d.nikKtp || '-')}</td>
+        <td class="fw-semibold">${esc(d.fullName || '-')}</td>
+        <td>${esc(d.branch || '-')}</td>
+        <td>${buHtml}</td>
+        <td>${siteHtml}</td>
+        <td>${esc(d.departemen || '-')}</td>
+        <td>${esc(d.jabatan || '-')}</td>
+        <td>${esc(d.statusKontrak || 'Aktif')}</td>
+        <td class="mono">${esc(d.kontrakMulai || '-')}</td>
+        <td class="mono">${esc(d.kontrakBerakhir || '-')}</td>
+        <td class="mono">${esc(d.doj || '-')}</td>
+        <td>${esc(d.statusPtkp || '-')}</td>
+        <td>${esc(ttl || '-')}</td>
+        <td>${esc(d.jenisKelamin || '-')}</td>
+        <td class="mono">${esc(d.noHp || '-')}</td>
+        <td>${esc(wilayah || '-')}</td>
+        <td>${esc(d.alamat || '-')}</td>
+      </tr>`;
+  }).join('');
+
+  $('impTruncNote').textContent = filtered.length > MAX_RENDER
+    ? `Tabel preview menampilkan ${MAX_RENDER} baris pertama dari ${filtered.length} baris. Gunakan filter Sheet / Status untuk melihat baris lainnya. Saat klik "Import Semua Data", seluruh baris valid tetap akan diproses.`
+    : '';
+}
+
+$('btnImportExcel').addEventListener('click', () => {
+  resetImportModalState();
+  loadImportGuide();
+  modal('mImportExcel').show();
+});
+
+$('impDropzone').addEventListener('click', (e) => {
+  if (e.target.closest('#impClearFile')) return;
+  $('impFileInput').click();
+});
+$('impDropzone').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    $('impFileInput').click();
+  }
+});
+$('impDropzone').addEventListener('dragover', (e) => {
+  e.preventDefault();
+  $('impDropzone').classList.add('imp-dragover');
+});
+$('impDropzone').addEventListener('dragleave', () => {
+  $('impDropzone').classList.remove('imp-dragover');
+});
+$('impDropzone').addEventListener('drop', (e) => {
+  e.preventDefault();
+  $('impDropzone').classList.remove('imp-dragover');
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) setImportFile(f);
+});
+$('impFileInput').addEventListener('change', (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (f) setImportFile(f);
+});
+$('impClearFile').addEventListener('click', (e) => {
+  e.stopPropagation();
+  resetImportModalState();
+});
+$('btnImpReset').addEventListener('click', () => resetImportModalState());
+
+$('impFilterGroup').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-impfilter]');
+  if (!btn) return;
+  impFilter = btn.dataset.impfilter;
+  document.querySelectorAll('#impFilterGroup [data-impfilter]').forEach(b => {
+    b.classList.toggle('active', b === btn);
+  });
+  renderImportPreviewTable();
+});
+$('impSheetFilter').addEventListener('change', (e) => {
+  impSheetFilterVal = e.target.value || '';
+  renderImportPreviewTable();
+});
+$('impBisnisUnit').addEventListener('change', () => {
+  // Jika preview sudah tampil dan file masih ada, perbarui preview otomatis agar selalu sinkron
+  if (impSelectedFile && !$('impPreviewSection').classList.contains('d-none')) {
+    $('btnImpPreview').click();
+  }
+});
+
+$('btnImpPreview').addEventListener('click', async () => {
+  if (!impSelectedFile) return;
+  $('impErr').classList.add('d-none');
+  $('impResultSection').classList.add('d-none');
+  $('btnImpPreview').disabled = true;
+  $('impPreviewSp').classList.remove('d-none');
+  try {
+    const fd = new FormData();
+    fd.append('file', impSelectedFile);
+    const chosenBu = $('impBisnisUnit').value.trim();
+    if (chosenBu) fd.append('bisnisUnit', chosenBu);
+    const j = await api('/api/direct-employees/import/preview', { method: 'POST', body: fd });
+    if (!j.success) {
+      $('impErr').textContent = j.message || 'Gagal membaca file Excel.';
+      $('impErr').classList.remove('d-none');
+      return;
+    }
+
+    const s = j.summary || { total: 0, valid: 0, invalid: 0, duplicate: 0 };
+    const sheets = Array.isArray(j.sheets) ? j.sheets : [];
+    const skipped = Array.isArray(j.skippedSheets) ? j.skippedSheets : [];
+    impPreviewRows = Array.isArray(j.rows) ? j.rows : [];
+    impFilter = 'all';
+    impSheetFilterVal = '';
+    document.querySelectorAll('#impFilterGroup [data-impfilter]').forEach(b => {
+      b.classList.toggle('active', b.dataset.impfilter === 'all');
+    });
+
+    if (sheets.length > 1) {
+      $('impSheetFilter').innerHTML = `<option value="">Semua Sheet (${sheets.length})</option>`
+        + sheets.map(sh => `<option value="${esc(sh.name)}">${esc(sh.name)} (${sh.total})</option>`).join('');
+      $('impSheetFilter').classList.remove('d-none');
+    } else {
+      $('impSheetFilter').classList.add('d-none');
+    }
+
+    const sheetLabel = sheets.length > 1
+      ? `${sheets.length} dari ${j.totalSheets || sheets.length} sheet terbaca`
+      : `Sheet: ${j.sheetName || '-'}`;
+    $('impSheetMeta').textContent = `File: ${j.fileName || impSelectedFile.name} · ${sheetLabel} · ${j.storageMode === 'supabase' ? 'Supabase' : 'Penyimpanan Lokal'}`;
+    $('impStatTotal').textContent = s.total;
+    $('impStatValid').textContent = s.valid;
+    $('impStatInvalid').textContent = s.invalid;
+    $('impStatDup').textContent = s.duplicate;
+    $('impFAll').textContent = s.total;
+    $('impFValid').textContent = s.valid;
+    $('impFInvalid').textContent = s.invalid;
+    $('impFDup').textContent = s.duplicate;
+
+    const autoNotes = [];
+    if (j.defaultBisnisUnit && j.autoBuFromDropdownCount > 0) {
+      autoNotes.push(`<strong>Bisnis Unit</strong> otomatis diisi <strong>${esc(j.defaultBisnisUnit)}</strong> untuk semua <strong>${j.autoBuFromDropdownCount} baris</strong>.`);
+    }
+    if (j.autoSiteFromSheetCount > 0) {
+      const autoSheets = sheets.filter(sh => sh.siteFromSheet).map(sh => sh.name);
+      autoNotes.push(`<strong>Site Bisnis</strong> otomatis diisi dari <strong>nama sheet</strong> untuk <strong>${j.autoSiteFromSheetCount} baris</strong> (${esc(autoSheets.join(', '))}).`);
+    }
+    if (autoNotes.length > 0) {
+      $('impAutoSiteInfo').innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>${autoNotes.join(' ')}`;
+      $('impAutoSiteInfo').classList.remove('d-none');
+    } else {
+      $('impAutoSiteInfo').classList.add('d-none');
+    }
+
+    if (Array.isArray(j.missingRequiredColumns) && j.missingRequiredColumns.length > 0) {
+      $('impColWarn').innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1"></i>Kolom wajib berikut tidak ditemukan pada header Excel: <strong>${esc(j.missingRequiredColumns.join(', '))}</strong>. Perbaiki file Excel atau gunakan template.`;
+      $('impColWarn').classList.remove('d-none');
+    } else {
+      $('impColWarn').classList.add('d-none');
+    }
+
+    if (Array.isArray(j.unmappedColumns) && j.unmappedColumns.length > 0) {
+      $('impColInfo').innerHTML = `<i class="bi bi-info-circle me-1"></i>Kolom berikut tidak dikenali dan akan diabaikan saat import: <strong>${esc(j.unmappedColumns.join(', '))}</strong>.`;
+      $('impColInfo').classList.remove('d-none');
+    } else {
+      $('impColInfo').classList.add('d-none');
+    }
+
+    if (skipped.length > 0) {
+      $('impSkippedInfo').innerHTML = `<i class="bi bi-skip-forward-fill me-1"></i>${skipped.length} sheet dilewati: <strong>${esc(skipped.map(x => `${x.name} (${x.reason})`).join(', '))}</strong>.`;
+      $('impSkippedInfo').classList.remove('d-none');
+    } else {
+      $('impSkippedInfo').classList.add('d-none');
+    }
+
+    renderImportPreviewTable();
+    $('impPreviewSection').classList.remove('d-none');
+    $('btnImpReset').classList.remove('d-none');
+
+    if (s.valid > 0) {
+      $('impCommitTxt').textContent = `Import Semua Data (${s.valid})`;
+      $('btnImpCommit').disabled = false;
+      $('btnImpCommit').classList.remove('d-none');
+    } else {
+      $('btnImpCommit').classList.add('d-none');
+    }
+  } catch (err) {
+    if (!['401', '403'].includes(err.message)) {
+      $('impErr').textContent = 'Gagal membaca file Excel dari server. Pastikan koneksi stabil dan file tidak rusak.';
+      $('impErr').classList.remove('d-none');
+    }
+  } finally {
+    $('btnImpPreview').disabled = !impSelectedFile;
+    $('impPreviewSp').classList.add('d-none');
+  }
+});
+
+$('btnImpCommit').addEventListener('click', async () => {
+  if (!impSelectedFile) return;
+  $('impErr').classList.add('d-none');
+  $('btnImpCommit').disabled = true;
+  $('btnImpPreview').disabled = true;
+  $('impCommitSp').classList.remove('d-none');
+  $('impCommitTxt').textContent = 'Menyimpan ke database...';
+  try {
+    const fd = new FormData();
+    fd.append('file', impSelectedFile);
+    const chosenBu = $('impBisnisUnit').value.trim();
+    if (chosenBu) fd.append('bisnisUnit', chosenBu);
+    const j = await api('/api/direct-employees/import/commit', { method: 'POST', body: fd });
+    if (!j.success) {
+      $('impErr').textContent = j.message || 'Proses import gagal.';
+      $('impErr').classList.remove('d-none');
+      $('btnImpCommit').disabled = false;
+      $('impCommitTxt').textContent = 'Import Semua Data';
+      return;
+    }
+
+    const s = j.summary || { total: 0, imported: 0, skippedDuplicate: 0, failed: 0 };
+    const res = j.results || { imported: [], duplicates: [], failed: [] };
+
+    $('impResTotal').textContent = s.total;
+    $('impResImported').textContent = s.imported;
+    $('impResDup').textContent = s.skippedDuplicate;
+    $('impResFailed').textContent = s.failed;
+    $('impResultMsg').textContent = j.message || 'Import selesai.';
+
+    const alertEl = $('impResultAlert');
+    alertEl.className = s.imported > 0
+      ? (s.failed > 0 || s.skippedDuplicate > 0 ? 'alert alert-warning mb-3' : 'alert alert-success mb-3')
+      : 'alert alert-danger mb-3';
+
+    if (res.failed && res.failed.length > 0) {
+      $('impResFailBody').innerHTML = res.failed.map(x => `
+        <tr>
+          <td class="text-nowrap fw-semibold">${esc(x.sheetName || '-')}</td>
+          <td class="mono">${esc(x.rowNumber)}</td>
+          <td class="mono">${esc(x.nikKtp || '-')}</td>
+          <td>${esc(x.fullName || '-')}</td>
+          <td class="text-danger">${esc(x.reason || '-')}</td>
+        </tr>`).join('');
+      $('impResFailWrap').classList.remove('d-none');
+    } else {
+      $('impResFailWrap').classList.add('d-none');
+    }
+
+    if (res.duplicates && res.duplicates.length > 0) {
+      $('impResDupBody').innerHTML = res.duplicates.map(x => `
+        <tr>
+          <td class="text-nowrap fw-semibold">${esc(x.sheetName || '-')}</td>
+          <td class="mono">${esc(x.rowNumber)}</td>
+          <td class="mono">${esc(x.nikKtp || '-')}</td>
+          <td class="mono">${esc(x.employeeId || '-')}</td>
+          <td>${esc(x.fullName || '-')}</td>
+          <td>${esc(x.reason || '-')}</td>
+        </tr>`).join('');
+      $('impResDupWrap').classList.remove('d-none');
+    } else {
+      $('impResDupWrap').classList.add('d-none');
+    }
+
+    if (res.imported && res.imported.length > 0) {
+      $('impResOkBody').innerHTML = res.imported.map(x => `
+        <tr>
+          <td class="text-nowrap fw-semibold">${esc(x.sheetName || '-')}</td>
+          <td class="mono">${esc(x.rowNumber)}</td>
+          <td class="mono">${esc(x.id || '-')}</td>
+          <td class="mono">${esc(x.nikKtp || '-')}</td>
+          <td>${esc(x.fullName || '-')}</td>
+          <td>${esc(x.siteBisnis || '-')}</td>
+        </tr>`).join('');
+      $('impResOkWrap').classList.remove('d-none');
+    } else {
+      $('impResOkWrap').classList.add('d-none');
+    }
+
+    $('impPreviewSection').classList.add('d-none');
+    $('impResultSection').classList.remove('d-none');
+    $('btnImpCommit').classList.add('d-none');
+    $('btnImpReset').classList.remove('d-none');
+
+    // Otomatis refresh tabel Karyawan Direct tanpa refresh halaman
+    await load();
+    if (s.imported > 0) {
+      toast(`${s.imported} karyawan berhasil diimport${s.skippedDuplicate ? `, ${s.skippedDuplicate} duplikat dilewati` : ''}${s.failed ? `, ${s.failed} gagal` : ''}.`, s.failed > 0 ? 'warning' : 'success');
+    } else {
+      toast('Tidak ada data baru yang diimport.', 'warning');
+    }
+  } catch (err) {
+    if (!['401', '403'].includes(err.message)) {
+      $('impErr').textContent = 'Gagal menyimpan data import ke server.';
+      $('impErr').classList.remove('d-none');
+      $('btnImpCommit').disabled = false;
+      $('impCommitTxt').textContent = 'Import Semua Data';
+    }
+  } finally {
+    $('btnImpPreview').disabled = !impSelectedFile;
+    $('impCommitSp').classList.add('d-none');
+  }
+});
+
 // ================= SCAN FOTO / KAMERA PKWT & VALIDASI DATA =================
 let scanCamStream = null;
 let scanSelectedFile = null;
@@ -1785,6 +2698,60 @@ function setScanPreviewFile(file) {
   $('scanPreviewWrap').classList.remove('d-none');
 }
 
+function ymdToDmy(ymd) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || '').trim());
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : String(ymd || '').trim();
+}
+function dmyToYmd(val) {
+  const raw = String(val || '').trim();
+  if (!raw) return '';
+  let m = /^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/.exec(raw);
+  if (m) {
+    const d = parseInt(m[1], 10);
+    const mo = parseInt(m[2], 10);
+    const y = parseInt(m[3], 10);
+    const dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCFullYear() === y && dt.getUTCMonth() + 1 === mo && dt.getUTCDate() === d) {
+      return `${String(y).padStart(4, '0')}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+    return '';
+  }
+  m = /^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/.exec(raw);
+  if (m) {
+    const y = parseInt(m[1], 10);
+    const mo = parseInt(m[2], 10);
+    const d = parseInt(m[3], 10);
+    const dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCFullYear() === y && dt.getUTCMonth() + 1 === mo && dt.getUTCDate() === d) {
+      return `${String(y).padStart(4, '0')}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+    return '';
+  }
+  return '';
+}
+
+function bindDmyDatePicker(inputId, btnId, pickerId) {
+  const input = $(inputId);
+  const btn = $(btnId);
+  const picker = $(pickerId);
+  if (!input || !btn || !picker) return;
+  btn.addEventListener('click', () => {
+    picker.value = dmyToYmd(input.value);
+    if (typeof picker.showPicker === 'function') picker.showPicker();
+    else picker.click();
+  });
+  picker.addEventListener('change', () => {
+    if (picker.value) {
+      input.value = ymdToDmy(picker.value);
+      input.classList.remove('border-warning', 'bg-warning-subtle', 'is-invalid');
+    }
+  });
+}
+bindDmyDatePicker('scTglLahir', 'scTglLahirPickBtn', 'scTglLahirPicker');
+bindDmyDatePicker('scDoj', 'scDojPickBtn', 'scDojPicker');
+bindDmyDatePicker('scMulai', 'scMulaiPickBtn', 'scMulaiPicker');
+bindDmyDatePicker('scAkhir', 'scAkhirPickBtn', 'scAkhirPicker');
+
 const SCAN_INPUT_MAP = [
   ['scName', 'fullName', 'Nama Lengkap'],
   ['scNik', 'nikKtp', 'NIK KTP'],
@@ -1797,23 +2764,26 @@ const SCAN_INPUT_MAP = [
   ['scAkhir', 'kontrakBerakhir', 'Tanggal Berakhir Periode Kontrak'],
   ['scBu', 'bisnisUnit', 'Site Unit / Bisnis Unit'],
   ['scSite', 'siteBisnis', 'Site Bisnis'],
-  ['scDept', 'departemen', 'Departemen']
+  ['scDept', 'departemen', 'Posisi']
 ];
 
 function fillScanResultInputs(ext, invalidFields = []) {
   $('scName').value = ext.fullName || '';
   $('scNik').value = ext.nikKtp || '';
   $('scTempat').value = ext.tempatLahir || '';
-  $('scTglLahir').value = ext.tanggalLahir || '';
+  $('scTglLahir').value = ymdToDmy(ext.tanggalLahir || '');
+  $('scTglLahirPicker').value = ext.tanggalLahir || '';
   $('scJk').value = ext.jenisKelamin || '';
   $('scAlamat').value = ext.alamat || '';
-  $('scDoj').value = ext.doj || '';
-  $('scMulai').value = ext.kontrakMulai || '';
-  $('scAkhir').value = ext.kontrakBerakhir || '';
+  $('scDoj').value = ymdToDmy(ext.doj || '');
+  $('scDojPicker').value = ext.doj || '';
+  $('scMulai').value = ymdToDmy(ext.kontrakMulai || '');
+  $('scMulaiPicker').value = ext.kontrakMulai || '';
+  $('scAkhir').value = ymdToDmy(ext.kontrakBerakhir || '');
+  $('scAkhirPicker').value = ext.kontrakBerakhir || '';
   $('scBu').value = ext.bisnisUnit || '';
   $('scSite').value = ext.siteBisnis || '';
   $('scDept').value = ext.departemen || ext.jabatan || '';
-  $('scCompany').value = ext.namaPerusahaan || '';
 
   const invSet = new Set(invalidFields || []);
   for (const [elId, key] of SCAN_INPUT_MAP) {
@@ -1833,16 +2803,15 @@ function getScanEditedValues() {
     fullName: $('scName').value.trim(),
     nikKtp: $('scNik').value.trim(),
     tempatLahir: $('scTempat').value.trim(),
-    tanggalLahir: $('scTglLahir').value,
+    tanggalLahir: dmyToYmd($('scTglLahir').value),
     jenisKelamin: $('scJk').value,
     alamat: $('scAlamat').value.trim(),
-    doj: $('scDoj').value,
-    kontrakMulai: $('scMulai').value,
-    kontrakBerakhir: $('scAkhir').value,
+    doj: dmyToYmd($('scDoj').value),
+    kontrakMulai: dmyToYmd($('scMulai').value),
+    kontrakBerakhir: dmyToYmd($('scAkhir').value),
     bisnisUnit: $('scBu').value.trim(),
     siteBisnis: $('scSite').value.trim(),
-    departemen: $('scDept').value.trim(),
-    namaPerusahaan: $('scCompany').value.trim()
+    departemen: $('scDept').value.trim()
   };
 }
 
